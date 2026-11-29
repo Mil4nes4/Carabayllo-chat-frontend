@@ -1,0 +1,29 @@
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+
+import { cx } from './cx'
+
+export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  /** Texto accesible: los botones de solo icono siempre necesitan un nombre. */
+  label: string
+  icon: ReactNode
+}
+
+export function IconButton({ label, icon, type = 'button', className, ...props }: IconButtonProps) {
+  return (
+    <button
+      type={type}
+      aria-label={label}
+      title={label}
+      className={cx(
+        'rounded-control text-ink-muted inline-flex size-10 items-center justify-center transition-colors',
+        'hover:bg-sunken hover:text-ink disabled:cursor-not-allowed disabled:opacity-50',
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden="true" className="inline-flex">
+        {icon}
+      </span>
+    </button>
+  )
+}
