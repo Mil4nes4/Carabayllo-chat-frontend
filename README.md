@@ -4,13 +4,24 @@ Interfaz web de chat para el asistente de trámites y servicios de la Municipali
 
 ## Estado
 
-Repositorio inicial. La interfaz aún no está implementada.
+Esqueleto del proyecto listo (tooling, arquitectura y CI). La interfaz de chat aún no está implementada.
 
 ## Stack previsto
 
-- React + TypeScript
+- React 19 + TypeScript (strict)
 - Vite
 - Tailwind CSS
+- Vitest + Testing Library
+- ESLint + Prettier, con reglas de capas (arquitectura hexagonal)
+
+## Desarrollo
+
+```
+npm install
+npm run dev
+```
+
+Ver [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de trabajo, scripts y arquitectura.
 
 ## Configuración
 
