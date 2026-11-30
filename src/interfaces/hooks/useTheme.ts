@@ -4,6 +4,8 @@ export type Theme = 'light' | 'dark'
 
 export const THEME_STORAGE_KEY = 'carabayllo-chat:theme'
 
+const DARK_QUERY = '(prefers-color-scheme: dark)'
+
 function readStoredTheme(): Theme | undefined {
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
@@ -14,28 +16,39 @@ function readStoredTheme(): Theme | undefined {
 }
 
 function systemTheme(): Theme {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'
 }
 
-/** Tema activo: lo elegido por la persona o, si nunca eligió, el del sistema. */
+/** Tema activo: lo elegido por la persona o, si nunca eligió, el del sistema (que se sigue en vivo). */
 export function useTheme(): { theme: Theme; toggleTheme: () => void } {
-  const [theme, setTheme] = useState<Theme>(() => readStoredTheme() ?? systemTheme())
+  const [chosen, setChosen] = useState<Theme | undefined>(readStoredTheme)
+  const [system, setSystem] = useState<Theme>(systemTheme)
+  const theme = chosen ?? system
+
+  useEffect(() => {
+    const query = window.matchMedia(DARK_QUERY)
+    function handleChange() {
+      setSystem(query.matches ? 'dark' : 'light')
+    }
+    query.addEventListener('change', handleChange)
+    return () => {
+      query.removeEventListener('change', handleChange)
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
   const toggleTheme = useCallback(() => {
-    setTheme((current) => {
-      const next: Theme = current === 'dark' ? 'light' : 'dark'
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, next)
-      } catch {
-        // Sin almacenamiento disponible: el cambio vale solo para esta sesión.
-      }
-      return next
-    })
-  }, [])
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next)
+    } catch {
+      // Sin almacenamiento disponible: el cambio vale solo para esta sesión.
+    }
+    setChosen(next)
+  }, [theme])
 
   return { theme, toggleTheme }
 }
