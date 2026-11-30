@@ -1,4 +1,4 @@
-import { Plus, Trash2, X } from 'lucide-react'
+import { SquarePen, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import type { ConversationSummary } from '@/domain'
@@ -7,6 +7,7 @@ import { groupConversations } from '@/interfaces/chat/group-conversations'
 import { Button } from './ui/Button'
 import { cx } from './ui/cx'
 import { IconButton } from './ui/IconButton'
+import { Isotype } from './ui/Isotype'
 
 export interface SidebarProps {
   conversations: readonly ConversationSummary[]
@@ -62,24 +63,30 @@ export function Sidebar({
         aria-modal={isOpen ? true : undefined}
         aria-label="Historial de consultas"
         className={cx(
-          'border-line bg-surface fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r',
+          'bg-sidebar fixed inset-y-0 left-0 z-40 flex w-72 flex-col md:w-64',
           'transition-transform duration-200 md:static md:translate-x-0',
           isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full md:visible',
         )}
       >
-        <div className="flex items-center justify-between px-4 pt-4 pb-2 md:hidden">
-          <span className="font-semibold">Historial</span>
+        <div className="flex items-center gap-2.5 px-4 pt-4 pb-2">
+          <Isotype className="size-7" />
+          <span className="flex-1 font-medium">Carabayllo</span>
           <IconButton
             ref={closeButtonRef}
             label="Cerrar historial"
             icon={<X size={20} strokeWidth={1.5} />}
             onClick={onClose}
+            className="md:hidden"
           />
         </div>
 
         <div className="p-3">
-          <Button variant="secondary" className="w-full justify-start" onClick={onNew}>
-            <Plus size={18} strokeWidth={1.5} aria-hidden="true" />
+          <Button
+            variant="ghost"
+            className="bg-sunken hover:bg-line w-full justify-start rounded-full px-4"
+            onClick={onNew}
+          >
+            <SquarePen size={18} strokeWidth={1.5} aria-hidden="true" />
             Nueva consulta
           </Button>
         </div>
@@ -92,7 +99,9 @@ export function Sidebar({
           ) : (
             groups.map((group) => (
               <section key={group.label} className="mt-4 first:mt-0">
-                <h2 className="text-ink-muted px-2 pb-1 text-xs font-medium">{group.label}</h2>
+                <h2 className="text-ink-muted px-3 pt-1 pb-1.5 text-xs font-medium">
+                  {group.label}
+                </h2>
                 <ul className="space-y-0.5">
                   {group.conversations.map((conversation) => (
                     <li key={conversation.id} className="group relative">
@@ -100,7 +109,7 @@ export function Sidebar({
                         <div
                           role="group"
                           aria-label={`Eliminar consulta: ${conversation.title}`}
-                          className="rounded-control border-danger/40 bg-danger-soft border p-2"
+                          className="border-danger/40 bg-danger-soft rounded-xl border p-2"
                         >
                           <p className="mb-2 text-sm">¿Eliminar esta consulta?</p>
                           <div className="flex gap-2">
@@ -134,10 +143,10 @@ export function Sidebar({
                               onSelect(conversation)
                             }}
                             className={cx(
-                              'rounded-control w-full truncate px-2 py-2 pr-10 text-left text-sm transition-colors',
+                              'w-full truncate rounded-xl px-3 py-2 pr-10 text-left text-sm transition-colors duration-150',
                               conversation.id === activeId
-                                ? 'bg-brand-soft text-ink font-medium'
-                                : 'text-ink hover:bg-sunken',
+                                ? 'bg-sunken text-ink font-medium'
+                                : 'text-ink hover:bg-sunken/70',
                             )}
                           >
                             {conversation.title}
@@ -160,7 +169,7 @@ export function Sidebar({
           )}
         </nav>
 
-        <p className="border-line text-ink-muted border-t p-4 text-xs">
+        <p className="text-ink-muted p-4 text-xs">
           Las respuestas son orientativas. Verifica la información en la Municipalidad de
           Carabayllo.
         </p>

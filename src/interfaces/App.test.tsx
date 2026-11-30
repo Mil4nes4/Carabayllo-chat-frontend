@@ -8,7 +8,7 @@ describe('App', () => {
   it('shows the municipality header and the history sidebar', async () => {
     render(<App services={createTestEnvironment().services} />)
 
-    expect(screen.getByRole('heading', { name: 'Municipalidad de Carabayllo' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Asistente de Carabayllo' })).toBeInTheDocument()
     expect(
       screen.getByRole('complementary', { name: 'Historial de consultas' }),
     ).toBeInTheDocument()

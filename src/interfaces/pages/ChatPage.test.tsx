@@ -20,7 +20,7 @@ describe('ChatPage', () => {
     setup()
 
     expect(
-      screen.getByRole('heading', { name: '¿En qué trámite te ayudamos hoy?' }),
+      screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(4)
   })
@@ -167,7 +167,7 @@ describe('ChatPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nueva consulta' }))
 
     expect(
-      screen.getByRole('heading', { name: '¿En qué trámite te ayudamos hoy?' }),
+      screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
   })
 
@@ -238,7 +238,7 @@ describe('ChatPage', () => {
 
     expect(screen.queryByText('Historial viejo')).not.toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: '¿En qué trámite te ayudamos hoy?' }),
+      screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
     expect(screen.getByLabelText('Escribe tu consulta')).toBeEnabled()
   })

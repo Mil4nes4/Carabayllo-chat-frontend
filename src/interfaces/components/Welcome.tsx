@@ -1,33 +1,53 @@
-const SUGGESTIONS = [
-  '¿Cómo pago el impuesto predial?',
-  '¿Qué requisitos necesito para una licencia de funcionamiento?',
-  '¿Cuánto son los arbitrios y cuándo vencen?',
-  '¿Dónde y cómo solicito un certificado de numeración?',
-] as const
+import { FileText, Landmark, Receipt, Store, type LucideIcon } from 'lucide-react'
+
+import { Isotype } from './ui/Isotype'
+
+interface Suggestion {
+  readonly question: string
+  readonly icon: LucideIcon
+}
+
+const SUGGESTIONS: readonly Suggestion[] = [
+  { question: '¿Cómo pago el impuesto predial?', icon: Landmark },
+  { question: '¿Qué requisitos necesito para una licencia de funcionamiento?', icon: Store },
+  { question: '¿Cuánto son los arbitrios y cuándo vencen?', icon: Receipt },
+  { question: '¿Dónde y cómo solicito un certificado de numeración?', icon: FileText },
+]
 
 export function Welcome({ onPick }: { onPick: (question: string) => void }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-10">
-      <div className="w-full max-w-2xl">
-        <h2 className="font-serif text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-          ¿En qué trámite te ayudamos hoy?
+    <div className="flex flex-1 flex-col overflow-y-auto px-4 py-8">
+      <div className="mx-auto my-auto w-full max-w-3xl">
+        <Isotype className="mx-auto size-12" />
+        <h2 className="mt-6 text-center text-3xl leading-tight font-medium tracking-tight text-balance sm:text-5xl">
+          Hola, ¿en qué{' '}
+          <span className="from-brand to-brand-glow bg-linear-to-r bg-clip-text text-transparent">
+            trámite
+          </span>{' '}
+          puedo ayudarte?
         </h2>
-        <p className="text-ink-muted mt-3 max-w-prose text-base">
+        <p className="text-ink-muted mx-auto mt-4 max-w-xl text-center text-base text-pretty">
           Consulta requisitos, costos, plazos y pasos de los servicios de la Municipalidad Distrital
           de Carabayllo. Las respuestas se basan en sus documentos oficiales.
         </p>
 
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-          {SUGGESTIONS.map((suggestion) => (
-            <li key={suggestion}>
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+          {SUGGESTIONS.map(({ question, icon: Icon }) => (
+            <li key={question}>
               <button
                 type="button"
                 onClick={() => {
-                  onPick(suggestion)
+                  onPick(question)
                 }}
-                className="rounded-panel border-line bg-surface hover:border-brand hover:bg-brand-soft h-full w-full border p-4 text-left text-[0.9375rem] transition-colors"
+                className="rounded-panel bg-sunken hover:bg-line flex h-full w-full items-start gap-3 p-4 text-left text-[0.9375rem] leading-snug transition-colors duration-150"
               >
-                {suggestion}
+                <Icon
+                  size={20}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                  className="text-brand mt-0.5 shrink-0"
+                />
+                {question}
               </button>
             </li>
           ))}
