@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import type { ConversationSummary } from '@/domain'
 import { useChat } from '@/interfaces/chat/useChat'
@@ -16,9 +16,9 @@ export function ChatPage() {
   const { conversations, refresh, remove } = useConversations()
   const chat = useChat({ onConversationSaved: refresh })
 
-  function closeSidebar() {
+  const closeSidebar = useCallback(() => {
     setSidebarOpen(false)
-  }
+  }, [])
 
   function handleNew() {
     chat.reset()
@@ -39,6 +39,12 @@ export function ChatPage() {
 
   return (
     <div className="flex h-dvh overflow-hidden">
+      <a
+        href="#question"
+        className="bg-brand text-on-brand rounded-control sr-only z-50 px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Ir al campo de consulta
+      </a>
       <Sidebar
         conversations={conversations}
         activeId={chat.conversation?.id}

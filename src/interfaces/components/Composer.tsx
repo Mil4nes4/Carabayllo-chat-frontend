@@ -1,5 +1,5 @@
 import { ArrowUp, Square } from 'lucide-react'
-import { useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
 
 import { MAX_QUESTION_LENGTH } from '@/domain'
 
@@ -14,6 +14,10 @@ export interface ComposerProps {
 export function Composer({ isStreaming, onSend, onStop }: ComposerProps) {
   const [value, setValue] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    textareaRef.current?.focus()
+  }, [])
+
   const canSend = value.trim() !== '' && !isStreaming
 
   function submit() {

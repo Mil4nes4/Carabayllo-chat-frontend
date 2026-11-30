@@ -22,3 +22,6 @@ Thumbs.db
 
 # Pruebas
 coverage/
+playwright-report
+test-results
+.lighthouseci

@@ -1,4 +1,5 @@
 import { Plus, Trash2, X } from 'lucide-react'
+import { useEffect } from 'react'
 
 import type { ConversationSummary } from '@/domain'
 import { groupConversations } from '@/interfaces/chat/group-conversations'
@@ -28,6 +29,17 @@ export function Sidebar({
 }: SidebarProps) {
   const groups = groupConversations(conversations)
 
+  useEffect(() => {
+    if (!isOpen) return
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [isOpen, onClose])
+
   return (
     <>
       {isOpen && (
@@ -43,7 +55,7 @@ export function Sidebar({
         className={cx(
           'border-line bg-surface fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r',
           'transition-transform duration-200 md:static md:translate-x-0',
-          isOpen ? 'translate-x-0' : '-translate-x-full',
+          isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full md:visible',
         )}
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-2 md:hidden">
