@@ -137,4 +137,22 @@ describe('ChatPage', () => {
       ).not.toBeInTheDocument()
     })
   })
+
+  it('focuses the question field on load', () => {
+    setup()
+
+    expect(screen.getByLabelText('Escribe tu consulta')).toHaveFocus()
+  })
+
+  it('closes the mobile history with Escape', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir historial' }))
+    expect(screen.getByRole('button', { name: 'Cerrar historial' })).toBeInTheDocument()
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(screen.getByRole('complementary', { name: 'Historial de consultas' })).toHaveClass(
+      'invisible',
+    )
+  })
 })
