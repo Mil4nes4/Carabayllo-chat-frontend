@@ -28,10 +28,15 @@ export class FakeChatGateway implements ChatGateway {
   history: readonly Message[] = []
   historyError: Error | undefined
   streamError: Error | undefined
+  lastSignal: AbortSignal | undefined
 
   // eslint-disable-next-line @typescript-eslint/require-await
-  async *streamAnswer(request: AnswerRequest): AsyncGenerator<string, Answer> {
+  async *streamAnswer(
+    request: AnswerRequest,
+    signal?: AbortSignal,
+  ): AsyncGenerator<string, Answer> {
     this.requests.push(request)
+    this.lastSignal = signal
     for (const chunk of this.chunks) yield chunk
     if (this.streamError) throw this.streamError
     return this.answer

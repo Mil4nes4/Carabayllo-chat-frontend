@@ -1,0 +1,112 @@
+import { useState } from 'react'
+
+import type { ConversationSummary } from '@/domain'
+import { useChat } from '@/interfaces/chat/useChat'
+import { useConversations } from '@/interfaces/chat/useConversations'
+import { Composer } from '@/interfaces/components/Composer'
+import { ErrorNotice } from '@/interfaces/components/ErrorNotice'
+import { Header } from '@/interfaces/components/Header'
+import { MessageList } from '@/interfaces/components/MessageList'
+import { Sidebar } from '@/interfaces/components/Sidebar'
+import { Skeleton } from '@/interfaces/components/ui/Skeleton'
+import { Welcome } from '@/interfaces/components/Welcome'
+
+export function ChatPage() {
+  const [isSidebarOpen, setSidebarOpen] = useState(false)
+  const { conversations, refresh, remove } = useConversations()
+  const chat = useChat({ onConversationSaved: refresh })
+
+  function closeSidebar() {
+    setSidebarOpen(false)
+  }
+
+  function handleNew() {
+    chat.reset()
+    closeSidebar()
+  }
+
+  function handleSelect(conversation: ConversationSummary) {
+    closeSidebar()
+    void chat.open(conversation)
+  }
+
+  async function handleDelete(conversation: ConversationSummary) {
+    if (conversation.id === chat.conversation?.id) chat.reset()
+    await remove(conversation.id)
+  }
+
+  const showWelcome = chat.messages.length === 0 && !chat.isLoadingHistory
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <Sidebar
+        conversations={conversations}
+        activeId={chat.conversation?.id}
+        isOpen={isSidebarOpen}
+        onClose={closeSidebar}
+        onNew={handleNew}
+        onSelect={handleSelect}
+        onDelete={(conversation) => {
+          void handleDelete(conversation)
+        }}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header
+          onOpenSidebar={() => {
+            setSidebarOpen(true)
+          }}
+        />
+
+        <main className="flex min-h-0 flex-1 flex-col">
+          {chat.isLoadingHistory ? (
+            <div role="status" aria-label="Cargando conversación" className="flex-1 px-4 py-6">
+              <div className="mx-auto max-w-3xl space-y-4">
+                <Skeleton className="ml-auto h-10 w-1/2" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+              </div>
+            </div>
+          ) : showWelcome ? (
+            <Welcome
+              onPick={(question) => {
+                void chat.send(question)
+              }}
+            />
+          ) : (
+            <MessageList
+              messages={chat.messages}
+              onRate={(key, stars) => {
+                void chat.rate(key, stars)
+              }}
+            />
+          )}
+
+          {chat.error && (
+            <div className="px-3 pb-3">
+              <ErrorNotice
+                error={chat.error}
+                onRetry={
+                  chat.canRetry
+                    ? () => {
+                        void chat.retry()
+                      }
+                    : undefined
+                }
+                onDismiss={chat.dismissError}
+              />
+            </div>
+          )}
+
+          <Composer
+            isStreaming={chat.isStreaming}
+            onSend={(question) => {
+              void chat.send(question)
+            }}
+            onStop={chat.stop}
+          />
+        </main>
+      </div>
+    </div>
+  )
+}

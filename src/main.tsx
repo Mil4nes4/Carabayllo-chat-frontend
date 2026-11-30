@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import { createContainer } from '@/container'
 import { App } from '@/interfaces/App'
 import '@/interfaces/styles/index.css'
 
@@ -9,6 +10,6 @@ if (!root) throw new Error('Root element #root not found')
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <App services={createContainer()} />
   </StrictMode>,
 )
