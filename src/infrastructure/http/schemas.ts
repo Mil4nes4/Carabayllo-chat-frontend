@@ -1,8 +1,22 @@
 import { z } from 'zod'
 
+const optionalText = z.string().nullish()
+
+export const provenanceSchema = z.object({
+  source_url: optionalText,
+  issuing_entity: optionalText,
+  norm_type: optionalText,
+  norm_number: optionalText,
+  published_at: optionalText,
+  retrieved_at: optionalText,
+  validity_status: optionalText,
+  treatment: optionalText,
+})
+
 export const sourceSchema = z.object({
   document: z.string(),
   page: z.number().int(),
+  provenance: provenanceSchema.nullish(),
 })
 
 export const queryResponseSchema = z.object({

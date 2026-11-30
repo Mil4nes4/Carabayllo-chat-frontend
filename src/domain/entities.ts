@@ -1,8 +1,26 @@
 export type MessageRole = 'user' | 'assistant'
 
+export const VALIDITY_STATUSES = ['vigente', 'no_verificado', 'desplazada', 'derogada'] as const
+
+export type ValidityStatus = (typeof VALIDITY_STATUSES)[number]
+
+/** Origen verificable de un documento; todo dato desconocido es `null`. Las fechas van como AAAA-MM-DD. */
+export interface Provenance {
+  readonly sourceUrl: string | null
+  readonly issuingEntity: string | null
+  readonly normType: string | null
+  readonly normNumber: string | null
+  readonly publishedAt: string | null
+  readonly retrievedAt: string | null
+  readonly validityStatus: ValidityStatus | null
+  readonly treatment: string | null
+}
+
 export interface Source {
   readonly document: string
   readonly page: number
+  /** Ausente si el documento se ingirió sin manifiesto de procedencia. */
+  readonly provenance?: Provenance
 }
 
 export interface Message {
