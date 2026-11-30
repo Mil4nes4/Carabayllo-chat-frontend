@@ -77,7 +77,7 @@ describe('HttpChatGateway.streamAnswer', () => {
     })
   })
 
-  it('drops duplicated sources', async () => {
+  it('retains repeated citations at their original positions', async () => {
     const { gateway } = gatewayWith(() =>
       Promise.resolve(
         streamResponse(
@@ -95,7 +95,7 @@ describe('HttpChatGateway.streamAnswer', () => {
 
     const { answer } = await drain(gateway.streamAnswer({ question: 'Hola' }))
 
-    expect(answer.sources.map((s) => s.page)).toEqual([3, 4])
+    expect(answer.sources.map((s) => s.page)).toEqual([3, 3, 4])
   })
 
   it('sends the question, conversation id and token', async () => {

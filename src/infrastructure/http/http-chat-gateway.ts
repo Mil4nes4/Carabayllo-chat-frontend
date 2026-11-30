@@ -170,7 +170,7 @@ function isAbort(error: unknown): boolean {
 function toAnswer(response: z.output<typeof queryResponseSchema>): Answer {
   return {
     text: response.answer,
-    sources: uniqueSources(response.sources).map(toSource),
+    sources: response.sources.map(toSource),
     conversationId: response.conversation_id,
     messageId: response.message_id,
     conversationToken: response.conversation_token,
@@ -212,16 +212,6 @@ function httpUrl(value: string | null | undefined): string | null {
 
 function validityStatus(value: string | null | undefined): ValidityStatus | null {
   return VALIDITY_STATUSES.find((status) => status === value) ?? null
-}
-
-function uniqueSources<T extends { document: string; page: number }>(sources: T[]): T[] {
-  const seen = new Set<string>()
-  return sources.filter((source) => {
-    const key = `${source.document}#${String(source.page)}`
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
 }
 
 /** El backend puede enviar fechas sin zona horaria; se interpretan como UTC. */
