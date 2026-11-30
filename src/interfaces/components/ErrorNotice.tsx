@@ -14,12 +14,14 @@ export interface ErrorNoticeProps {
 
 const RETRYABLE = new Set(['network', 'service_unavailable', 'rate_limited', 'unexpected'])
 
+function waitMessage(seconds: number | undefined): string {
+  if (seconds === undefined) return ' Espera un momento e inténtalo de nuevo.'
+  return ` Espera ${String(seconds)} ${seconds === 1 ? 'segundo' : 'segundos'} e inténtalo de nuevo.`
+}
+
 export function ErrorNotice({ error, onRetry, onDismiss }: ErrorNoticeProps) {
   const canRetry = onRetry !== undefined && RETRYABLE.has(error.code)
-  const wait =
-    error.code === 'rate_limited' && error.retryAfterSeconds !== undefined
-      ? ` Intenta de nuevo en ${String(error.retryAfterSeconds)} segundos.`
-      : ''
+  const wait = error.code === 'rate_limited' ? waitMessage(error.retryAfterSeconds) : ''
 
   return (
     <div

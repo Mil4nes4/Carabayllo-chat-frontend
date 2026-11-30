@@ -22,9 +22,15 @@ export function useConversations() {
 
   useEffect(() => {
     let active = true
-    void listConversations.execute().then((items) => {
-      if (active) setConversations(items)
-    })
+    listConversations
+      .execute()
+      .then((items) => {
+        if (active) setConversations(items)
+      })
+      .catch(() => {
+        // Sin historial local la app sigue funcionando: solo se oculta la lista.
+        if (active) setConversations([])
+      })
     return () => {
       active = false
     }
