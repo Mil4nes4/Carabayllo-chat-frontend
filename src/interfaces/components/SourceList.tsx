@@ -11,8 +11,11 @@ export function SourceList({ sources }: { sources: readonly Source[] }) {
   return (
     <section aria-label="Fuentes" className="mt-4">
       <ul className="flex flex-wrap gap-2">
-        {sources.map((source) => (
-          <li key={`${source.document}-${String(source.page)}`} className="max-w-full">
+        {sources.map((source, index) => (
+          <li
+            key={`${source.document}-${String(source.page)}-${String(index)}`}
+            className="max-w-full"
+          >
             <Chip>
               <FileText size={14} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
               <span className="truncate">
