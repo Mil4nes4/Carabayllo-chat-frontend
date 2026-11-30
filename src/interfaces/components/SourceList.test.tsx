@@ -55,7 +55,9 @@ describe('SourceList', () => {
       />,
     )
 
-    const items = within(screen.getByRole('list')).getAllByRole('listitem')
+    const items = within(screen.getByRole('list', { name: 'Citas por documento' })).getAllByRole(
+      'listitem',
+    )
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('[1, 3, 4]')
     expect(items[0]).toHaveTextContent('págs. 3, 5')
@@ -83,7 +85,8 @@ describe('SourceList', () => {
         />,
       )
 
-      expect(screen.getByText(label)).toBeVisible()
+      const citations = screen.getByRole('list', { name: 'Citas por documento' })
+      expect(within(citations).getByText(label)).toBeVisible()
       expect(Boolean(screen.queryByRole('link', { name: 'Ver fuentes' }))).toBe(warn)
     },
   )
@@ -102,7 +105,10 @@ describe('SourceList', () => {
     expect(link).toHaveAttribute('href', 'https://example.org/519.pdf')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
+    expect(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
+    expect(link).toHaveAccessibleName(/Sitio externo.*pestaña nueva/)
     expect(screen.queryByRole('link', { name: /Fuente 2/ })).toBeNull()
+    expect(screen.getByText('Sin enlace oficial verificado')).toBeVisible()
   })
 
   it('does not link a source without a URL', () => {
@@ -127,14 +133,23 @@ describe('SourceList', () => {
       <SourceList sources={[{ document: 'Ordenanza_519.pdf', page: 1, provenance: PROVENANCE }]} />,
     )
 
-    await user.click(screen.getByText('Ver el origen de las fuentes'))
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Ver fuentes' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('link', { name: /Fuente 1/ })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByText('Ver el origen de las fuentes')).toHaveFocus()
+    await user.keyboard('{Enter}')
 
     const details = screen.getByRole('group')
     expect(details).toHaveTextContent('Ordenanza municipal 519-MDC')
     expect(details).toHaveTextContent('Municipalidad Distrital de Carabayllo')
-    expect(details).toHaveTextContent('30 de diciembre de 2025')
+    expect(details).toHaveTextContent(/Publicada el\s*30 de diciembre de 2025/)
+    expect(details).toHaveTextContent(/Consultada el\s*29 de noviembre de 2026/)
     expect(details).toHaveTextContent('Vigencia no verificada')
-    expect(details).toHaveTextContent('Texto reconocido por OCR')
+    expect(details).toHaveTextContent('reconocimiento óptico (OCR)')
+    expect(details).toHaveTextContent('errores en las cifras')
+    expect(details).toHaveTextContent('Verifica los datos en el documento original.')
     expect(within(details).getByRole('link', { name: /Abrir documento/ })).toHaveAttribute(
       'href',
       'https://example.org/519.pdf',
@@ -169,7 +184,10 @@ describe('formatProvenanceDate', () => {
     expect(formatProvenanceDate('2026-01-01')).toBe('1 de enero de 2026')
   })
 
-  it('returns an unparseable value as it came', () => {
-    expect(formatProvenanceDate('pronto')).toBe('pronto')
-  })
+  it.each([null, 'no_verificado', '2026-02-30', '2026-13-01'])(
+    'omits the missing or invalid date %s',
+    (value) => {
+      expect(formatProvenanceDate(value)).toBeNull()
+    },
+  )
 })

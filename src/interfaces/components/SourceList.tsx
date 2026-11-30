@@ -71,7 +71,7 @@ export function SourceList({ sources }: { sources: readonly Source[] }) {
         </p>
       )}
       <section id={id} tabIndex={-1} aria-label="Fuentes" className="mt-4">
-        <ul className="flex flex-wrap gap-2">
+        <ul aria-label="Citas por documento" className="flex flex-wrap gap-2">
           {groups.map(({ document, citations, pages, statuses, provenance }) => {
             const href = provenance?.sourceUrl ?? undefined
             return (
@@ -86,9 +86,17 @@ export function SourceList({ sources }: { sources: readonly Source[] }) {
                     </span>
                     {formatDocumentName(document)}, {pages.size === 1 ? 'pág.' : 'págs.'}{' '}
                     {[...pages].join(', ')}
-                    {href && <span className="sr-only"> (se abre en una pestaña nueva)</span>}
+                    {href && (
+                      <>
+                        <span className="ml-1 whitespace-nowrap underline">Sitio externo</span>
+                        <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                      </>
+                    )}
                   </span>
                 </Chip>
+                {!href && (
+                  <span className="text-ink-muted text-xs">Sin enlace oficial verificado</span>
+                )}
                 {[...statuses].map((status) => (
                   <span
                     key={status}

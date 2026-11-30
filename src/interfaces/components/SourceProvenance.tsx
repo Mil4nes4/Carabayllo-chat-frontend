@@ -13,7 +13,6 @@ const VALIDITY_LABELS: Record<ValidityStatus, string> = {
 
 const TREATMENT_LABELS: Record<string, string> = {
   'copiado sin cambios': 'Copia sin cambios del documento oficial',
-  OCR: 'Texto reconocido por OCR a partir de un escaneo',
   'regenerado desde texto': 'Texto regenerado a partir del documento oficial',
 }
 
@@ -38,6 +37,10 @@ export function SourceProvenanceList({ groups }: { groups: readonly SourceGroup[
         {entries.map(({ document, citations, statuses, provenance }) => {
           if (!provenance) return null
           const norm = normLabel(provenance)
+          const published = formatProvenanceDate(provenance.publishedAt)
+          const retrieved = formatProvenanceDate(provenance.retrievedAt)
+          const treatment = provenance.treatment
+          const usesOcr = treatment !== null && /\bOCR\b/i.test(treatment)
           return (
             <li key={document}>
               <p className="text-ink font-medium">
@@ -48,30 +51,27 @@ export function SourceProvenanceList({ groups }: { groups: readonly SourceGroup[
                 {provenance.issuingEntity && (
                   <Detail label="Emitida por" value={provenance.issuingEntity} />
                 )}
-                {provenance.publishedAt && (
-                  <Detail label="Publicada" value={formatProvenanceDate(provenance.publishedAt)} />
-                )}
+                {published && <Detail label="Publicada el" value={published} />}
                 {statuses.size > 0 && (
                   <Detail
                     label="Vigencia"
                     value={[...statuses].map((status) => VALIDITY_LABELS[status]).join(', ')}
                   />
                 )}
-                {provenance.retrievedAt && (
-                  <Detail
-                    label="Consultada el"
-                    value={formatProvenanceDate(provenance.retrievedAt)}
-                  />
-                )}
-                {provenance.treatment && (
+                {retrieved && <Detail label="Consultada el" value={retrieved} />}
+                {treatment && (
                   <Detail
                     label="Tratamiento"
-                    value={TREATMENT_LABELS[provenance.treatment] ?? provenance.treatment}
+                    value={
+                      usesOcr
+                        ? 'El texto se obtuvo por reconocimiento óptico (OCR) y puede contener errores en las cifras. Verifica los datos en el documento original.'
+                        : (TREATMENT_LABELS[treatment] ?? treatment)
+                    }
                   />
                 )}
                 {provenance.sourceUrl && (
                   <div className="flex gap-1">
-                    <dt className="shrink-0">Fuente oficial:</dt>
+                    <dt className="shrink-0">Fuente oficial</dt>
                     <dd className="min-w-0">
                       <a
                         href={provenance.sourceUrl}
@@ -79,7 +79,7 @@ export function SourceProvenanceList({ groups }: { groups: readonly SourceGroup[
                         rel="noreferrer noopener"
                         className="text-brand break-all underline underline-offset-2"
                       >
-                        Abrir documento
+                        Abrir documento en sitio externo
                         <span className="sr-only"> (se abre en una pestaña nueva)</span>
                       </a>
                     </dd>
@@ -97,7 +97,7 @@ export function SourceProvenanceList({ groups }: { groups: readonly SourceGroup[
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-1">
-      <dt className="shrink-0">{label}:</dt>
+      <dt className="shrink-0">{label}</dt>
       <dd className="min-w-0">{value}</dd>
     </div>
   )
