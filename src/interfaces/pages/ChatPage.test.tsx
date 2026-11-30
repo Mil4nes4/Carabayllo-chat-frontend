@@ -39,12 +39,10 @@ describe('ChatPage', () => {
   it('sends a suggested question when it is picked', async () => {
     const { gateway } = setup()
 
-    await userEvent.click(
-      screen.getByRole('button', { name: '¿Cómo pago el impuesto predial de 2026?' }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: '¿Cómo pago el impuesto predial?' }))
 
     await waitFor(() => {
-      expect(gateway.requests[0]?.question).toBe('¿Cómo pago el impuesto predial de 2026?')
+      expect(gateway.requests[0]?.question).toBe('¿Cómo pago el impuesto predial?')
     })
   })
 
