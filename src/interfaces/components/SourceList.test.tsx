@@ -43,6 +43,51 @@ describe('SourceList', () => {
     expect(items[1]).toHaveTextContent('pág. 8')
   })
 
+  it('groups matching documents while retaining citation numbers and unique pages', () => {
+    render(
+      <SourceList
+        sources={[
+          { document: 'TUPA.pdf', page: 3 },
+          { document: 'Ordenanza.pdf', page: 8 },
+          { document: 'TUPA.pdf', page: 5, provenance: PROVENANCE },
+          { document: 'TUPA.pdf', page: 3, provenance: PROVENANCE },
+        ]}
+      />,
+    )
+
+    const items = within(screen.getByRole('list')).getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    expect(items[0]).toHaveTextContent('[1, 3, 4]')
+    expect(items[0]).toHaveTextContent('págs. 3, 5')
+    expect(items[1]).toHaveTextContent('[2]')
+    expect(screen.getByText('No verificada')).toBeVisible()
+    expect(screen.getAllByRole('link', { name: 'Ver fuentes' })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Ver fuentes' })).toHaveAttribute(
+      'href',
+      '#' + screen.getByRole('region', { name: 'Fuentes' }).id,
+    )
+  })
+
+  it.each([
+    ['vigente', 'Vigente', false],
+    ['desplazada', 'Desplazada', true],
+    ['derogada', 'Derogada', true],
+  ] as const)(
+    'shows the %s badge and warns only when appropriate',
+    (validityStatus, label, warn) => {
+      render(
+        <SourceList
+          sources={[
+            { document: 'TUPA.pdf', page: 3, provenance: { ...PROVENANCE, validityStatus } },
+          ]}
+        />,
+      )
+
+      expect(screen.getByText(label)).toBeVisible()
+      expect(Boolean(screen.queryByRole('link', { name: 'Ver fuentes' }))).toBe(warn)
+    },
+  )
+
   it('links a source to its official document when the provenance has a URL', () => {
     render(
       <SourceList

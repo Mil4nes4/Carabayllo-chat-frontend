@@ -1,6 +1,8 @@
-import type { Provenance, Source, ValidityStatus } from '@/domain'
+import type { Provenance, ValidityStatus } from '@/domain'
 import { formatDocumentName } from '@/interfaces/chat/format-document-name'
 import { formatProvenanceDate, hasProvenanceDetails } from '@/interfaces/chat/provenance-format'
+
+import type { SourceGroup } from './SourceList'
 
 const VALIDITY_LABELS: Record<ValidityStatus, string> = {
   vigente: 'Vigente',
@@ -21,10 +23,10 @@ function normLabel(provenance: Provenance): string | null {
 }
 
 /** Origen de las fuentes citadas: quién emitió cada documento, cuándo y dónde verlo. */
-export function SourceProvenanceList({ sources }: { sources: readonly Source[] }) {
-  const entries = sources
-    .map((source, index) => ({ source, index }))
-    .filter(({ source }) => hasProvenanceDetails(source.provenance))
+export function SourceProvenanceList({ groups }: { groups: readonly SourceGroup[] }) {
+  const entries = groups.filter(
+    ({ provenance, statuses }) => hasProvenanceDetails(provenance) || statuses.size > 0,
+  )
   if (entries.length === 0) return null
 
   return (
@@ -33,14 +35,13 @@ export function SourceProvenanceList({ sources }: { sources: readonly Source[] }
         Ver el origen de las fuentes
       </summary>
       <ol className="mt-2 space-y-2">
-        {entries.map(({ source, index }) => {
-          const provenance = source.provenance
+        {entries.map(({ document, citations, statuses, provenance }) => {
           if (!provenance) return null
           const norm = normLabel(provenance)
           return (
-            <li key={`${source.document}-${String(source.page)}-${String(index)}`}>
+            <li key={document}>
               <p className="text-ink font-medium">
-                [{index + 1}] {formatDocumentName(source.document)}
+                [{citations.join(', ')}] {formatDocumentName(document)}
               </p>
               <dl className="bg-sunken mt-1 space-y-0.5 rounded-lg p-3">
                 {norm && <Detail label="Norma" value={norm} />}
@@ -50,8 +51,11 @@ export function SourceProvenanceList({ sources }: { sources: readonly Source[] }
                 {provenance.publishedAt && (
                   <Detail label="Publicada" value={formatProvenanceDate(provenance.publishedAt)} />
                 )}
-                {provenance.validityStatus && (
-                  <Detail label="Vigencia" value={VALIDITY_LABELS[provenance.validityStatus]} />
+                {statuses.size > 0 && (
+                  <Detail
+                    label="Vigencia"
+                    value={[...statuses].map((status) => VALIDITY_LABELS[status]).join(', ')}
+                  />
                 )}
                 {provenance.retrievedAt && (
                   <Detail
