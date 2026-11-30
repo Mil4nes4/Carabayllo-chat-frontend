@@ -1,10 +1,9 @@
-import { FileText } from 'lucide-react'
-
 import type { Source } from '@/domain'
 import { formatDocumentName } from '@/interfaces/chat/format-document-name'
 
 import { Chip } from './ui/Chip'
 
+/** Fuentes numeradas en el mismo orden que las citas [1], [2]… del texto de la respuesta. */
 export function SourceList({ sources }: { sources: readonly Source[] }) {
   if (sources.length === 0) return null
 
@@ -17,8 +16,11 @@ export function SourceList({ sources }: { sources: readonly Source[] }) {
             className="max-w-full"
           >
             <Chip>
-              <FileText size={14} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+              <span aria-hidden="true" className="text-brand font-medium">
+                [{index + 1}]
+              </span>
               <span className="truncate">
+                <span className="sr-only">Fuente {index + 1}: </span>
                 {formatDocumentName(source.document)}, pág. {source.page}
               </span>
             </Chip>

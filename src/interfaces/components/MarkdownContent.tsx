@@ -2,7 +2,67 @@ import type { ComponentProps } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
+interface MdNode {
+  type: string
+  value?: string
+  children?: MdNode[]
+  data?: Record<string, unknown>
+}
+
+const CITATION = /\[(\d{1,2})\]/g
+// Dentro de estos nodos un "[1]" no es una cita del texto de la respuesta.
+const SKIP_CITATIONS = new Set(['link', 'linkReference', 'inlineCode', 'code'])
+
+function citationNodes(value: string): MdNode[] | undefined {
+  const nodes: MdNode[] = []
+  let last = 0
+  for (const match of value.matchAll(CITATION)) {
+    if (match.index > last) nodes.push({ type: 'text', value: value.slice(last, match.index) })
+    nodes.push({
+      type: 'citation',
+      data: { hName: 'sup', hProperties: { 'data-citation': match[1] } },
+      children: [{ type: 'text', value: match[0] }],
+    })
+    last = match.index + match[0].length
+  }
+  if (nodes.length === 0) return undefined
+  if (last < value.length) nodes.push({ type: 'text', value: value.slice(last) })
+  return nodes
+}
+
+function markCitations(node: MdNode): void {
+  if (!node.children || SKIP_CITATIONS.has(node.type)) return
+  node.children = node.children.flatMap((child) => {
+    if (child.type !== 'text' || child.value === undefined) {
+      markCitations(child)
+      return [child]
+    }
+    return citationNodes(child.value) ?? [child]
+  })
+}
+
+/** Convierte las citas [1], [2]… del texto en referencias discretas (sup) sin tocar enlaces ni código. */
+function remarkCitations() {
+  return (tree: object) => {
+    markCitations(tree as MdNode)
+  }
+}
+
 const components: Components = {
+  sup: (props) => {
+    const rest = omitNode(props)
+    const citation = (rest as { 'data-citation'?: string })['data-citation']
+    if (citation === undefined) return <sup {...rest} />
+    return (
+      <sup
+        data-citation={citation}
+        className="text-brand ms-0.5 text-[0.7em] font-medium select-none"
+      >
+        <span aria-hidden="true">[{citation}]</span>
+        <span className="sr-only">Fuente {citation}</span>
+      </sup>
+    )
+  },
   h1: (props) => <h2 className="mt-6 mb-2 text-lg font-semibold first:mt-0" {...omitNode(props)} />,
   h2: (props) => (
     <h3 className="mt-6 mb-2 text-base font-semibold first:mt-0" {...omitNode(props)} />
@@ -78,7 +138,7 @@ export type MarkdownContentProps = Pick<ComponentProps<'div'>, 'className'> & {
 export function MarkdownContent({ children, className }: MarkdownContentProps) {
   return (
     <div className={`min-w-0 [overflow-wrap:anywhere] ${className ?? ''}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkCitations]} components={components}>
         {children}
       </ReactMarkdown>
     </div>

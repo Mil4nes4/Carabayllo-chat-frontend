@@ -32,7 +32,7 @@ export function Button({
     <button
       type={type}
       className={cx(
-        'rounded-control inline-flex items-center justify-center gap-2 font-medium transition-colors',
+        'rounded-control inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150',
         'disabled:cursor-not-allowed disabled:opacity-50',
         VARIANTS[variant],
         SIZES[size],

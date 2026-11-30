@@ -27,13 +27,13 @@ export function StarRating({ value, onRate }: StarRatingProps) {
             aria-label={`${String(stars)} ${stars === 1 ? 'estrella' : 'estrellas'}`}
             aria-pressed={value === stars}
             className={cx(
-              'rounded-control inline-flex size-8 items-center justify-center transition-colors',
-              filled ? 'text-accent' : 'text-ink-muted',
-              !isRated && 'hover:text-accent hover:bg-sunken',
+              'inline-flex size-8 items-center justify-center rounded-full transition-colors duration-150',
+              filled ? 'text-brand' : 'text-ink-muted',
+              !isRated && 'hover:text-brand hover:bg-sunken',
             )}
           >
             <Star
-              size={18}
+              size={17}
               strokeWidth={1.5}
               fill={filled ? 'currentColor' : 'none'}
               aria-hidden="true"

@@ -10,7 +10,7 @@ export interface ChipProps {
 }
 
 const BASE =
-  'inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-muted'
+  'inline-flex max-w-full items-center gap-1.5 rounded-full bg-sunken px-3 py-1 text-xs text-ink-muted'
 
 export function Chip({ children, href, className }: ChipProps) {
   if (href) {
@@ -19,7 +19,7 @@ export function Chip({ children, href, className }: ChipProps) {
         href={href}
         target="_blank"
         rel="noreferrer noopener"
-        className={cx(BASE, 'hover:border-brand hover:text-brand transition-colors', className)}
+        className={cx(BASE, 'hover:text-brand transition-colors duration-150', className)}
       >
         {children}
       </a>

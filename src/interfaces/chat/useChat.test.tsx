@@ -104,8 +104,8 @@ describe('useChat', () => {
   it('opens a stored conversation and loads its history', async () => {
     const environment = createTestEnvironment()
     environment.gateway.history = [
-      { id: 'u1', role: 'user', content: 'Hola', createdAt: new Date() },
-      { id: 'a1', role: 'assistant', content: 'Buen día', createdAt: new Date() },
+      { id: 'u1', role: 'user', content: 'Hola', createdAt: new Date(), sources: [] },
+      { id: 'a1', role: 'assistant', content: 'Buen día', createdAt: new Date(), sources: [] },
     ]
     const summary = { id: 'conv-9', token: 't9', title: 'Hola', updatedAt: new Date() }
     await environment.store.save(summary)

@@ -6,8 +6,20 @@ import { LoadConversation } from './load-conversation'
 import { FakeChatGateway, InMemoryConversationStore } from './testing/fakes'
 
 const MESSAGES: Message[] = [
-  { id: 'm1', role: 'user', content: 'Hola', createdAt: new Date('2026-11-29T10:00:00Z') },
-  { id: 'm2', role: 'assistant', content: 'Buen día', createdAt: new Date('2026-11-29T10:00:05Z') },
+  {
+    id: 'm1',
+    role: 'user',
+    content: 'Hola',
+    createdAt: new Date('2026-11-29T10:00:00Z'),
+    sources: [],
+  },
+  {
+    id: 'm2',
+    role: 'assistant',
+    content: 'Buen día',
+    createdAt: new Date('2026-11-29T10:00:05Z'),
+    sources: [],
+  },
 ]
 
 async function setup() {

@@ -53,12 +53,12 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
   return (
     <form
       onSubmit={handleSubmit}
-      className="border-line bg-paper shrink-0 border-t px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <div
         className={cx(
-          'rounded-panel border-line-strong bg-surface shadow-raised mx-auto flex w-full max-w-3xl items-end gap-2 border p-2',
-          'focus-within:border-brand',
+          'border-line-strong bg-surface shadow-raised mx-auto flex w-full max-w-3xl items-end gap-2 rounded-[1.75rem] border py-2 pr-2 pl-5',
+          'focus-within:border-brand transition-colors duration-150',
         )}
       >
         <label htmlFor="question" className="sr-only">
@@ -78,7 +78,7 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
             grow(event.target)
           }}
           onKeyDown={handleKeyDown}
-          className="placeholder:text-ink-muted max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-base outline-none"
+          className="placeholder:text-ink-muted max-h-48 min-h-10 flex-1 resize-none bg-transparent py-2 text-base outline-none"
         />
         {isStreaming ? (
           <button
@@ -86,9 +86,9 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
             onClick={onStop}
             aria-label="Detener respuesta"
             title="Detener respuesta"
-            className="rounded-control border-line-strong text-ink hover:bg-sunken inline-flex size-10 shrink-0 items-center justify-center border transition-colors"
+            className="bg-ink text-paper inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 hover:opacity-80"
           >
-            <Square size={16} strokeWidth={0} fill="currentColor" aria-hidden="true" />
+            <Square size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" />
           </button>
         ) : (
           <button
@@ -96,7 +96,7 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
             disabled={!canSend}
             aria-label="Enviar consulta"
             title="Enviar consulta"
-            className="rounded-control bg-brand text-on-brand hover:bg-brand-hover inline-flex size-10 shrink-0 items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            className="bg-brand text-on-brand hover:bg-brand-hover disabled:bg-sunken disabled:text-ink-muted inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed"
           >
             <ArrowUp size={20} strokeWidth={2} aria-hidden="true" />
           </button>

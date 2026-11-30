@@ -30,8 +30,8 @@ export function AssistantMessage({ message, onRate }: AssistantMessageProps) {
           <MarkdownContent
             className={
               isStreaming
-                ? "after:bg-brand text-[1.0625rem] leading-relaxed after:ml-1 after:inline-block after:h-4 after:w-0.5 after:animate-pulse after:align-middle after:content-['']"
-                : 'text-[1.0625rem] leading-relaxed'
+                ? "after:bg-brand text-base leading-7 after:ml-1 after:inline-block after:h-4 after:w-0.5 after:animate-pulse after:align-middle after:content-['']"
+                : 'text-base leading-7'
             }
           >
             {message.content}
@@ -54,7 +54,7 @@ export function AssistantMessage({ message, onRate }: AssistantMessageProps) {
       {!isStreaming && hasText && !message.interrupted && (
         <>
           <SourceList sources={message.sources} />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-2 -ml-2 flex flex-wrap items-center gap-1">
             <CopyButton text={message.content} />
             {message.messageId !== undefined && (
               <StarRating value={message.rating} onRate={onRate} />

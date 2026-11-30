@@ -20,7 +20,7 @@ describe('ChatPage', () => {
     setup()
 
     expect(
-      screen.getByRole('heading', { name: '¿En qué trámite te ayudamos hoy?' }),
+      screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(4)
   })
@@ -100,13 +100,63 @@ describe('ChatPage', () => {
     })
 
     gateway.history = [
-      { id: 'u1', role: 'user', content: 'Licencia de funcionamiento', createdAt: new Date() },
-      { id: 'a1', role: 'assistant', content: 'Requisitos guardados', createdAt: new Date() },
+      {
+        id: 'u1',
+        role: 'user',
+        content: 'Licencia de funcionamiento',
+        createdAt: new Date(),
+        sources: [],
+      },
+      {
+        id: 'a1',
+        role: 'assistant',
+        content: 'Requisitos guardados',
+        createdAt: new Date(),
+        sources: [],
+      },
     ]
     await userEvent.click(screen.getByRole('button', { name: 'Nueva consulta' }))
     await userEvent.click(item)
 
     expect(await screen.findByText('Requisitos guardados')).toBeInTheDocument()
+  })
+
+  it('shows the numbered sources of a conversation reopened from the history', async () => {
+    const { gateway } = setup()
+    await ask('Licencia de funcionamiento')
+    const sidebar = screen.getByRole('complementary', { name: 'Historial de consultas' })
+    const item = await within(sidebar).findByRole('button', {
+      name: 'Licencia de funcionamiento',
+    })
+
+    gateway.history = [
+      {
+        id: 'u1',
+        role: 'user',
+        content: 'Licencia de funcionamiento',
+        createdAt: new Date(),
+        sources: [],
+      },
+      {
+        id: 'a1',
+        role: 'assistant',
+        content: 'Requisitos guardados',
+        createdAt: new Date(),
+        sources: [
+          { document: 'TUPA.pdf', page: 3 },
+          { document: 'Ordenanza.pdf', page: 9 },
+        ],
+      },
+    ]
+    await userEvent.click(screen.getByRole('button', { name: 'Nueva consulta' }))
+    await userEvent.click(item)
+
+    await screen.findByText('Requisitos guardados')
+    const sources = await screen.findByRole('region', { name: 'Fuentes' })
+    expect(sources).toHaveTextContent('[1]')
+    expect(sources).toHaveTextContent('pág. 3')
+    expect(sources).toHaveTextContent('[2]')
+    expect(sources).toHaveTextContent('pág. 9')
   })
 
   it('starts a new consultation from the sidebar', async () => {
@@ -117,7 +167,7 @@ describe('ChatPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nueva consulta' }))
 
     expect(
-      screen.getByRole('heading', { name: '¿En qué trámite te ayudamos hoy?' }),
+      screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
   })
 
@@ -168,7 +218,15 @@ describe('ChatPage', () => {
     })
     environment.gateway.getHistory = async () => {
       await gate
-      return [{ id: 'a1', role: 'assistant', content: 'Historial viejo', createdAt: new Date() }]
+      return [
+        {
+          id: 'a1',
+          role: 'assistant',
+          content: 'Historial viejo',
+          createdAt: new Date(),
+          sources: [],
+        },
+      ]
     }
     await userEvent.click(await screen.findByRole('button', { name: 'Vieja' }))
 
@@ -180,7 +238,7 @@ describe('ChatPage', () => {
 
     expect(screen.queryByText('Historial viejo')).not.toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: '¿En qué trámite te ayudamos hoy?' }),
+      screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
     expect(screen.getByLabelText('Escribe tu consulta')).toBeEnabled()
   })

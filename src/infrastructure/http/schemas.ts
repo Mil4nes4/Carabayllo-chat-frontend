@@ -21,6 +21,7 @@ export const messageSchema = z.object({
   id: z.string(),
   role: z.enum(['user', 'assistant']),
   content: z.string(),
+  sources: z.array(sourceSchema).optional().default([]),
   created_at: z.iso.datetime({ offset: true, local: true }),
 })
 

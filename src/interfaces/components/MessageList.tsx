@@ -40,13 +40,13 @@ export function MessageList({ messages, onRate }: MessageListProps) {
       role="log"
       aria-live="off"
       aria-label="Conversación"
-      className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-6"
+      className="flex-1 overflow-x-hidden overflow-y-auto px-4 pt-4 pb-8"
     >
-      <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <div className="mx-auto flex max-w-3xl flex-col gap-7">
         {messages.map((message) =>
           message.role === 'user' ? (
             <div key={message.key} className="flex justify-end">
-              <p className="bg-brand-soft rounded-panel max-w-[85%] px-4 py-2.5 break-words whitespace-pre-wrap">
+              <p className="bg-sunken max-w-[85%] rounded-3xl px-5 py-3 break-words whitespace-pre-wrap">
                 <span className="sr-only">Tú: </span>
                 {message.content}
               </p>

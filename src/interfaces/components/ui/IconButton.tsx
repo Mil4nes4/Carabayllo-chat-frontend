@@ -16,7 +16,7 @@ export function IconButton({ label, icon, type = 'button', className, ...props }
       aria-label={label}
       title={label}
       className={cx(
-        'rounded-control text-ink-muted inline-flex size-10 items-center justify-center transition-colors',
+        'text-ink-muted inline-flex size-10 items-center justify-center rounded-full transition-colors duration-150',
         'hover:bg-sunken hover:text-ink disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}

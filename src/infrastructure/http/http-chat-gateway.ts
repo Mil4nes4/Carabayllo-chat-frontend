@@ -87,6 +87,7 @@ export class HttpChatGateway implements ChatGateway {
       role: message.role,
       content: message.content,
       createdAt: toDate(message.created_at),
+      sources: message.sources,
     }))
   }
 

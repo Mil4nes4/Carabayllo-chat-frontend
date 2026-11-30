@@ -1,63 +1,67 @@
-@import '@fontsource-variable/public-sans';
-@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
 /*
  * Sistema de diseño de Carabayllo Chat.
- * Toda la identidad visual vive en estas variables: para ajustar los colores a un manual
- * de marca oficial basta con cambiar los valores de este archivo.
+ * Toda la identidad visual vive en estas variables: superficies neutras y UN solo color de
+ * acento (--brand). Para ajustar el producto a un manual de marca oficial basta con cambiar
+ * los valores de este archivo.
  *
- * Paleta "Chillón": verde azulado profundo del valle, papel frío y un ocre cálido
- * reservado para lo que requiere atención (calificación, avisos).
+ * Contrastes verificados (WCAG AA): texto sobre --brand >= 4,5:1, --brand sobre las
+ * superficies >= 4,5:1 y bordes de controles (--line-strong) >= 3:1, en ambos temas.
  */
 :root {
   color-scheme: light;
 
-  --paper: #f5f7f6;
+  --paper: #ffffff;
+  --sidebar: #f7f7f8;
   --surface: #ffffff;
-  --sunken: #eaefed;
-  --ink: #16222b;
-  --ink-muted: #51606b;
-  --line: #d6ddda;
-  --line-strong: #7b8c86;
+  --sunken: #f0f1f3;
+  --ink: #1b1c1f;
+  --ink-muted: #5d6169;
+  --line: #e4e5e8;
+  --line-strong: #8a8f98;
 
-  --brand: #0f5c63;
-  --brand-hover: #0b484e;
-  --brand-soft: #e1eeeb;
+  --brand: #1d4ed8;
+  --brand-hover: #1e40af;
+  --brand-soft: #e8eefc;
   --on-brand: #ffffff;
+  /* Segundo extremo del degradado discreto del saludo y del isotipo. */
+  --brand-glow: #6d4fe0;
 
-  --accent: #b87a12;
-  --danger: #a8321f;
-  --danger-soft: #fbeae6;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
 
-  --elevation: 0 1px 2px rgb(22 34 43 / 0.06), 0 4px 16px rgb(22 34 43 / 0.06);
+  --elevation: 0 1px 2px rgb(27 28 31 / 0.06), 0 6px 24px rgb(27 28 31 / 0.08);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --paper: #0e1618;
-  --surface: #152024;
-  --sunken: #1b292e;
-  --ink: #e8eeec;
-  --ink-muted: #9aaba6;
-  --line: #263539;
-  --line-strong: #5f787d;
+  --paper: #1e1f22;
+  --sidebar: #171819;
+  --surface: #2a2b2f;
+  --sunken: #2b2d31;
+  --ink: #ececee;
+  --ink-muted: #a1a5ad;
+  --line: #34363b;
+  --line-strong: #70757e;
 
-  --brand: #5cc2c3;
-  --brand-hover: #7fd3d3;
-  --brand-soft: #173238;
-  --on-brand: #0a1a1c;
+  --brand: #8ab4ff;
+  --brand-hover: #aecbff;
+  --brand-soft: #1f2a44;
+  --on-brand: #0b1220;
+  --brand-glow: #b49cff;
 
-  --accent: #e0a63c;
-  --danger: #f08a77;
+  --danger: #ff9b8f;
   --danger-soft: #3a1c18;
 
-  --elevation: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+  --elevation: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 24px rgb(0 0 0 / 0.35);
 }
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
   --color-ink: var(--ink);
@@ -67,16 +71,15 @@
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-glow: var(--brand-glow);
   --color-on-brand: var(--on-brand);
-  --color-accent: var(--accent);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 
-  --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-control: 0.5rem;
-  --radius-panel: 0.75rem;
+  --radius-control: 0.625rem;
+  --radius-panel: 1.25rem;
   --shadow-raised: var(--elevation);
 }
 
