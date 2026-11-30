@@ -4,7 +4,7 @@ Interfaz web de chat para el asistente de trámites y servicios de la Municipali
 
 ## Estado
 
-Esqueleto del proyecto listo (tooling, arquitectura y CI). La interfaz de chat aún no está implementada.
+Interfaz de chat funcional: respuestas en streaming, fuentes, calificación, historial local y tema claro/oscuro.
 
 ## Stack previsto
 
@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Ver [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de trabajo, scripts y arquitectura.
+Ver [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de trabajo y los scripts, y [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para la arquitectura.
 
 ## Configuración
 
