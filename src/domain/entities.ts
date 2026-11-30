@@ -10,6 +10,8 @@ export interface Message {
   readonly role: MessageRole
   readonly content: string
   readonly createdAt: Date
+  /** Fuentes de una respuesta del asistente, en el orden de las citas [1], [2]… del texto. */
+  readonly sources: readonly Source[]
 }
 
 export interface Answer {

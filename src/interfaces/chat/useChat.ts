@@ -47,7 +47,7 @@ function fromHistory(messages: readonly Message[]): ChatMessageView[] {
     role: message.role,
     content: message.content,
     status: 'complete',
-    sources: [],
+    sources: message.sources,
     ...(message.role === 'assistant' && { messageId: message.id }),
   }))
 }

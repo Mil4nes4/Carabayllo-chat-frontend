@@ -223,6 +223,58 @@ describe('HttpChatGateway.getHistory', () => {
     expect(messages[1]?.createdAt.toISOString()).toBe('2026-11-29T10:00:05.000Z')
   })
 
+  it('defaults sources to an empty list when the backend omits them', async () => {
+    const { gateway } = gatewayWith(() =>
+      Promise.resolve(
+        jsonResponse([
+          { id: 'm2', role: 'assistant', content: 'Buen día', created_at: '2026-11-29T10:00:05Z' },
+        ]),
+      ),
+    )
+
+    const messages = await gateway.getHistory(CONVERSATION)
+
+    expect(messages[0]?.sources).toEqual([])
+  })
+
+  it('maps the sources of assistant messages when present', async () => {
+    const { gateway } = gatewayWith(() =>
+      Promise.resolve(
+        jsonResponse([
+          {
+            id: 'm2',
+            role: 'assistant',
+            content: 'Según el TUPA [1]',
+            sources: [{ document: 'TUPA.pdf', page: 3 }],
+            created_at: '2026-11-29T10:00:05Z',
+          },
+        ]),
+      ),
+    )
+
+    const messages = await gateway.getHistory(CONVERSATION)
+
+    expect(messages[0]?.sources).toEqual([{ document: 'TUPA.pdf', page: 3 }])
+  })
+
+  it('rejects malformed sources', async () => {
+    const { gateway } = gatewayWith(() =>
+      Promise.resolve(
+        jsonResponse([
+          {
+            id: 'm2',
+            role: 'assistant',
+            content: 'x',
+            sources: [{ document: 'TUPA.pdf' }],
+            created_at: '2026-11-29T10:00:05Z',
+          },
+        ]),
+      ),
+    )
+
+    await expect(gateway.getHistory(CONVERSATION)).rejects.toBeInstanceOf(Error)
+  })
+
   it('sends the conversation token', async () => {
     const { gateway, fetch } = gatewayWith(() => Promise.resolve(jsonResponse([])))
 
