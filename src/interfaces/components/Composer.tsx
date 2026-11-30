@@ -5,20 +5,25 @@ import { MAX_QUESTION_LENGTH } from '@/domain'
 
 import { cx } from './ui/cx'
 
+const COUNTER_THRESHOLD = 200
+
 export interface ComposerProps {
   isStreaming: boolean
+  /** Bloquea el envío, por ejemplo mientras se carga una conversación. */
+  disabled?: boolean
   onSend: (question: string) => void
   onStop: () => void
 }
 
-export function Composer({ isStreaming, onSend, onStop }: ComposerProps) {
+export function Composer({ isStreaming, disabled = false, onSend, onStop }: ComposerProps) {
   const [value, setValue] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     textareaRef.current?.focus()
   }, [])
 
-  const canSend = value.trim() !== '' && !isStreaming
+  const remaining = MAX_QUESTION_LENGTH - value.length
+  const canSend = value.trim() !== '' && !isStreaming && !disabled
 
   function submit() {
     if (!canSend) return
@@ -65,7 +70,9 @@ export function Composer({ isStreaming, onSend, onStop }: ComposerProps) {
           rows={1}
           value={value}
           maxLength={MAX_QUESTION_LENGTH}
-          placeholder="Escribe tu consulta sobre trámites o servicios"
+          placeholder="Escribe tu consulta"
+          aria-describedby="composer-hint"
+          disabled={disabled}
           onChange={(event) => {
             setValue(event.target.value)
             grow(event.target)
@@ -95,8 +102,10 @@ export function Composer({ isStreaming, onSend, onStop }: ComposerProps) {
           </button>
         )}
       </div>
-      <p className="text-ink-muted mx-auto mt-2 max-w-3xl text-center text-xs">
-        Enter para enviar, Shift + Enter para una nueva línea.
+      <p id="composer-hint" className="text-ink-muted mx-auto mt-2 max-w-3xl text-center text-xs">
+        {remaining <= COUNTER_THRESHOLD
+          ? `${String(remaining)} caracteres restantes`
+          : 'Enter para enviar, Shift + Enter para una nueva línea.'}
       </p>
     </form>
   )

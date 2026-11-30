@@ -42,10 +42,25 @@ describe('MarkdownContent', () => {
     expect(container.querySelector('img')).toBeNull()
   })
 
+  it('does not load remote images', () => {
+    const { container } = render(
+      <MarkdownContent>{'![x](https://tracker.example/p.png)'}</MarkdownContent>,
+    )
+
+    expect(container.querySelector('img')).toBeNull()
+  })
+
+  it('keeps long code blocks scrollable inside the message', () => {
+    const code = ['```', 'x'.repeat(300), '```'].join('\n')
+    const { container } = render(<MarkdownContent>{code}</MarkdownContent>)
+
+    expect(container.querySelector('pre')).toHaveClass('overflow-x-auto')
+  })
+
   it('blocks javascript: links', () => {
     render(<MarkdownContent>{'[clic](javascript:alert(1))'}</MarkdownContent>)
 
-    const link = screen.queryByRole('link', { name: 'clic' })
-    expect(link?.getAttribute('href') ?? '').not.toMatch(/^javascript:/i)
+    expect(screen.queryByRole('link', { name: 'clic' })).not.toBeInTheDocument()
+    expect(screen.getByText('clic')).toBeInTheDocument()
   })
 })

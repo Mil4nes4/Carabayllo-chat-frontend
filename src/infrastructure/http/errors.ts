@@ -9,7 +9,7 @@ const MESSAGES: Record<ChatErrorCode, string> = {
   forbidden: 'No tienes acceso a esta conversación. Inicia una nueva consulta.',
   message_not_found: 'La respuesta que intentas calificar ya no existe.',
   already_rated: 'Ya calificaste esta respuesta.',
-  rate_limited: 'Hiciste demasiadas consultas seguidas. Espera un momento e inténtalo de nuevo.',
+  rate_limited: 'Hiciste demasiadas consultas seguidas.',
   service_unavailable:
     'El asistente no está disponible en este momento. Inténtalo en unos minutos.',
   network: 'No se pudo conectar con el servidor. Revisa tu conexión.',
@@ -44,13 +44,22 @@ export function codeForStatus(status: number, kind: RequestKind): ChatErrorCode 
 
 export function errorFromResponse(response: Response, kind: RequestKind): ChatError {
   const code = codeForStatus(response.status, kind)
-  const retryAfter = Number(response.headers.get('Retry-After'))
+  const retryAfter = parseRetryAfter(response.headers.get('Retry-After'))
   return chatError(
     code,
-    code === 'rate_limited' && Number.isFinite(retryAfter) && retryAfter > 0
-      ? { retryAfterSeconds: retryAfter }
-      : {},
+    code === 'rate_limited' && retryAfter !== undefined ? { retryAfterSeconds: retryAfter } : {},
   )
+}
+
+/** Retry-After puede ser un número de segundos o una fecha HTTP. */
+export function parseRetryAfter(value: string | null, now: Date = new Date()): number | undefined {
+  if (value === null || value.trim() === '') return undefined
+  const seconds = Number(value)
+  if (Number.isFinite(seconds)) return seconds > 0 ? Math.ceil(seconds) : undefined
+  const date = Date.parse(value)
+  if (Number.isNaN(date)) return undefined
+  const wait = Math.ceil((date - now.getTime()) / 1000)
+  return wait > 0 ? wait : undefined
 }
 
 /** Códigos de error que el backend emite dentro del flujo SSE. */
@@ -60,6 +69,8 @@ export function codeForStreamError(code: string): ChatErrorCode {
       return 'conversation_not_found'
     case 'service_unavailable':
       return 'service_unavailable'
+    case 'rate_limited':
+      return 'rate_limited'
     default:
       return 'unexpected'
   }

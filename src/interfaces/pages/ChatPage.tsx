@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { ConversationSummary } from '@/domain'
 import { useChat } from '@/interfaces/chat/useChat'
@@ -16,9 +16,17 @@ export function ChatPage() {
   const { conversations, refresh, remove } = useConversations()
   const chat = useChat({ onConversationSaved: refresh })
 
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(false)
   const closeSidebar = useCallback(() => {
     setSidebarOpen(false)
   }, [])
+
+  // Al cerrar el cajón, el foco vuelve al botón que lo abrió.
+  useEffect(() => {
+    if (wasOpen.current && !isSidebarOpen) menuButtonRef.current?.focus()
+    wasOpen.current = isSidebarOpen
+  }, [isSidebarOpen])
 
   function handleNew() {
     chat.reset()
@@ -57,8 +65,10 @@ export function ChatPage() {
         }}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col" inert={isSidebarOpen}>
         <Header
+          isSidebarOpen={isSidebarOpen}
+          menuButtonRef={menuButtonRef}
           onOpenSidebar={() => {
             setSidebarOpen(true)
           }}
@@ -104,8 +114,13 @@ export function ChatPage() {
             </div>
           )}
 
+          <p role="status" className="sr-only">
+            {chat.announcement}
+          </p>
+
           <Composer
             isStreaming={chat.isStreaming}
+            disabled={chat.isLoadingHistory}
             onSend={(question) => {
               void chat.send(question)
             }}

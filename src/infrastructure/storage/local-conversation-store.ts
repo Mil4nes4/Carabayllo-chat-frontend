@@ -43,7 +43,12 @@ export class LocalConversationStore implements ConversationStore {
   }
 
   private read(): ConversationSummary[] {
-    const raw = this.storage.getItem(STORAGE_KEY)
+    let raw: string | null
+    try {
+      raw = this.storage.getItem(STORAGE_KEY)
+    } catch {
+      return []
+    }
     if (raw === null) return []
 
     let json: unknown

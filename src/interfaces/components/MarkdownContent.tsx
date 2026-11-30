@@ -17,11 +17,24 @@ const components: Components = {
   ol: (props) => (
     <ol className="marker:text-ink-muted my-3 list-decimal space-y-1 pl-6" {...omitNode(props)} />
   ),
-  a: (props) => (
-    <a
-      className="text-brand hover:text-brand-hover underline underline-offset-2"
-      target="_blank"
-      rel="noreferrer noopener"
+  a: ({ href, ...props }) =>
+    // Sin un destino http(s) válido no hay enlace: se muestra solo el texto.
+    href && /^(https?:|mailto:|tel:)/i.test(href) ? (
+      <a
+        href={href}
+        className="text-brand hover:text-brand-hover underline underline-offset-2"
+        target="_blank"
+        rel="noreferrer noopener"
+        {...omitNode(props)}
+      />
+    ) : (
+      <span {...omitNode(props)} />
+    ),
+  // Las imágenes remotas que genere el modelo no se cargan: evita peticiones externas y rastreo.
+  img: () => null,
+  pre: (props) => (
+    <pre
+      className="rounded-control bg-sunken my-3 overflow-x-auto p-3 text-sm [&>code]:bg-transparent [&>code]:p-0"
       {...omitNode(props)}
     />
   ),
@@ -64,7 +77,7 @@ export type MarkdownContentProps = Pick<ComponentProps<'div'>, 'className'> & {
 /** Muestra Markdown (listas, tablas, enlaces). El HTML crudo no se interpreta. */
 export function MarkdownContent({ children, className }: MarkdownContentProps) {
   return (
-    <div className={className}>
+    <div className={`min-w-0 [overflow-wrap:anywhere] ${className ?? ''}`}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {children}
       </ReactMarkdown>

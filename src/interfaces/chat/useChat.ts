@@ -20,6 +20,8 @@ export interface ChatMessageView {
   readonly sources: readonly Source[]
   /** Identificador del backend; solo existe cuando la respuesta terminó. */
   readonly messageId?: string
+  /** La respuesta se cortó a mitad de camino; se conserva lo recibido. */
+  readonly interrupted?: boolean
   readonly rating?: Stars
 }
 
@@ -59,11 +61,14 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
   const [isLoadingHistory, setLoadingHistory] = useState(false)
   const [error, setError] = useState<ChatError | undefined>()
   const [canRetry, setCanRetry] = useState(false)
+  const [announcement, setAnnouncement] = useState('')
 
   const abortRef = useRef<AbortController | undefined>(undefined)
   const conversationRef = useRef<ConversationAccess | undefined>(undefined)
   const lastQuestionRef = useRef<string | undefined>(undefined)
   const counterRef = useRef(0)
+  const openSeqRef = useRef(0)
+  const loadingRef = useRef(false)
   const savedRef = useRef(onConversationSaved)
 
   useEffect(() => {
@@ -96,7 +101,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
   const send = useCallback(
     async (rawQuestion: string) => {
       const question = rawQuestion.trim()
-      if (question === '' || abortRef.current) return
+      if (question === '' || abortRef.current || loadingRef.current) return
 
       const controller = new AbortController()
       abortRef.current = controller
@@ -104,6 +109,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
       setCanRetry(false)
       setError(undefined)
       setStreaming(true)
+      setAnnouncement('Generando respuesta')
 
       const userKey = nextKey('user')
       const assistantKey = nextKey('assistant')
@@ -138,9 +144,11 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
           sources: answer.sources,
           messageId: answer.messageId,
         })
+        setAnnouncement('Respuesta lista')
         savedRef.current?.()
       } catch (caught) {
         if (isAbort(caught)) {
+          setAnnouncement('Respuesta detenida')
           // La persona detuvo la respuesta: se conserva lo recibido hasta ese momento.
           setMessages((current) =>
             text === ''
@@ -150,7 +158,17 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
                 ),
           )
         } else {
-          setMessages((current) => current.filter((message) => message.key !== assistantKey))
+          // Si ya había texto, se conserva y se marca como interrumpido en vez de borrarlo.
+          setMessages((current) =>
+            text === ''
+              ? current.filter((message) => message.key !== assistantKey)
+              : current.map((message) =>
+                  message.key === assistantKey
+                    ? { ...message, status: 'complete', interrupted: true }
+                    : message,
+                ),
+          )
+          setAnnouncement('Respuesta interrumpida')
           setCanRetry(true)
           setError(toChatError(caught))
         }
@@ -179,6 +197,10 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
 
   const reset = useCallback(() => {
     abortRef.current?.abort()
+    openSeqRef.current += 1
+    loadingRef.current = false
+    setLoadingHistory(false)
+    setAnnouncement('')
     applyConversation(undefined)
     lastQuestionRef.current = undefined
     setCanRetry(false)
@@ -189,6 +211,10 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
   const open = useCallback(
     async (summary: ConversationSummary) => {
       abortRef.current?.abort()
+      openSeqRef.current += 1
+      const seq = openSeqRef.current
+      loadingRef.current = true
+      setAnnouncement('')
       lastQuestionRef.current = undefined
       setCanRetry(false)
       setError(undefined)
@@ -197,13 +223,19 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
       setLoadingHistory(true)
       try {
         const history = await loadConversation.execute(summary.id)
+        // Si mientras tanto se abrió otra conversación o se empezó una nueva, se descarta este resultado.
+        if (seq !== openSeqRef.current) return
         setMessages(fromHistory(history))
       } catch (caught) {
+        if (seq !== openSeqRef.current) return
         applyConversation(undefined)
         setError(toChatError(caught))
         savedRef.current?.()
       } finally {
-        setLoadingHistory(false)
+        if (seq === openSeqRef.current) {
+          loadingRef.current = false
+          setLoadingHistory(false)
+        }
       }
     },
     [applyConversation, loadConversation],
@@ -236,6 +268,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
     isLoadingHistory,
     error,
     canRetry,
+    announcement,
     send,
     stop,
     retry,

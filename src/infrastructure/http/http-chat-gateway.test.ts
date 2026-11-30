@@ -77,6 +77,27 @@ describe('HttpChatGateway.streamAnswer', () => {
     })
   })
 
+  it('drops duplicated sources', async () => {
+    const { gateway } = gatewayWith(() =>
+      Promise.resolve(
+        streamResponse(
+          sse('complete', {
+            ...COMPLETE,
+            sources: [
+              { document: 'TUPA.pdf', page: 3 },
+              { document: 'TUPA.pdf', page: 3 },
+              { document: 'TUPA.pdf', page: 4 },
+            ],
+          }),
+        ),
+      ),
+    )
+
+    const { answer } = await drain(gateway.streamAnswer({ question: 'Hola' }))
+
+    expect(answer.sources.map((s) => s.page)).toEqual([3, 4])
+  })
+
   it('sends the question, conversation id and token', async () => {
     const { gateway, fetch } = gatewayWith(() =>
       Promise.resolve(streamResponse(sse('complete', COMPLETE))),

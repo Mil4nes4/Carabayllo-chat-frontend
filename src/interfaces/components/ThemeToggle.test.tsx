@@ -9,7 +9,11 @@ import { ThemeToggle } from './ThemeToggle'
 function mockSystemTheme(prefersDark: boolean) {
   vi.stubGlobal(
     'matchMedia',
-    vi.fn().mockReturnValue({ matches: prefersDark, addEventListener: vi.fn() }),
+    vi.fn().mockReturnValue({
+      matches: prefersDark,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }),
   )
 }
 

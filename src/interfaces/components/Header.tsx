@@ -1,12 +1,21 @@
 import { Menu } from 'lucide-react'
+import type { Ref } from 'react'
 
 import { ThemeToggle } from './ThemeToggle'
 import { IconButton } from './ui/IconButton'
 
-export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
+export interface HeaderProps {
+  onOpenSidebar: () => void
+  isSidebarOpen: boolean
+  menuButtonRef: Ref<HTMLButtonElement>
+}
+
+export function Header({ onOpenSidebar, isSidebarOpen, menuButtonRef }: HeaderProps) {
   return (
     <header className="border-line bg-surface flex h-14 shrink-0 items-center gap-2 border-b px-3">
       <IconButton
+        ref={menuButtonRef}
+        aria-expanded={isSidebarOpen}
         label="Abrir historial"
         icon={<Menu size={20} strokeWidth={1.5} />}
         onClick={onOpenSidebar}

@@ -1,7 +1,7 @@
 const SUGGESTIONS = [
-  '¿Cómo pago el impuesto predial de 2026?',
+  '¿Cómo pago el impuesto predial?',
   '¿Qué requisitos necesito para una licencia de funcionamiento?',
-  '¿Cuánto son los arbitrios de 2026 y cuándo vencen?',
+  '¿Cuánto son los arbitrios y cuándo vencen?',
   '¿Dónde y cómo solicito un certificado de numeración?',
 ] as const
 
