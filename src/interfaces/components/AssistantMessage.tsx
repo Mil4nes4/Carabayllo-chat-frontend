@@ -45,7 +45,13 @@ export function AssistantMessage({ message, onRate }: AssistantMessageProps) {
         </div>
       )}
 
-      {!isStreaming && hasText && (
+      {message.interrupted && (
+        <p className="text-danger mt-3 text-sm">
+          La respuesta se interrumpió antes de terminar. Puedes reintentar la consulta.
+        </p>
+      )}
+
+      {!isStreaming && hasText && !message.interrupted && (
         <>
           <SourceList sources={message.sources} />
           <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -19,6 +19,8 @@ export function MessageList({ messages, onRate }: MessageListProps) {
   // Solo sigue el final si la persona no se desplazó hacia arriba a leer.
   useEffect(() => {
     const container = containerRef.current
+    // Un mensaje nuevo de la persona siempre se muestra, aunque estuviera leyendo más arriba.
+    if (messages.at(-1)?.role === 'user') stickToBottom.current = true
     if (container && stickToBottom.current) {
       container.scrollTop = container.scrollHeight
     }
@@ -36,7 +38,7 @@ export function MessageList({ messages, onRate }: MessageListProps) {
       ref={containerRef}
       onScroll={handleScroll}
       role="log"
-      aria-live="polite"
+      aria-live="off"
       aria-label="Conversación"
       className="flex-1 overflow-y-auto px-4 py-6"
     >

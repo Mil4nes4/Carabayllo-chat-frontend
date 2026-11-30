@@ -6,8 +6,7 @@ import { ChatError } from '@/domain'
 import { App } from '@/interfaces/App'
 import { createTestEnvironment } from '@/interfaces/testing/render-app'
 
-function setup() {
-  const environment = createTestEnvironment()
+function setup(environment = createTestEnvironment()) {
   render(<App services={environment.services} />)
   return environment
 }
@@ -124,17 +123,22 @@ describe('ChatPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('deletes a saved conversation', async () => {
+  it('asks for confirmation before deleting a saved conversation', async () => {
     setup()
     await ask('Tema borrable')
     await userEvent.click(
       await screen.findByRole('button', { name: 'Eliminar consulta: Tema borrable' }),
     )
 
+    expect(screen.getByText('¿Eliminar esta consulta?')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.getByRole('button', { name: 'Tema borrable' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar consulta: Tema borrable' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar eliminación' }))
+
     await waitFor(() => {
-      expect(
-        screen.queryByRole('button', { name: 'Eliminar consulta: Tema borrable' }),
-      ).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Tema borrable' })).not.toBeInTheDocument()
     })
   })
 
@@ -154,5 +158,66 @@ describe('ChatPage', () => {
     expect(screen.getByRole('complementary', { name: 'Historial de consultas' })).toHaveClass(
       'invisible',
     )
+  })
+
+  it('blocks sending while a conversation is loading and ignores a stale load after "Nueva consulta"', async () => {
+    const environment = createTestEnvironment()
+    await environment.store.save({ id: 'old', token: 't', title: 'Vieja', updatedAt: new Date() })
+    setup(environment)
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    environment.gateway.getHistory = async () => {
+      await gate
+      return [{ id: 'a1', role: 'assistant', content: 'Historial viejo', createdAt: new Date() }]
+    }
+    await userEvent.click(await screen.findByRole('button', { name: 'Vieja' }))
+
+    expect(screen.getByLabelText('Escribe tu consulta')).toBeDisabled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nueva consulta' }))
+    release()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(screen.queryByText('Historial viejo')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: '¿En qué trámite te ayudamos hoy?' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Escribe tu consulta')).toBeEnabled()
+  })
+
+  it('keeps partial text and flags it when the stream breaks mid-answer', async () => {
+    const environment = setup()
+    environment.gateway.chunks = ['Texto parcial']
+    environment.gateway.streamError = new ChatError('service_unavailable', 'caído')
+
+    await ask('Hola')
+
+    expect(await screen.findByText('Texto parcial')).toBeInTheDocument()
+    expect(screen.getByText(/La respuesta se interrumpió/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '4 estrellas' })).not.toBeInTheDocument()
+  })
+
+  it('shows a character counter near the limit', async () => {
+    setup()
+
+    await userEvent.click(screen.getByLabelText('Escribe tu consulta'))
+    await userEvent.paste('a'.repeat(1850))
+
+    expect(screen.getByText('150 caracteres restantes')).toBeInTheDocument()
+  })
+
+  it('moves focus into the history drawer and back to the menu button', async () => {
+    setup()
+    const menu = screen.getByRole('button', { name: 'Abrir historial' })
+
+    await userEvent.click(menu)
+    expect(screen.getByRole('button', { name: 'Cerrar historial' })).toHaveFocus()
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+
+    await userEvent.keyboard('{Escape}')
+    expect(menu).toHaveFocus()
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
   })
 })

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 
 import { cx } from './cx'
 
@@ -6,6 +6,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   /** Texto accesible: los botones de solo icono siempre necesitan un nombre. */
   label: string
   icon: ReactNode
+  ref?: Ref<HTMLButtonElement>
 }
 
 export function IconButton({ label, icon, type = 'button', className, ...props }: IconButtonProps) {

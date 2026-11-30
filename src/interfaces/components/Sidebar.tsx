@@ -1,5 +1,5 @@
 import { Plus, Trash2, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import type { ConversationSummary } from '@/domain'
 import { groupConversations } from '@/interfaces/chat/group-conversations'
@@ -28,6 +28,13 @@ export function Sidebar({
   onDelete,
 }: SidebarProps) {
   const groups = groupConversations(conversations)
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | undefined>()
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+
+  // Al abrir el cajón en móvil, el foco pasa al cajón para que el teclado no siga en el chat tapado.
+  useEffect(() => {
+    if (isOpen) closeButtonRef.current?.focus()
+  }, [isOpen])
 
   useEffect(() => {
     if (!isOpen) return
@@ -51,6 +58,8 @@ export function Sidebar({
       )}
       <aside
         id="sidebar"
+        role={isOpen ? 'dialog' : undefined}
+        aria-modal={isOpen ? true : undefined}
         aria-label="Historial de consultas"
         className={cx(
           'border-line bg-surface fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r',
@@ -61,6 +70,7 @@ export function Sidebar({
         <div className="flex items-center justify-between px-4 pt-4 pb-2 md:hidden">
           <span className="font-semibold">Historial</span>
           <IconButton
+            ref={closeButtonRef}
             label="Cerrar historial"
             icon={<X size={20} strokeWidth={1.5} />}
             onClick={onClose}
@@ -86,29 +96,62 @@ export function Sidebar({
                 <ul className="space-y-0.5">
                   {group.conversations.map((conversation) => (
                     <li key={conversation.id} className="group relative">
-                      <button
-                        type="button"
-                        aria-current={conversation.id === activeId ? 'true' : undefined}
-                        onClick={() => {
-                          onSelect(conversation)
-                        }}
-                        className={cx(
-                          'rounded-control w-full truncate px-2 py-2 pr-10 text-left text-sm transition-colors',
-                          conversation.id === activeId
-                            ? 'bg-brand-soft text-ink font-medium'
-                            : 'text-ink hover:bg-sunken',
-                        )}
-                      >
-                        {conversation.title}
-                      </button>
-                      <IconButton
-                        label={`Eliminar consulta: ${conversation.title}`}
-                        icon={<Trash2 size={16} strokeWidth={1.5} />}
-                        onClick={() => {
-                          onDelete(conversation)
-                        }}
-                        className="absolute top-1/2 right-1 size-8 -translate-y-1/2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
-                      />
+                      {pendingDeleteId === conversation.id ? (
+                        <div
+                          role="group"
+                          aria-label={`Eliminar consulta: ${conversation.title}`}
+                          className="rounded-control border-danger/40 bg-danger-soft border p-2"
+                        >
+                          <p className="mb-2 text-sm">¿Eliminar esta consulta?</p>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="secondary"
+                              className="h-9 flex-1 px-2"
+                              onClick={() => {
+                                setPendingDeleteId(undefined)
+                              }}
+                            >
+                              Cancelar
+                            </Button>
+                            <Button
+                              className="bg-danger hover:bg-danger h-9 flex-1 px-2 hover:opacity-90"
+                              aria-label="Confirmar eliminación"
+                              onClick={() => {
+                                setPendingDeleteId(undefined)
+                                onDelete(conversation)
+                              }}
+                            >
+                              Eliminar
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            aria-current={conversation.id === activeId ? 'true' : undefined}
+                            onClick={() => {
+                              onSelect(conversation)
+                            }}
+                            className={cx(
+                              'rounded-control w-full truncate px-2 py-2 pr-10 text-left text-sm transition-colors',
+                              conversation.id === activeId
+                                ? 'bg-brand-soft text-ink font-medium'
+                                : 'text-ink hover:bg-sunken',
+                            )}
+                          >
+                            {conversation.title}
+                          </button>
+                          <IconButton
+                            label={`Eliminar consulta: ${conversation.title}`}
+                            icon={<Trash2 size={16} strokeWidth={1.5} />}
+                            onClick={() => {
+                              setPendingDeleteId(conversation.id)
+                            }}
+                            className="absolute top-1/2 right-1 size-10 -translate-y-1/2 focus-visible:opacity-100 md:size-8 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+                          />
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>
