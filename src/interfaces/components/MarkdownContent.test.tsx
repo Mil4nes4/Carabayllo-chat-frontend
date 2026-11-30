@@ -57,6 +57,24 @@ describe('MarkdownContent', () => {
     expect(container.querySelector('pre')).toHaveClass('overflow-x-auto')
   })
 
+  it('turns [n] citations into discreet references', () => {
+    const { container } = render(
+      <MarkdownContent>{'Paga en caja [1] o en línea [2].'}</MarkdownContent>,
+    )
+
+    const refs = container.querySelectorAll('sup[data-citation]')
+    expect([...refs].map((ref) => ref.textContent)).toEqual(['[1]Fuente 1', '[2]Fuente 2'])
+    expect(container.textContent).toContain('Paga en caja')
+  })
+
+  it('leaves [n] untouched inside code and links', () => {
+    const { container } = render(
+      <MarkdownContent>{'`a[1]` y [ver [2]](https://x.example)'}</MarkdownContent>,
+    )
+
+    expect(container.querySelector('sup')).toBeNull()
+  })
+
   it('blocks javascript: links', () => {
     render(<MarkdownContent>{'[clic](javascript:alert(1))'}</MarkdownContent>)
 
