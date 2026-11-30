@@ -58,6 +58,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
   const [isStreaming, setStreaming] = useState(false)
   const [isLoadingHistory, setLoadingHistory] = useState(false)
   const [error, setError] = useState<ChatError | undefined>()
+  const [canRetry, setCanRetry] = useState(false)
 
   const abortRef = useRef<AbortController | undefined>(undefined)
   const conversationRef = useRef<ConversationAccess | undefined>(undefined)
@@ -100,6 +101,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
       const controller = new AbortController()
       abortRef.current = controller
       lastQuestionRef.current = question
+      setCanRetry(false)
       setError(undefined)
       setStreaming(true)
 
@@ -149,6 +151,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
           )
         } else {
           setMessages((current) => current.filter((message) => message.key !== assistantKey))
+          setCanRetry(true)
           setError(toChatError(caught))
         }
       } finally {
@@ -178,6 +181,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
     abortRef.current?.abort()
     applyConversation(undefined)
     lastQuestionRef.current = undefined
+    setCanRetry(false)
     setMessages([])
     setError(undefined)
   }, [applyConversation])
@@ -186,6 +190,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
     async (summary: ConversationSummary) => {
       abortRef.current?.abort()
       lastQuestionRef.current = undefined
+      setCanRetry(false)
       setError(undefined)
       setMessages([])
       applyConversation({ id: summary.id, token: summary.token })
@@ -230,6 +235,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
     isStreaming,
     isLoadingHistory,
     error,
+    canRetry,
     send,
     stop,
     retry,
