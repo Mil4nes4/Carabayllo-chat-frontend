@@ -40,7 +40,7 @@ export function MessageList({ messages, onRate }: MessageListProps) {
       role="log"
       aria-live="off"
       aria-label="Conversación"
-      className="flex-1 overflow-y-auto px-4 py-6"
+      className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-6"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-8">
         {messages.map((message) =>
