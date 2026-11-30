@@ -62,12 +62,9 @@ describe('SourceList', () => {
     expect(items[0]).toHaveTextContent('[1, 3, 4]')
     expect(items[0]).toHaveTextContent('págs. 3, 5')
     expect(items[1]).toHaveTextContent('[2]')
-    expect(screen.getByText('No verificada')).toBeVisible()
-    expect(screen.getAllByRole('link', { name: 'Ver fuentes' })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: 'Ver fuentes' })).toHaveAttribute(
-      'href',
-      '#' + screen.getByRole('region', { name: 'Fuentes' }).id,
-    )
+    expect(screen.queryByText('No verificada')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver fuentes' })).not.toBeInTheDocument()
+    expect(screen.getByText('Vigencia no verificada')).not.toBeVisible()
   })
 
   it.each([
@@ -133,8 +130,6 @@ describe('SourceList', () => {
       <SourceList sources={[{ document: 'Ordenanza_519.pdf', page: 1, provenance: PROVENANCE }]} />,
     )
 
-    await user.tab()
-    expect(screen.getByRole('link', { name: 'Ver fuentes' })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('link', { name: /Fuente 1/ })).toHaveFocus()
     await user.tab()

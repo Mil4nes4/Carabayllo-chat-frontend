@@ -65,14 +65,12 @@ it('reopens citations from saved conversation access with or without provenance'
       ORIGINAL,
     )
     expect(citations).toHaveTextContent('Ordenanza 535, págs. 2, 7')
-    expect(citations).toHaveTextContent('No verificada')
+    expect(citations).not.toHaveTextContent('No verificada')
+    expect(screen.getByText('Vigencia no verificada')).not.toBeVisible()
     expect(citations).toHaveTextContent('[4]')
     expect(citations).toHaveTextContent('TUPA, pág. 6')
     expect(citations).toHaveTextContent('Sin enlace oficial verificado')
-    expect(screen.getByRole('link', { name: 'Ver fuentes' })).toHaveAttribute(
-      'href',
-      '#' + section.id,
-    )
+    expect(screen.queryByRole('link', { name: 'Ver fuentes' })).not.toBeInTheDocument()
     await user.click(within(section).getByText('Ver el origen de las fuentes'))
     expect(within(section).getByText('30 de diciembre de 2025')).toBeVisible()
     expect(within(section).getByText(/reconocimiento óptico/)).toBeVisible()
