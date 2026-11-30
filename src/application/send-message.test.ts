@@ -116,4 +116,13 @@ describe('SendMessage', () => {
     })
     expect(await store.list()).toHaveLength(0)
   })
+
+  it('still returns the answer when the conversation cannot be saved locally', async () => {
+    const { store, useCase } = setup()
+    store.save = () => Promise.reject(new Error('QuotaExceededError'))
+
+    const { answer } = await run(useCase.execute({ question: 'hola' }))
+
+    expect(answer).toEqual(buildAnswer())
+  })
 })

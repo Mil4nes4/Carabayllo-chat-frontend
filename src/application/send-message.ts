@@ -44,7 +44,8 @@ export class SendMessage {
       input.signal,
     )
 
-    await this.remember(answer, question)
+    // Guardar el historial local es secundario: si falla, la respuesta ya recibida no se pierde.
+    await this.remember(answer, question).catch(() => undefined)
     return answer
   }
 
