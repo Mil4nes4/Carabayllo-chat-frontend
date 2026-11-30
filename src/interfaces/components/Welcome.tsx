@@ -1,4 +1,4 @@
-import { FileText, Landmark, Receipt, Store, type LucideIcon } from 'lucide-react'
+import { FileText, Receipt, ShoppingBasket, Store, type LucideIcon } from 'lucide-react'
 
 import { Isotype } from './ui/Isotype'
 
@@ -8,10 +8,10 @@ interface Suggestion {
 }
 
 const SUGGESTIONS: readonly Suggestion[] = [
-  { question: '¿Cómo pago el impuesto predial?', icon: Landmark },
   { question: '¿Qué requisitos necesito para una licencia de funcionamiento?', icon: Store },
-  { question: '¿Cuánto son los arbitrios y cuándo vencen?', icon: Receipt },
-  { question: '¿Dónde y cómo solicito un certificado de numeración?', icon: FileText },
+  { question: '¿Qué servicios cubren los arbitrios municipales?', icon: Receipt },
+  { question: '¿Qué requisitos hay para el comercio ambulatorio?', icon: ShoppingBasket },
+  { question: '¿Dónde queda la mesa de partes de la Municipalidad?', icon: FileText },
 ]
 
 export function Welcome({ onPick }: { onPick: (question: string) => void }) {

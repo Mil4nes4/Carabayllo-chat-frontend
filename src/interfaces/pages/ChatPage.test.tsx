@@ -22,7 +22,15 @@ describe('ChatPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(4)
+    for (const question of [
+      '¿Qué requisitos necesito para una licencia de funcionamiento?',
+      '¿Qué servicios cubren los arbitrios municipales?',
+      '¿Qué requisitos hay para el comercio ambulatorio?',
+      '¿Dónde queda la mesa de partes de la Municipalidad?',
+    ]) {
+      expect(screen.getByRole('button', { name: question })).toBeInTheDocument()
+    }
+    expect(screen.queryByRole('button', { name: /certificado de numeración/i })).toBeNull()
   })
 
   it('sends a typed question and shows the answer with its sources', async () => {
@@ -39,10 +47,14 @@ describe('ChatPage', () => {
   it('sends a suggested question when it is picked', async () => {
     const { gateway } = setup()
 
-    await userEvent.click(screen.getByRole('button', { name: '¿Cómo pago el impuesto predial?' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: '¿Dónde queda la mesa de partes de la Municipalidad?' }),
+    )
 
     await waitFor(() => {
-      expect(gateway.requests[0]?.question).toBe('¿Cómo pago el impuesto predial?')
+      expect(gateway.requests[0]?.question).toBe(
+        '¿Dónde queda la mesa de partes de la Municipalidad?',
+      )
     })
   })
 
