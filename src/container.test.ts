@@ -9,6 +9,7 @@ describe('createContainer', () => {
     expect(Object.keys(container).sort()).toEqual([
       'deleteConversation',
       'listConversations',
+      'listDocuments',
       'loadConversation',
       'rateMessage',
       'sendMessage',

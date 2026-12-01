@@ -1,3 +1,4 @@
+import { ListDocuments } from '@/application/list-documents'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 
@@ -22,6 +23,9 @@ export function createTestEnvironment(): TestEnvironment {
   const gateway = new FakeChatGateway()
   const store = new InMemoryConversationStore()
   const services: Services = {
+    listDocuments: new ListDocuments({
+      list: () => Promise.resolve({ items: [], nextOffset: null }),
+    }),
     sendMessage: new SendMessage(gateway, store),
     loadConversation: new LoadConversation(gateway, store),
     rateMessage: new RateMessage(gateway),

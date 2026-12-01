@@ -5,6 +5,8 @@ import {
   RateMessage,
   SendMessage,
 } from '@/application'
+import { ListDocuments } from '@/application/list-documents'
+import { HttpDocumentCatalog } from '@/infrastructure/http/http-document-catalog'
 import { loadConfig } from '@/config'
 import { HttpChatGateway } from '@/infrastructure/http/http-chat-gateway'
 import { LocalConversationStore } from '@/infrastructure/storage/local-conversation-store'
@@ -17,6 +19,7 @@ export function createContainer(env: Record<string, unknown> = import.meta.env) 
   const store = new LocalConversationStore(resolveStorage())
 
   return {
+    listDocuments: new ListDocuments(new HttpDocumentCatalog(config.apiUrl)),
     sendMessage: new SendMessage(gateway, store),
     loadConversation: new LoadConversation(gateway, store),
     rateMessage: new RateMessage(gateway),

@@ -13,6 +13,11 @@ export const provenanceSchema = z.object({
   treatment: optionalText,
 })
 
+export const documentPageSchema = z.object({
+  items: z.array(z.object({ title: z.string(), provenance: provenanceSchema.nullable() })),
+  next_offset: z.number().int().nonnegative().nullable(),
+})
+
 export const sourceSchema = z.object({
   document: z.string(),
   page: z.number().int(),

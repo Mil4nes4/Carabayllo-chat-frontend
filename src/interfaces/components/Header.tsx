@@ -27,6 +27,12 @@ export function Header({ onOpenSidebar, isSidebarOpen, menuButtonRef }: HeaderPr
         <Isotype className="size-6 md:hidden" />
         <h1 className="truncate text-base font-medium">Asistente de Carabayllo</h1>
       </div>
+      <a
+        href="/fuentes"
+        className="text-brand rounded px-2 py-1 text-sm underline underline-offset-4"
+      >
+        Fuentes
+      </a>
       <ThemeToggle />
     </header>
   )

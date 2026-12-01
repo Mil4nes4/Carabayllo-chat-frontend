@@ -1,8 +1,29 @@
-import type { Answer, ConversationAccess, ConversationSummary, Message, Stars } from './entities'
+import type {
+  Provenance,
+  Answer,
+  ConversationAccess,
+  ConversationSummary,
+  Message,
+  Stars,
+} from './entities'
 
 export interface AnswerRequest {
   readonly question: string
   readonly conversation?: ConversationAccess
+}
+
+export interface CatalogDocument {
+  readonly title: string
+  readonly provenance: Provenance | null
+}
+
+export interface DocumentPage {
+  readonly items: readonly CatalogDocument[]
+  readonly nextOffset: number | null
+}
+
+export interface DocumentCatalog {
+  list(search: string, offset: number, signal: AbortSignal): Promise<DocumentPage>
 }
 
 export interface ChatGateway {
