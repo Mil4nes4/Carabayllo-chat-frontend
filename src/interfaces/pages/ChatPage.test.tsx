@@ -23,10 +23,10 @@ describe('ChatPage', () => {
       screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
     for (const question of [
-      '¿Qué requisitos necesito para una licencia de funcionamiento?',
+      '¿Qué es la licencia provisional de funcionamiento para bodegas?',
       '¿Qué servicios cubren los arbitrios municipales?',
       '¿Qué requisitos hay para el comercio ambulatorio?',
-      '¿Dónde queda la mesa de partes de la Municipalidad?',
+      '¿Cómo funciona la mesa de partes virtual de la Municipalidad?',
     ]) {
       expect(screen.getByRole('button', { name: question })).toBeInTheDocument()
     }
@@ -48,12 +48,14 @@ describe('ChatPage', () => {
     const { gateway } = setup()
 
     await userEvent.click(
-      screen.getByRole('button', { name: '¿Dónde queda la mesa de partes de la Municipalidad?' }),
+      screen.getByRole('button', {
+        name: '¿Cómo funciona la mesa de partes virtual de la Municipalidad?',
+      }),
     )
 
     await waitFor(() => {
       expect(gateway.requests[0]?.question).toBe(
-        '¿Dónde queda la mesa de partes de la Municipalidad?',
+        '¿Cómo funciona la mesa de partes virtual de la Municipalidad?',
       )
     })
   })

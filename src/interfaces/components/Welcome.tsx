@@ -8,10 +8,10 @@ interface Suggestion {
 }
 
 const SUGGESTIONS: readonly Suggestion[] = [
-  { question: '¿Qué requisitos necesito para una licencia de funcionamiento?', icon: Store },
+  { question: '¿Qué es la licencia provisional de funcionamiento para bodegas?', icon: Store },
   { question: '¿Qué servicios cubren los arbitrios municipales?', icon: Receipt },
   { question: '¿Qué requisitos hay para el comercio ambulatorio?', icon: ShoppingBasket },
-  { question: '¿Dónde queda la mesa de partes de la Municipalidad?', icon: FileText },
+  { question: '¿Cómo funciona la mesa de partes virtual de la Municipalidad?', icon: FileText },
 ]
 
 export function Welcome({ onPick }: { onPick: (question: string) => void }) {
