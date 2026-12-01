@@ -7,11 +7,20 @@ import type {
   ChatGateway,
   ConversationAccess,
   Message,
+  Source,
   Stars,
+  ValidityStatus,
 } from '@/domain'
+import { VALIDITY_STATUSES } from '@/domain'
 
 import { chatError, codeForStreamError, errorFromResponse, type RequestKind } from './errors'
-import { deltaEventSchema, errorEventSchema, historySchema, queryResponseSchema } from './schemas'
+import {
+  deltaEventSchema,
+  errorEventSchema,
+  historySchema,
+  queryResponseSchema,
+  type sourceSchema,
+} from './schemas'
 import { parseServerSentEvents } from './sse'
 
 const TOKEN_HEADER = 'X-Conversation-Token'
@@ -87,7 +96,7 @@ export class HttpChatGateway implements ChatGateway {
       role: message.role,
       content: message.content,
       createdAt: toDate(message.created_at),
-      sources: message.sources,
+      sources: message.sources.map(toSource),
     }))
   }
 
@@ -161,21 +170,48 @@ function isAbort(error: unknown): boolean {
 function toAnswer(response: z.output<typeof queryResponseSchema>): Answer {
   return {
     text: response.answer,
-    sources: uniqueSources(response.sources),
+    sources: response.sources.map(toSource),
     conversationId: response.conversation_id,
     messageId: response.message_id,
     conversationToken: response.conversation_token,
   }
 }
 
-function uniqueSources<T extends { document: string; page: number }>(sources: T[]): T[] {
-  const seen = new Set<string>()
-  return sources.filter((source) => {
-    const key = `${source.document}#${String(source.page)}`
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
+type ApiSource = z.output<typeof sourceSchema>
+
+function toSource(source: ApiSource): Source {
+  const provenance = source.provenance
+  return {
+    document: source.document,
+    page: source.page,
+    ...(provenance && {
+      provenance: {
+        sourceUrl: httpUrl(provenance.source_url),
+        issuingEntity: provenance.issuing_entity ?? null,
+        normType: provenance.norm_type ?? null,
+        normNumber: provenance.norm_number ?? null,
+        publishedAt: provenance.published_at ?? null,
+        retrievedAt: provenance.retrieved_at ?? null,
+        validityStatus: validityStatus(provenance.validity_status),
+        treatment: provenance.treatment ?? null,
+      },
+    }),
+  }
+}
+
+/** Solo se enlazan URL http(s): el valor viene del servidor y se usa como destino de un enlace. */
+function httpUrl(value: string | null | undefined): string | null {
+  if (!value) return null
+  try {
+    const { protocol } = new URL(value)
+    return protocol === 'https:' || protocol === 'http:' ? value : null
+  } catch {
+    return null
+  }
+}
+
+function validityStatus(value: string | null | undefined): ValidityStatus | null {
+  return VALIDITY_STATUSES.find((status) => status === value) ?? null
 }
 
 /** El backend puede enviar fechas sin zona horaria; se interpretan como UTC. */

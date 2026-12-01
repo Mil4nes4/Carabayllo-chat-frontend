@@ -77,7 +77,7 @@ describe('HttpChatGateway.streamAnswer', () => {
     })
   })
 
-  it('drops duplicated sources', async () => {
+  it('retains repeated citations at their original positions', async () => {
     const { gateway } = gatewayWith(() =>
       Promise.resolve(
         streamResponse(
@@ -95,7 +95,7 @@ describe('HttpChatGateway.streamAnswer', () => {
 
     const { answer } = await drain(gateway.streamAnswer({ question: 'Hola' }))
 
-    expect(answer.sources.map((s) => s.page)).toEqual([3, 4])
+    expect(answer.sources.map((s) => s.page)).toEqual([3, 3, 4])
   })
 
   it('sends the question, conversation id and token', async () => {
@@ -287,6 +287,129 @@ describe('HttpChatGateway.getHistory', () => {
     const { gateway } = gatewayWith(() => Promise.resolve(jsonResponse({ detail: 'x' }, 403)))
 
     await expect(gateway.getHistory(CONVERSATION)).rejects.toMatchObject({ code: 'forbidden' })
+  })
+})
+
+const PROVENANCE_RESPONSE = {
+  source_url: 'https://example.org/519.pdf',
+  issuing_entity: 'Municipalidad Distrital de Carabayllo',
+  norm_type: 'Ordenanza municipal',
+  norm_number: '519-MDC',
+  published_at: '2025-12-30',
+  retrieved_at: '2026-11-29',
+  validity_status: 'vigente',
+  treatment: 'OCR',
+}
+
+describe('HttpChatGateway source provenance', () => {
+  it('maps the provenance of a source to camelCase fields', async () => {
+    const { gateway } = gatewayWith(() =>
+      Promise.resolve(
+        streamResponse(
+          sse('complete', {
+            ...COMPLETE,
+            sources: [{ document: 'Arbitrios', page: 1, provenance: PROVENANCE_RESPONSE }],
+          }),
+        ),
+      ),
+    )
+
+    const { answer } = await drain(gateway.streamAnswer({ question: 'Hola' }))
+
+    expect(answer.sources).toEqual([
+      {
+        document: 'Arbitrios',
+        page: 1,
+        provenance: {
+          sourceUrl: 'https://example.org/519.pdf',
+          issuingEntity: 'Municipalidad Distrital de Carabayllo',
+          normType: 'Ordenanza municipal',
+          normNumber: '519-MDC',
+          publishedAt: '2025-12-30',
+          retrievedAt: '2026-11-29',
+          validityStatus: 'vigente',
+          treatment: 'OCR',
+        },
+      },
+    ])
+  })
+
+  it('leaves the provenance out when the backend sends null', async () => {
+    const { gateway } = gatewayWith(() =>
+      Promise.resolve(
+        streamResponse(
+          sse('complete', {
+            ...COMPLETE,
+            sources: [{ document: 'TUPA.pdf', page: 3, provenance: null }],
+          }),
+        ),
+      ),
+    )
+
+    const { answer } = await drain(gateway.streamAnswer({ question: 'Hola' }))
+
+    expect(answer.sources[0]).not.toHaveProperty('provenance')
+  })
+
+  it.each(['javascript:alert(1)', 'data:text/html,hola', 'not a url', ''])(
+    'never exposes %j as a link',
+    async (sourceUrl) => {
+      const { gateway } = gatewayWith(() =>
+        Promise.resolve(
+          streamResponse(
+            sse('complete', {
+              ...COMPLETE,
+              sources: [
+                {
+                  document: 'X',
+                  page: 1,
+                  provenance: { ...PROVENANCE_RESPONSE, source_url: sourceUrl },
+                },
+              ],
+            }),
+          ),
+        ),
+      )
+
+      const { answer } = await drain(gateway.streamAnswer({ question: 'Hola' }))
+
+      expect(answer.sources[0]?.provenance?.sourceUrl).toBeNull()
+    },
+  )
+
+  it('treats an unknown validity status and missing fields as unknown', async () => {
+    const { gateway } = gatewayWith(() =>
+      Promise.resolve(
+        jsonResponse([
+          {
+            id: 'm2',
+            role: 'assistant',
+            content: 'Según la norma [1]',
+            sources: [
+              {
+                document: 'X',
+                page: 1,
+                provenance: { validity_status: 'otra-cosa', norm_number: '1-MDC' },
+              },
+            ],
+            created_at: '2026-11-29T10:00:05Z',
+          },
+        ]),
+      ),
+    )
+
+    const messages = await gateway.getHistory(CONVERSATION)
+
+    expect(messages[0]?.sources[0]?.provenance).toEqual({
+      sourceUrl: null,
+      issuingEntity: null,
+      normType: null,
+      normNumber: '1-MDC',
+      publishedAt: null,
+      retrievedAt: null,
+      validityStatus: null,
+      treatment: null,
+    })
   })
 })
 
