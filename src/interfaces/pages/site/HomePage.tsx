@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight, CircleHelp, FileText, List, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ChevronRight, FileText, List, ShieldCheck } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { pickProcedures, summarizeTopics } from '@/application/browse-procedures'
@@ -11,9 +11,8 @@ import { formatFee, formatTerm } from '@/interfaces/procedures/format'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
 import { ChangeDemo, SearchDemo, SourceDemo } from '@/interfaces/site/HighlightDemos'
+import { BeforeYouGo } from '@/interfaces/site/BeforeYouGo'
 import { LitParagraph } from '@/interfaces/site/LitParagraph'
-import { OfficeClock, OfficeNextChange } from '@/interfaces/site/OfficeClock'
-import { OpenStatus } from '@/interfaces/site/OpenStatus'
 import { Photo } from '@/interfaces/site/Photo'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { StoryChapters } from '@/interfaces/site/StoryChapters'
@@ -245,40 +244,6 @@ function Popular() {
   )
 }
 
-function InfoCard({
-  to,
-  icon,
-  tone,
-  title,
-  extra,
-  children,
-}: {
-  to: Parameters<typeof Link>[0]['to']
-  icon: ReactNode
-  tone: Tone
-  title: string
-  extra?: ReactNode
-  children: ReactNode
-}) {
-  return (
-    <Link
-      to={to}
-      className="reveal border-line bg-surface rounded-panel hover:border-line-strong block h-full p-5 transition-colors"
-    >
-      <span
-        className={cx(TONE_SOFT[tone], 'mb-4 grid size-9 place-items-center rounded-[0.5625rem]')}
-      >
-        {icon}
-      </span>
-      <span className="flex flex-wrap items-center gap-2 font-semibold">
-        {title}
-        {extra}
-      </span>
-      <span className="text-ink-muted mt-1 block text-sm leading-relaxed">{children}</span>
-    </Link>
-  )
-}
-
 // La banda de casitas se dibuja trazo a trazo, de izquierda a derecha, cuando entra en pantalla.
 function ScrollHousesBand() {
   return (
@@ -371,41 +336,7 @@ export function HomePage() {
             title="Antes de ir a la Municipalidad"
             lead="Dónde atienden, cómo aprovechar el asistente y cómo leer la vigencia de una norma."
           />
-          <ul className="grid gap-4 md:grid-cols-3">
-            <li>
-              <InfoCard
-                to={{ name: 'offices' }}
-                icon={<OfficeClock className="office-clock-sm" />}
-                tone="clay"
-                title="Sedes y horarios"
-                extra={<OpenStatus officeId="palacio" />}
-              >
-                <OfficeNextChange officeId="palacio" />
-                Palacio Municipal y Estadio Ricardo Palma, mesa de partes virtual y central
-                telefónica.
-              </InfoCard>
-            </li>
-            <li>
-              <InfoCard
-                to={{ name: 'how-to' }}
-                icon={<CircleHelp size={18} strokeWidth={1.8} aria-hidden="true" />}
-                tone="sky"
-                title="Cómo usar el asistente"
-              >
-                El recorrido «Cómo funciona», paso a paso, y lo que el asistente no hace.
-              </InfoCard>
-            </li>
-            <li>
-              <InfoCard
-                to={{ name: 'validity' }}
-                icon={<ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />}
-                tone="bloom"
-                title="Vigencia de las normas"
-              >
-                Qué significa que una norma esté vigente, desplazada o derogada.
-              </InfoCard>
-            </li>
-          </ul>
+          <BeforeYouGo />
         </section>
 
         <section aria-labelledby="conoce">
