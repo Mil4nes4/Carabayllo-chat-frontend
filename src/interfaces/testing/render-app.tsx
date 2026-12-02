@@ -1,3 +1,4 @@
+import { BrowseProcedures } from '@/application/browse-procedures'
 import { ListDocuments } from '@/application/list-documents'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
@@ -9,7 +10,11 @@ import {
   RateMessage,
   SendMessage,
 } from '@/application'
-import { FakeChatGateway, InMemoryConversationStore } from '@/application/testing/fakes'
+import {
+  FakeChatGateway,
+  InMemoryConversationStore,
+  SAMPLE_PROCEDURES,
+} from '@/application/testing/fakes'
 import { ServicesProvider } from '@/interfaces/ServicesProvider'
 import type { Services } from '@/interfaces/services'
 
@@ -29,6 +34,7 @@ export function createTestEnvironment(): TestEnvironment {
     sendMessage: new SendMessage(gateway, store),
     loadConversation: new LoadConversation(gateway, store),
     rateMessage: new RateMessage(gateway),
+    browseProcedures: new BrowseProcedures({ load: () => Promise.resolve(SAMPLE_PROCEDURES) }),
     listConversations: new ListConversations(store),
     deleteConversation: new DeleteConversation(store),
   }

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { BrowseProcedures } from '@/application/browse-procedures'
 import type { ListDocuments } from '@/application/list-documents'
 
 import type {
@@ -12,6 +13,7 @@ import type {
 /** Casos de uso que la interfaz necesita. El contenedor de la app los construye y los inyecta. */
 export interface Services {
   readonly listDocuments: ListDocuments
+  readonly browseProcedures: BrowseProcedures
   readonly sendMessage: SendMessage
   readonly loadConversation: LoadConversation
   readonly rateMessage: RateMessage

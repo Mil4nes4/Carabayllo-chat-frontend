@@ -6,6 +6,7 @@ import type {
   ConversationStore,
   ConversationSummary,
   Message,
+  Procedure,
   Stars,
 } from '@/domain'
 
@@ -73,3 +74,57 @@ export class InMemoryConversationStore implements ConversationStore {
     return Promise.resolve()
   }
 }
+
+export function buildProcedure(overrides: Partial<Procedure> = {}): Procedure {
+  return {
+    code: 'PA0001',
+    name: 'Licencia provisional de funcionamiento para bodegas',
+    kind: 'Procedimiento',
+    topic: 'Negocios y publicidad',
+    description: 'Permite abrir una bodega mientras se evalúa la licencia definitiva.',
+    requirements: ['Solicitud con carácter de declaración jurada', 'Copia del DNI'],
+    fee: { kind: 'free' },
+    termDays: 2,
+    approval: 'Aprobación automática',
+    office: 'Subgerencia de Comercialización',
+    page: 120,
+    amendment: undefined,
+    ...overrides,
+  }
+}
+
+/** Trámites de muestra para las pruebas de interfaz (no son datos reales del TUPA). */
+export const SAMPLE_PROCEDURES: readonly Procedure[] = [
+  buildProcedure(),
+  buildProcedure({
+    code: 'PA0002',
+    name: 'Matrimonio civil',
+    topic: 'Registro civil y documentos',
+    fee: { kind: 'amount', soles: 264.6 },
+    termDays: undefined,
+    approval: 'Evaluación previa',
+    requirements: [],
+    page: 300,
+  }),
+  buildProcedure({
+    code: 'PA0003',
+    name: 'Duplicado de sticker vehicular',
+    kind: 'Servicio',
+    topic: 'Transporte y mototaxis',
+    fee: { kind: 'amount', soles: 14.9 },
+    termDays: 5,
+    approval: '',
+    amendment: 'removed',
+    page: 575,
+  }),
+  buildProcedure({
+    code: 'PA0004',
+    name: 'Certificado de numeración municipal',
+    topic: 'Construcción',
+    fee: { kind: 'amount', soles: 41.5 },
+    termDays: 7,
+    approval: 'Evaluación previa',
+    amendment: 'modified',
+    page: 80,
+  }),
+]

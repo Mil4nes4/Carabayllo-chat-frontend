@@ -1,0 +1,124 @@
+import type { Procedure, ProcedureCatalog } from '@/domain'
+
+export type ProcedureOrder = 'name' | 'cheapest' | 'priciest' | 'fastest'
+
+export interface ProcedureQuery {
+  readonly text?: string
+  readonly topic?: string | undefined
+  readonly hideRemoved?: boolean
+  readonly order?: ProcedureOrder
+}
+
+export interface TopicSummary {
+  readonly name: string
+  readonly count: number
+}
+
+/** Orden de presentación de los temas; los que no figuran aquí van al final por nombre. */
+export const TOPIC_ORDER: readonly string[] = [
+  'Construcción',
+  'Terrenos y predios',
+  'Negocios y publicidad',
+  'Transporte y mototaxis',
+  'Seguridad en edificaciones',
+  'Tributos',
+  'Registro civil y documentos',
+  'Organizaciones vecinales',
+  'Otros',
+]
+
+/** Minúsculas y sin tildes, para buscar sin importar cómo se escriba. */
+export function normalizeText(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es').trim()
+}
+
+function feeValue(procedure: Procedure): number {
+  return procedure.fee.kind === 'amount' ? procedure.fee.soles : 0
+}
+
+/** Sin plazo indicado: inmediato si es de aprobación automática; si no, al final. */
+function termValue(procedure: Procedure): number {
+  if (procedure.termDays !== undefined) return procedure.termDays
+  return procedure.approval === 'Aprobación automática' ? 0 : Number.POSITIVE_INFINITY
+}
+
+const COMPARATORS: Record<ProcedureOrder, (a: Procedure, b: Procedure) => number> = {
+  name: (a, b) => a.name.localeCompare(b.name, 'es'),
+  cheapest: (a, b) => feeValue(a) - feeValue(b),
+  priciest: (a, b) => feeValue(b) - feeValue(a),
+  fastest: (a, b) => termValue(a) - termValue(b),
+}
+
+/**
+ * Filtra por texto (todas las palabras, en nombre, código o tema), tema y trámites eliminados.
+ * Con texto y orden por nombre se mantiene la relevancia: primero los que siguen vigentes.
+ */
+export function searchProcedures(
+  procedures: readonly Procedure[],
+  { text = '', topic, hideRemoved = false, order = 'name' }: ProcedureQuery = {},
+): Procedure[] {
+  const words = normalizeText(text).split(/\s+/).filter(Boolean)
+  const result = procedures.filter((procedure) => {
+    if (topic && procedure.topic !== topic) return false
+    if (hideRemoved && procedure.amendment === 'removed') return false
+    if (words.length === 0) return true
+    const haystack = normalizeText(`${procedure.name} ${procedure.code} ${procedure.topic}`)
+    return words.every((word) => haystack.includes(word))
+  })
+
+  if (words.length > 0 && order === 'name') {
+    const removed = (procedure: Procedure) => (procedure.amendment === 'removed' ? 1 : 0)
+    return result.sort((a, b) => removed(a) - removed(b))
+  }
+  return result.sort(COMPARATORS[order])
+}
+
+export function summarizeTopics(procedures: readonly Procedure[]): TopicSummary[] {
+  const counts = new Map<string, number>()
+  for (const procedure of procedures) {
+    counts.set(procedure.topic, (counts.get(procedure.topic) ?? 0) + 1)
+  }
+  const rank = (name: string) => {
+    const index = TOPIC_ORDER.indexOf(name)
+    return index === -1 ? TOPIC_ORDER.length : index
+  }
+  return [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, 'es'))
+}
+
+/** Primer trámite vigente que coincide con cada búsqueda, sin repetir. */
+export function pickProcedures(
+  procedures: readonly Procedure[],
+  searches: readonly string[],
+): Procedure[] {
+  const picked = new Map<string, Procedure>()
+  for (const search of searches) {
+    const match = searchProcedures(procedures, { text: search, hideRemoved: true })[0]
+    if (match && !picked.has(match.code)) picked.set(match.code, match)
+  }
+  return [...picked.values()]
+}
+
+/** Caso de uso: consultar el catálogo del TUPA. Los datos se cargan una sola vez. */
+export class BrowseProcedures {
+  private readonly catalog: ProcedureCatalog
+  private pending: Promise<readonly Procedure[]> | undefined
+
+  constructor(catalog: ProcedureCatalog) {
+    this.catalog = catalog
+  }
+
+  all(): Promise<readonly Procedure[]> {
+    this.pending ??= this.catalog.load().catch((error: unknown) => {
+      // Si falla (por ejemplo, sin conexión), el siguiente intento vuelve a cargar.
+      this.pending = undefined
+      throw error
+    })
+    return this.pending
+  }
+
+  async find(code: string): Promise<Procedure | undefined> {
+    return (await this.all()).find((procedure) => procedure.code === code)
+  }
+}

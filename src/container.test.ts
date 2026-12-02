@@ -7,6 +7,7 @@ describe('createContainer', () => {
     const container = createContainer({ VITE_API_URL: 'http://api.test' })
 
     expect(Object.keys(container).sort()).toEqual([
+      'browseProcedures',
       'deleteConversation',
       'listConversations',
       'listDocuments',
