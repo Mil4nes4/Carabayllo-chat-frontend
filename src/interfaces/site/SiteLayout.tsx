@@ -135,7 +135,7 @@ function SiteHeader({ current }: { current: SiteSection | undefined }) {
       <div className={cx(CONTAINER, '@container flex h-16 items-center gap-1 sm:gap-2')}>
         <Link
           to={{ name: 'home' }}
-          className="rounded-control mr-1 flex min-h-11 shrink-0 items-center gap-2.5 pr-0 min-[400px]:pr-2 sm:mr-3"
+          className="rounded-control mr-1 flex min-h-11 min-w-[44px] shrink-0 items-center gap-2.5 pr-0 min-[400px]:pr-2 sm:mr-3"
           aria-label="Carabayllo, trámites municipales: ir al inicio"
         >
           <Isotype className="size-8" />
