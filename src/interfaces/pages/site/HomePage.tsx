@@ -4,13 +4,13 @@ import type { CSSProperties, ReactNode } from 'react'
 import { pickProcedures, summarizeTopics } from '@/application/browse-procedures'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
-import { useCountUp } from '@/interfaces/hooks/useCountUp'
+import { useDemoRun } from '@/interfaces/hooks/useDemoRun'
 import { HousesBand } from '@/interfaces/illustrations/HousesBand'
-import { useIntroDone } from '@/interfaces/motion/curtain-store'
 import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
 import { formatFee, formatTerm } from '@/interfaces/procedures/format'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
+import { ChangeDemo, SearchDemo, SourceDemo } from '@/interfaces/site/HighlightDemos'
 import { LitParagraph } from '@/interfaces/site/LitParagraph'
 import { OfficeClock, OfficeNextChange } from '@/interfaces/site/OfficeClock'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
@@ -18,7 +18,7 @@ import { Photo } from '@/interfaces/site/Photo'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { StoryChapters } from '@/interfaces/site/StoryChapters'
 import { StoryHero } from '@/interfaces/site/StoryHero'
-import { TONE_SOFT, type Tone } from '@/interfaces/site/tones'
+import { TONE_SCOPE, TONE_SOFT, type Tone } from '@/interfaces/site/tones'
 import { topicLook } from '@/interfaces/site/topic-look'
 import { TopicMarquee } from '@/interfaces/site/TopicMarquee'
 
@@ -75,46 +75,59 @@ function Highlight({
   icon,
   tone,
   title,
+  demo,
   children,
 }: {
   icon: ReactNode
   tone: Tone
   title: ReactNode
+  demo: (run: number) => ReactNode
   children: ReactNode
 }) {
+  // La demostración se reproduce al entrar en pantalla y otra vez al pasar el mouse o enfocar.
+  const { ref, run, replay } = useDemoRun<HTMLDivElement>()
   return (
-    <div className="flex items-start gap-3.5">
-      <span
-        className={cx(
-          TONE_SOFT[tone],
-          'grid size-9 shrink-0 place-items-center rounded-[0.5625rem]',
-        )}
-      >
-        {icon}
-      </span>
-      <div>
-        <h2 className="font-semibold">{title}</h2>
-        <div className="text-ink-muted mt-0.5 text-sm leading-relaxed">{children}</div>
+    <div
+      ref={ref}
+      className={cx('highlight', TONE_SCOPE[tone])}
+      onPointerEnter={replay}
+      onFocus={replay}
+    >
+      <div className="flex items-start gap-3.5">
+        <span
+          className={cx(
+            TONE_SOFT[tone],
+            'grid size-9 shrink-0 place-items-center rounded-[0.5625rem]',
+          )}
+        >
+          {icon}
+        </span>
+        <div>
+          <h2 className="font-semibold">{title}</h2>
+          <div className="text-ink-muted mt-0.5 text-sm leading-relaxed">{children}</div>
+        </div>
+      </div>
+      <div key={run} className="highlight-demo" data-run={run} aria-hidden="true">
+        {demo(run)}
       </div>
     </div>
   )
 }
 
 function Highlights({ total }: { total: number | undefined }) {
-  // El total sube desde 0 cuando la portada entra.
-  const shown = useCountUp(total, useIntroDone())
   return (
     <section aria-label="Qué ofrece el asistente" className="bg-surface border-line border-b">
       <div
         className={cx(
           CONTAINER,
-          'md:divide-line grid gap-5 py-6 md:grid-cols-3 md:gap-0 md:divide-x md:*:px-7 md:*:first:pl-0',
+          'md:divide-line grid gap-7 py-7 md:grid-cols-3 md:gap-0 md:divide-x md:*:px-7 md:*:first:pl-0 md:*:last:pr-0',
         )}
       >
         <Highlight
           icon={<FileText size={18} strokeWidth={1.8} aria-hidden="true" />}
           tone="sky"
           title="Respuestas con fuente"
+          demo={() => <SourceDemo />}
         >
           Cada dato indica la norma y la página de donde sale.
           <Link
@@ -128,25 +141,20 @@ function Highlights({ total }: { total: number | undefined }) {
           icon={<ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />}
           tone="clay"
           title="Avisa los cambios"
+          demo={() => <ChangeDemo />}
         >
           Te indica si una norma fue modificada o ya no está vigente.
         </Highlight>
         <Highlight
           icon={<List size={18} strokeWidth={1.8} aria-hidden="true" />}
           tone="bloom"
+          // El número animado va en la demostración (oculta a los lectores): aquí se lee una vez.
           title={
-            <>
-              {total !== undefined && (
-                <>
-                  <span className="count" aria-hidden="true">
-                    {shown}
-                  </span>
-                  <span className="sr-only">{total}</span>{' '}
-                </>
-              )}
-              trámites del TUPA 2024
-            </>
+            total === undefined
+              ? 'Trámites del TUPA 2024'
+              : `${String(total)} trámites del TUPA 2024`
           }
+          demo={(run) => (total === undefined ? null : <SearchDemo total={total} run={run > 0} />)}
         >
           ¿Prefieres buscar tú? Revisa costos, plazos y requisitos.
           <Link
