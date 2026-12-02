@@ -68,6 +68,12 @@
   animation: la-draw 1.5s cubic-bezier(0.4, 0.1, 0.3, 1) forwards;
   animation-delay: var(--dl, 0s);
 }
+/* Hasta que la ilustración se ve, el dibujo espera (los trazos siguen ocultos). */
+.line-art.draw[data-waiting] .t,
+.line-art.draw[data-waiting] .d,
+.line-art.draw[data-waiting] .a {
+  animation-play-state: paused;
+}
 @keyframes la-draw {
   to {
     stroke-dashoffset: 0;

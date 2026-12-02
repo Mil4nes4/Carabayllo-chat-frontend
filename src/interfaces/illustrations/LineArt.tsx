@@ -10,6 +10,12 @@ export interface LineArtProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
   step?: number
   /** Retraso inicial, en segundos. */
   delay?: number
+  /**
+   * Con un valor (segundos), los trazos se dibujan de izquierda a derecha según su posición en
+   * vez de uno tras otro: el último empieza a ese tiempo del primero. Sirve para que varias capas
+   * del mismo dibujo avancen juntas.
+   */
+  sweep?: number | undefined
 }
 
 // Un solo observador para todas las ilustraciones: marca con `data-off` las que salen de la
@@ -27,6 +33,25 @@ function offscreenObserver(): IntersectionObserver | undefined {
   return observer
 }
 
+// Otro observador para el dibujo: espera a que la ilustración se vea para empezar a trazarla
+// (una sola vez; no depende del scroll).
+let revealer: IntersectionObserver | undefined
+
+function revealObserver(): IntersectionObserver | undefined {
+  if (typeof IntersectionObserver === 'undefined') return undefined
+  revealer ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.removeAttribute('data-waiting')
+        revealer?.unobserve(entry.target)
+      }
+    },
+    { threshold: 0.25 },
+  )
+  return revealer
+}
+
 /**
  * Lienzo de las ilustraciones de trazo fino (decorativas: ocultas para lectores de pantalla).
  * Los elementos marcados con `data-static` (o dentro de uno) no se dibujan: ya tienen su
@@ -38,6 +63,7 @@ export function LineArt({
   draw = false,
   step = 0.06,
   delay = 0,
+  sweep,
   ...props
 }: LineArtProps) {
   const ref = useRef<SVGSVGElement>(null)
@@ -45,13 +71,26 @@ export function LineArt({
   useLayoutEffect(() => {
     const svg = ref.current
     if (!svg || !draw) return
+    const width = svg.viewBox.baseVal.width || 1
     let index = 0
-    svg.querySelectorAll<SVGElement>('.t, .d, .a').forEach((node) => {
+    svg.querySelectorAll<SVGGraphicsElement>('.t, .d, .a').forEach((node) => {
       if (node.closest('[data-static]')) return
       node.setAttribute('pathLength', '1')
-      node.style.setProperty('--dl', `${(delay + index++ * step).toFixed(2)}s`)
+      let wait = delay + index++ * step
+      if (sweep !== undefined && typeof node.getBBox === 'function') {
+        const left = Math.max(0, Math.min(1, node.getBBox().x / width))
+        wait = delay + left * sweep
+      }
+      node.style.setProperty('--dl', `${wait.toFixed(2)}s`)
     })
-  }, [draw, step, delay])
+    const watcher = revealObserver()
+    if (!watcher) return
+    svg.setAttribute('data-waiting', '')
+    watcher.observe(svg)
+    return () => {
+      watcher.unobserve(svg)
+    }
+  }, [draw, step, delay, sweep])
 
   useEffect(() => {
     const svg = ref.current

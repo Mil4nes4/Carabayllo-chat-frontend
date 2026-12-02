@@ -259,9 +259,6 @@
   height: 100%;
   max-width: none;
 }
-.tour-wipe {
-  display: none;
-}
 /* El río va en su propia capa, recortada al ancho del paisaje. */
 .tour-river {
   position: absolute;
@@ -272,23 +269,11 @@
   stroke-dasharray: 7 9;
   animation: la-flow 3.2s linear infinite;
 }
-/* Banda de casitas de la portada: el velo solo aparece con animaciones ligadas al scroll. */
 .houses-scroll {
   overflow-x: clip;
 }
 .houses-frame {
   position: relative;
-}
-.houses-wipe {
-  display: none;
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 130%;
-  background: linear-gradient(90deg, transparent, var(--paper) 23%);
-  pointer-events: none;
-  will-change: transform;
 }
 /* Capas de detalle (fondo de laderas y detalle fino): se atenúan cuando la cámara se aleja. */
 .tour-detail {
@@ -554,16 +539,6 @@
         transform: scaleX(0);
       }
     }
-    /*
-     * La banda de casitas se descubre con el scroll, de izquierda a derecha, con el mismo velo
-     * del recorrido (solo transform; antes se animaba el trazo de cada línea).
-     */
-    .houses-wipe {
-      display: block;
-      animation: tour-wipe linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 58%;
-    }
 
     /* Recorrido: sección alta con una vista fija bajo la cabecera; la cámara viaja por el paisaje. */
     .tour {
@@ -620,34 +595,6 @@
       94%,
       100% {
         transform: translateX(var(--tx3, 0)) scale(1);
-      }
-    }
-    /*
-     * El paisaje se descubre de izquierda a derecha al avanzar: un velo del color del fondo, con
-     * el borde izquierdo difuminado, se corre hacia la derecha (solo transform). Antes se dibujaba
-     * cada trazo con stroke-dashoffset, lo que repintaba cientos de trazos en cada cuadro.
-     */
-    .tour-wipe {
-      display: block;
-      position: absolute;
-      top: -40%;
-      bottom: -40%;
-      left: 0;
-      width: 130%;
-      background: linear-gradient(90deg, transparent, var(--paper) 23%);
-      pointer-events: none;
-      will-change: transform;
-      animation: tour-wipe linear both;
-      animation-timeline: --tour;
-      animation-range: entry 35% contain 36%;
-    }
-    @keyframes tour-wipe {
-      /* Velo de 130 % del ancho con 30 % de borde difuminado: tapa todo y luego nada. */
-      from {
-        transform: translateX(-23.08%);
-      }
-      to {
-        transform: translateX(76.93%);
       }
     }
     .tour .tour-view .tour-detail.line-art {

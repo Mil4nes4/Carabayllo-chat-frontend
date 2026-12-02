@@ -399,13 +399,12 @@ function InfoCard({
   )
 }
 
-// La banda de casitas se descubre con el scroll, de izquierda a derecha (un velo que se corre).
+// La banda de casitas se dibuja trazo a trazo, de izquierda a derecha, cuando entra en pantalla.
 function ScrollHousesBand() {
   return (
     <div className="houses-scroll">
       <div className="houses-frame mx-auto mt-12 max-w-3xl">
-        <HousesBand draw={false} className="text-ink-muted block h-auto w-full" />
-        <span className="houses-wipe" aria-hidden="true" />
+        <HousesBand sweep={1.6} className="text-ink-muted block h-auto w-full" />
       </div>
     </div>
   )

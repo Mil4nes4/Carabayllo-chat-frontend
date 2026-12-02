@@ -239,6 +239,8 @@ export interface TownscapeProps {
   detailed?: boolean | undefined
   /** Trazos que se agregan encima del paisaje (la ruta del recorrido). */
   children?: ReactNode
+  /** Dibuja de izquierda a derecha en este tiempo (segundos); ver `LineArt`. */
+  sweep?: number | undefined
 }
 
 /** Paisaje de Carabayllo: cerros, casas, el palacio municipal, el río Chillón y un mototaxi. */
@@ -248,10 +250,11 @@ export function Townscape({
   draw = true,
   detailed = false,
   children,
+  sweep,
 }: TownscapeProps) {
   const has = (part: TownscapeLayer) => layer === 'all' || layer === part
   return (
-    <LineArt draw={draw} step={0.045} viewBox="0 0 720 210" className={className}>
+    <LineArt draw={draw} step={0.045} sweep={sweep} viewBox="0 0 720 210" className={className}>
       {detailed && layer === 'backdrop' && <TownscapeBackdrop />}
       {has('base') && (
         <TownscapeBase

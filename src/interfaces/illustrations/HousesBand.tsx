@@ -149,15 +149,19 @@ const BAND = buildBand()
 export function HousesBand({
   className,
   draw = true,
+  sweep,
 }: {
   className?: string | undefined
   draw?: boolean | undefined
+  /** Dibuja de izquierda a derecha en este tiempo (segundos); ver `LineArt`. */
+  sweep?: number | undefined
 }) {
   return (
     <LineArt
       draw={draw}
       step={0.035}
       delay={0.2}
+      sweep={sweep}
       viewBox={svg`0 0 ${WIDTH} 96`}
       className={className}
     >

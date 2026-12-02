@@ -8,6 +8,10 @@ import { Link } from '@/interfaces/routing/Link'
 import { CONTAINER } from './SiteLayout'
 import { cameraFrames } from './tour-camera'
 
+// El paisaje se dibuja trazo a trazo, de izquierda a derecha, cuando el recorrido entra en
+// pantalla (una sola vez, en este tiempo; no sigue al scroll).
+const SWEEP = 2.6
+
 const STEPS = [
   ['Pregunta con tus palabras', 'Desde tu casa, como se lo preguntarías a un orientador.'],
   ['Revisa las fuentes', 'Cada respuesta indica la norma, la página y su vigencia.'],
@@ -16,14 +20,15 @@ const STEPS = [
 
 /**
  * «Cómo funciona»: sección alta con una vista fija. Al bajar, una cámara recorre el paisaje de
- * línea, el paisaje se descubre de izquierda a derecha, un punto ámbar sigue la ruta de una casa
+ * línea, un punto ámbar sigue la ruta de una casa
  * al Palacio y se resalta el paso que corresponde. Sin animaciones ligadas al scroll (o con
  * movimiento reducido) queda como un bloque estático con el paisaje completo.
  *
  * Para que el scroll no obligue a repintar cientos de trazos en cada cuadro, el paisaje va en
  * capas apiladas dentro de la «cámara» (`.tour-cam`), que solo se mueve con `transform`: el
  * fondo de laderas y el detalle fino (que se atenúan con `opacity` al alejarse), el paisaje, lo que
- * se mueve solo (sol, aves, humo, río), un velo que se corre para descubrirlo y, encima, el mototaxi con la ruta y su marcador.
+ * se mueve solo (sol, aves, humo, río) y, encima, el mototaxi con la ruta y su marcador. Los trazos
+ * se dibujan solos al entrar en pantalla, de izquierda a derecha.
  */
 export function HowItWorksTour() {
   const view = useRef<HTMLDivElement>(null)
@@ -75,15 +80,14 @@ export function HowItWorksTour() {
         </div>
         <div ref={view} className="tour-view">
           <div className="tour-cam">
-            <Townscape draw={false} detailed layer="backdrop" className="tour-art tour-detail" />
-            <Townscape draw={false} detailed layer="base" className="tour-art" />
+            <Townscape sweep={SWEEP} detailed layer="backdrop" className="tour-art tour-detail" />
+            <Townscape sweep={SWEEP} detailed layer="base" className="tour-art" />
             <div className="tour-river">
               <Townscape draw={false} layer="river" className="tour-art" />
             </div>
-            <Townscape draw={false} detailed layer="detail" className="tour-art tour-detail" />
-            <Townscape draw={false} detailed layer="live" className="tour-art tour-live" />
-            <div className="tour-wipe" />
-            <Townscape draw={false} detailed layer="front" className="tour-art tour-front">
+            <Townscape sweep={SWEEP} detailed layer="detail" className="tour-art tour-detail" />
+            <Townscape sweep={SWEEP} detailed layer="live" className="tour-art tour-live" />
+            <Townscape sweep={SWEEP} detailed layer="front" className="tour-art tour-front">
               <path className="tour-route" pathLength={1} d="M40 166 V176 H370 V166" />
               <g className="tour-marker">
                 <circle r={4.5} />
