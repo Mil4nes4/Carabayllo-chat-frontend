@@ -12,8 +12,9 @@ import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
 import { ChangeDemo, SearchDemo, SourceDemo } from '@/interfaces/site/HighlightDemos'
 import { BeforeYouGo } from '@/interfaces/site/BeforeYouGo'
+import { HomeGallery } from '@/interfaces/site/HomeGallery'
+import { useArrowPull } from '@/interfaces/site/keep-exploring'
 import { LitParagraph } from '@/interfaces/site/LitParagraph'
-import { Photo } from '@/interfaces/site/Photo'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { StoryChapters } from '@/interfaces/site/StoryChapters'
 import { StoryHero } from '@/interfaces/site/StoryHero'
@@ -30,45 +31,6 @@ const POPULAR_SEARCHES = [
   'constancia de no adeudo',
   'visacion de planos',
 ]
-
-const GALLERY = [
-  {
-    src: '/fotos/municipalidad.jpg',
-    title: 'Municipalidad',
-    credit: 'Percy Patrick Yamo Cruz · CC BY-SA 4.0',
-    alt: 'Edificio de la Municipalidad de Carabayllo frente a la plaza',
-  },
-  {
-    src: '/fotos/paseo-de-la-plaza.jpg',
-    title: 'Paseo de la Plaza',
-    credit: 'Percy Patrick Yamo Cruz · CC BY-SA 4.0',
-    alt: 'Paseo de la Plaza de Armas de Carabayllo',
-  },
-  {
-    src: '/fotos/casa-hacienda-punchauca.jpg',
-    title: 'Casa hacienda Punchauca',
-    credit: 'Yhhue91 · CC BY-SA 4.0',
-    alt: 'Casa hacienda Punchauca',
-  },
-  {
-    src: '/fotos/muralla-tungasuca.jpg',
-    title: 'Muralla de Tungasuca',
-    credit: 'Edin Romero · CC BY-SA 4.0',
-    alt: 'Muralla de Tungasuca',
-  },
-  {
-    src: '/fotos/capilla-hacienda-caballero.jpg',
-    title: 'Capilla de la hacienda Caballero',
-    credit: 'Jasdrade · CC BY-SA 4.0',
-    alt: 'Fachada de adobe de la capilla de la hacienda Caballero, con su campanario',
-  },
-  {
-    src: '/fotos/fundo-el-fortin.jpg',
-    title: 'Fundo El Fortín',
-    credit: 'Jonathan Marco Corredor Obispo · CC BY-SA 4.0',
-    alt: 'Torreón y muros de la casa hacienda del fundo El Fortín',
-  },
-] as const
 
 function Highlight({
   icon,
@@ -255,13 +217,26 @@ function ScrollHousesBand() {
   )
 }
 
-/** Enlace grande al final de la portada: su barra se llena al acercarse. */
+/**
+ * Enlace grande al final de la portada: el texto se aclara y su barra se llena al acercarse; con
+ * el mouse encima se pone verde, la flecha se corre hacia el cursor y aparece «Ir al catálogo».
+ */
 function KeepExploring({ total }: { total: number | undefined }) {
+  const pull = useArrowPull()
   return (
-    <Link to={{ name: 'catalog' }} data-vt-expand="expand" className="next-link group">
+    <Link
+      ref={pull}
+      to={{ name: 'catalog' }}
+      data-vt-expand="expand"
+      data-cursor="Ir al catálogo"
+      className="next-link group"
+    >
       <span className="eyebrow">Sigue explorando</span>
       <span className="next-title">
-        Catálogo de trámites <span aria-hidden="true">→</span>
+        Catálogo de trámites{' '}
+        <span className="next-arrow" aria-hidden="true">
+          →
+        </span>
       </span>
       <span className="next-sub">
         Costos, plazos y requisitos de {total === undefined ? 'los' : `los ${String(total)}`}{' '}
@@ -345,28 +320,7 @@ export function HomePage() {
             title="Conoce Carabayllo"
             lead="Lugares del distrito. Fotos de Wikimedia Commons con su autor y licencia."
           />
-          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-            {GALLERY.map((photo) => (
-              <li key={photo.src}>
-                <figure className="reveal-photo group border-line bg-surface rounded-panel overflow-hidden border">
-                  <div className="aspect-[4/3] overflow-hidden">
-                    <Photo
-                      src={photo.src}
-                      sizes="(min-width: 1024px) 33vw, 50vw"
-                      alt={photo.alt}
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <figcaption className="px-3.5 pt-3 pb-3.5">
-                    <span className="block text-sm font-medium">{photo.title}</span>
-                    <span className="text-ink-muted mt-0.5 block text-xs">{photo.credit}</span>
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
+          <HomeGallery />
         </section>
 
         <KeepExploring total={total} />
