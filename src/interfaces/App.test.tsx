@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { App } from '@/interfaces/App'
@@ -17,7 +16,7 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Pregunta lo que necesitas sobre tus trámites municipales',
+        name: 'Tus trámites, claros antes de salir de casa',
       }),
     ).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /Construcción/ })).toHaveAttribute(
@@ -40,22 +39,13 @@ describe('App', () => {
     expect(await screen.findByText(/Tus consultas aparecerán aquí/)).toBeInTheDocument()
   })
 
-  it('sends the question typed on the home page to the chat', async () => {
-    const environment = createTestEnvironment()
-    window.history.replaceState(null, '', '/')
-    render(<App services={environment.services} />)
+  it('points the home arrow to the start screen of the assistant', () => {
+    renderAt('/')
 
-    await userEvent.type(
-      screen.getByLabelText('Escribe tu pregunta'),
-      '¿Qué necesito para una bodega?{Enter}',
-    )
-
-    expect(await screen.findByRole('log', { name: 'Conversación' })).toHaveTextContent(
-      '¿Qué necesito para una bodega?',
-    )
-    expect(window.location.pathname).toBe('/chat')
-    expect(window.location.search).toBe('')
-    expect(environment.gateway.requests).toHaveLength(1)
+    expect(
+      screen.getByRole('link', { name: 'Ir al asistente para hacer tu pregunta' }),
+    ).toHaveAttribute('href', '/preguntar')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 
   it('shows a not found page for unknown paths', () => {

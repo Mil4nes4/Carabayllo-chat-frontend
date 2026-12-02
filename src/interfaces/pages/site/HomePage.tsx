@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  ArrowUp,
   ChevronRight,
   CircleHelp,
   FileText,
@@ -8,33 +7,25 @@ import {
   MapPin,
   ShieldCheck,
 } from 'lucide-react'
-import {
-  Fragment,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type ReactNode,
-  type SubmitEvent,
-} from 'react'
+import type { ReactNode } from 'react'
 
 import { pickProcedures, summarizeTopics } from '@/application/browse-procedures'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
 import { useCountUp } from '@/interfaces/hooks/useCountUp'
 import { HousesBand } from '@/interfaces/illustrations/HousesBand'
-import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
 import { useIntroDone } from '@/interfaces/motion/curtain-store'
 import { formatFee } from '@/interfaces/procedures/format'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
-import { navigate } from '@/interfaces/routing/routes'
-import { HeroCarousel } from '@/interfaces/site/HeroCarousel'
-import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
+import { LitParagraph } from '@/interfaces/site/LitParagraph'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
 import { Photo } from '@/interfaces/site/Photo'
-import { TONE_SCOPE, TONE_SOFT, topicTone, type Tone } from '@/interfaces/site/tones'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
+import { StoryChapters } from '@/interfaces/site/StoryChapters'
+import { StoryHero } from '@/interfaces/site/StoryHero'
+import { TONE_SOFT, type Tone } from '@/interfaces/site/tones'
+import { TopicMarquee } from '@/interfaces/site/TopicMarquee'
 
 const POPULAR_SEARCHES = [
   'licencia provisional de funcionamiento para bodegas',
@@ -72,123 +63,6 @@ const GALLERY = [
     alt: 'Muralla de Tungasuca',
   },
 ] as const
-
-const TITLE = ['Pregunta', 'lo', 'que', 'necesitas', 'sobre', 'tus'] as const
-const TITLE_HIGHLIGHT = ['trámites', 'municipales'] as const
-
-// Cada palabra del título sube dentro de su propia máscara, una tras otra.
-function Word({ index, children }: { index: number; children: string }) {
-  return (
-    <span className="hero-word" aria-hidden="true">
-      <span style={{ '--k': index } as CSSProperties}>{children}</span>
-    </span>
-  )
-}
-
-function Hero() {
-  const [question, setQuestion] = useState('')
-  const form = useRef<HTMLFormElement>(null)
-  // Bajo la presentación de entrada no se ve nada: la portada entra cuando el telón se retira.
-  const enter = useIntroDone()
-
-  function ask() {
-    const text = question.trim()
-    if (text) navigate({ name: 'chat', question: text }, { origin: form.current, quote: text })
-  }
-
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    ask()
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault()
-      ask()
-    }
-  }
-
-  return (
-    <section
-      aria-labelledby="portada-titulo"
-      data-enter={enter || undefined}
-      className="hero relative flex min-h-[min(40rem,72svh)] items-center overflow-hidden text-white"
-    >
-      <HeroCarousel />
-      <div className={cx(CONTAINER, 'hero-inner short:py-8 relative z-10 py-14 md:py-20')}>
-        <div className="max-w-2xl">
-          <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.1em] text-white/70 uppercase">
-            <span aria-hidden="true" className="h-0.5 w-5 bg-[#f2c46d]" />
-            Asistente de trámites · Carabayllo
-          </p>
-          <h1
-            id="portada-titulo"
-            aria-label={[...TITLE, ...TITLE_HIGHLIGHT].join(' ')}
-            className="hero-title mt-4 max-w-[40rem] font-semibold tracking-[-0.03em] text-balance"
-          >
-            {TITLE.map((word, index) => (
-              <Fragment key={word}>
-                <Word index={index}>{word}</Word>{' '}
-              </Fragment>
-            ))}
-            <span className="whitespace-nowrap text-[#f2c46d] max-sm:whitespace-normal">
-              {TITLE_HIGHLIGHT.map((word, index) => (
-                <Fragment key={word}>
-                  {index > 0 && ' '}
-                  <Word index={TITLE.length + index}>{word}</Word>
-                </Fragment>
-              ))}
-            </span>
-          </h1>
-          <p className="short:mt-3 mt-5 max-w-[36rem] text-lg leading-relaxed text-pretty text-white/80">
-            Escríbelo con tus propias palabras. El asistente te responde con costos, plazos y
-            requisitos, y te indica de qué documento oficial sale cada dato.
-          </p>
-          <form
-            ref={form}
-            onSubmit={handleSubmit}
-            className="short:mt-5 mt-8 flex max-w-xl items-end gap-2.5 rounded-[0.875rem] border border-white/20 bg-[#061014]/55 py-2.5 pr-2.5 pl-4 shadow-[0_12px_32px_rgb(0_0_0/0.22)] backdrop-blur-sm focus-within:border-white/55 focus-within:shadow-[0_0_0_3px_rgb(242_196_109/0.28)]"
-          >
-            <label htmlFor="pregunta-portada" className="sr-only">
-              Escribe tu pregunta
-            </label>
-            <textarea
-              id="pregunta-portada"
-              rows={2}
-              value={question}
-              onChange={(event) => {
-                setQuestion(event.target.value)
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder="Por ejemplo: ¿qué necesito para abrir una bodega en mi casa?"
-              className="min-h-12 flex-1 resize-none bg-transparent pt-1.5 leading-snug text-white outline-none placeholder:text-white/65"
-            />
-            <button
-              type="submit"
-              aria-label="Preguntar al asistente"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-[0.625rem] bg-[#f2c46d] text-[#14211f] transition-colors hover:bg-[#f6d48d]"
-            >
-              <ArrowUp size={20} strokeWidth={2.2} aria-hidden="true" />
-            </button>
-          </form>
-          <p className="mt-3 max-w-xl text-sm text-white/60">
-            Orienta según el TUPA 2024 y las normas posteriores. El trámite se presenta en la
-            Municipalidad.
-          </p>
-        </div>
-      </div>
-      <div
-        className={cx(CONTAINER, 'pointer-events-none absolute inset-x-0 bottom-6 z-10')}
-        aria-hidden="true"
-      >
-        <span className="scroll-cue">
-          <i />
-          Continúa bajando
-        </span>
-      </div>
-    </section>
-  )
-}
 
 function Highlight({
   icon,
@@ -285,7 +159,7 @@ function Topics() {
 
   if (state.status === 'error') {
     return (
-      <p role="alert" className="text-ink-muted">
+      <p role="alert" className={cx(CONTAINER, 'text-ink-muted')}>
         No se pudieron cargar los trámites.{' '}
         <button type="button" onClick={retry} className="text-brand underline underline-offset-4">
           Reintentar
@@ -298,44 +172,15 @@ function Topics() {
       <div
         role="status"
         aria-label="Cargando temas"
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        className={cx(CONTAINER, 'flex gap-4 overflow-hidden')}
       >
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="rounded-panel h-44" />
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className="h-[21rem] w-[17rem] shrink-0 rounded-[1.125rem]" />
         ))}
       </div>
     )
   }
-  return (
-    // Son nueve temas: tres columnas los reparten parejo. En pantallas anchas cada tarjeta pasa a
-    // horizontal (dibujo a la izquierda) para no quedar como una caja alta casi vacía.
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {summarizeTopics(state.procedures).map((topic) => (
-        <li key={topic.name}>
-          <Link
-            to={{ name: 'catalog', topic: topic.name }}
-            data-vt-expand="expand"
-            className={cx(
-              'topic-card group border-line bg-surface rounded-panel hover:border-line-strong relative flex h-full flex-col p-5 transition-colors 2xl:grid 2xl:grid-cols-[auto_1fr] 2xl:content-center 2xl:gap-x-5',
-              TONE_SCOPE[topicTone(topic.name)],
-            )}
-          >
-            <TopicIllustration
-              topic={topic.name}
-              className="mb-3 -ml-1 h-[5.8rem] w-[7.75rem] 2xl:row-span-2 2xl:mb-0"
-            />
-            <span className="font-semibold tracking-tight 2xl:self-end 2xl:pr-6">{topic.name}</span>
-            <span className="text-ink-muted text-sm 2xl:self-start">{topic.count} trámites</span>
-            <ChevronRight
-              size={18}
-              aria-hidden="true"
-              className="text-ink-muted group-hover:text-brand absolute top-5 right-5 transition-transform group-hover:translate-x-0.5"
-            />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
+  return <TopicMarquee topics={summarizeTopics(state.procedures)} />
 }
 
 function Popular() {
@@ -437,19 +282,36 @@ function KeepExploring({ total }: { total: number | undefined }) {
 export function HomePage() {
   const { state } = useProcedures()
   const total = state.status === 'ready' ? state.procedures.length : undefined
+  const lead = total === undefined ? 'Los' : `Los ${String(total)}`
 
   return (
     <SiteLayout current="home">
-      <Hero />
+      <StoryHero />
+      <StoryChapters />
+      <div className={CONTAINER}>
+        <LitParagraph
+          text={`${lead} trámites del TUPA 2024 de Carabayllo, con su costo, su plazo, sus requisitos y la página exacta de donde sale cada dato.`}
+        >
+          Si una ordenanza posterior cambia un trámite, lo marcamos.{' '}
+          <Link
+            to={{ name: 'sources' }}
+            className="text-brand hover:text-brand-hover font-medium underline-offset-4 hover:underline"
+          >
+            Ver qué normas se usan
+          </Link>
+        </LitParagraph>
+      </div>
       <Highlights total={total} />
       <div className={CONTAINER}>
         <ScrollHousesBand />
+      </div>
 
-        <section aria-labelledby="temas">
+      <section aria-labelledby="temas">
+        <div className={CONTAINER}>
           <SectionHeading
             id="temas"
             title="O explora los trámites por tema"
-            lead="Los procedimientos del TUPA ordenados por tema, con su costo, plazo y requisitos."
+            lead="Cada tema con su color. Toca uno para ver sus trámites con costos y plazos."
             action={
               <Link
                 to={{ name: 'catalog' }}
@@ -459,9 +321,11 @@ export function HomePage() {
               </Link>
             }
           />
-          <Topics />
-        </section>
+        </div>
+        <Topics />
+      </section>
 
+      <div className={CONTAINER}>
         <section aria-labelledby="populares">
           <SectionHeading
             id="populares"
@@ -470,11 +334,7 @@ export function HomePage() {
           />
           <Popular />
         </section>
-      </div>
 
-      <HowItWorksTour />
-
-      <div className={CONTAINER}>
         <section aria-labelledby="antes-de-ir">
           <SectionHeading
             id="antes-de-ir"
@@ -501,7 +361,7 @@ export function HomePage() {
                 tone="sky"
                 title="Cómo usar el asistente"
               >
-                Tres pasos para obtener una respuesta que puedas comprobar.
+                El recorrido «Cómo funciona», paso a paso, y lo que el asistente no hace.
               </InfoCard>
             </li>
             <li>

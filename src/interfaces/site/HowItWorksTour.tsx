@@ -108,10 +108,10 @@ export function HowItWorksTour() {
         <div className={cx(CONTAINER, 'tour-foot')}>
           <span>Carabayllo, del cerro al río Chillón. Ilustración de línea.</span>
           <Link
-            to={{ name: 'how-to' }}
+            to={{ name: 'chat', start: true }}
             className="text-brand hover:text-brand-hover group flex items-center gap-1.5 font-medium pointer-coarse:min-h-11"
           >
-            Ver la guía completa
+            Hacer una pregunta
             <ArrowRight
               size={16}
               aria-hidden="true"

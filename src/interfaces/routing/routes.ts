@@ -5,7 +5,12 @@ import { changeScreen } from '@/interfaces/motion/change-screen'
 /** Pantallas de la aplicación. La URL es la única fuente de verdad de la pantalla activa. */
 export type Route =
   | { readonly name: 'home' }
-  | { readonly name: 'chat'; readonly question?: string }
+  | {
+      readonly name: 'chat'
+      readonly question?: string
+      /** Pantalla inicial con el collage de fotos (`/preguntar`), antes de la primera pregunta. */
+      readonly start?: boolean
+    }
   | { readonly name: 'catalog'; readonly topic?: string }
   | { readonly name: 'procedure'; readonly code: string }
   | { readonly name: 'offices' }
@@ -29,6 +34,8 @@ const STATIC_PATHS = {
 export function parseRoute(pathname: string, search = ''): Route {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
   const params = new URLSearchParams(search)
+
+  if (path === '/preguntar') return { name: 'chat', start: true }
 
   const procedure = /^\/tramites\/([A-Za-z0-9-]+)$/.exec(path)
   if (procedure?.[1]) return { name: 'procedure', code: procedure[1] }
@@ -57,6 +64,7 @@ export function routeHref(route: Route): string {
     case 'home':
       return '/'
     case 'chat':
+      if (route.start) return '/preguntar'
       return route.question ? `/chat?${new URLSearchParams({ pregunta: route.question })}` : '/chat'
     case 'catalog':
       return route.topic ? `/tramites?${new URLSearchParams({ tema: route.topic })}` : '/tramites'

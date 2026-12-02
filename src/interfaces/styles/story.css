@@ -1,0 +1,807 @@
+/*
+ * Ronda 8, mezcla: portada «Del cerro al río» (fotos a pantalla completa con borde de cerros,
+ * capítulos con la línea de avance a la izquierda), párrafo que se enciende con el scroll y temas
+ * en un carril que se desplaza solo. Todo lo ligado al scroll vive dentro de
+ * `@supports (animation-timeline: view())` y del modo con movimiento; sin eso hay respaldo.
+ * Solo se animan transform, opacity y clip-path.
+ */
+:root {
+  --night: #0f1c22;
+  --story-ink: #f4f7f6;
+  --story-amber: #f2c46d;
+  --ease-story: cubic-bezier(0.65, 0, 0.15, 1);
+  --ease-out-story: cubic-bezier(0.2, 0.75, 0.1, 1);
+}
+
+/* ---------- Portada ---------- */
+.story-hero {
+  min-height: max(32rem, calc(100svh - 4rem));
+  background: var(--night);
+}
+.story-hero .hero-photo[data-full] {
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+}
+.story-hero .hero-photo[data-full]::after {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(8 20 24 / 0.55) 0%,
+      rgb(8 20 24 / 0.1) 30%,
+      rgb(8 20 24 / 0.3) 55%,
+      rgb(8 20 24 / 0.94) 100%
+    ),
+    linear-gradient(90deg, rgb(8 20 24 / 0.55), transparent 62%);
+}
+.story-hero-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 5rem;
+  padding-bottom: max(4.5rem, 9svh);
+}
+.story-title {
+  margin-top: 1rem;
+  max-width: 15ch;
+  font-size: clamp(2.5rem, min(6.4vw, 11svh), 5.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.story-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.25rem 2rem;
+  margin-top: 1.5rem;
+}
+.story-lead {
+  max-width: 46ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.84);
+  text-wrap: pretty;
+}
+.story-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  background: var(--story-amber);
+  color: #14211f;
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.7);
+  transition:
+    transform 0.2s var(--ease-out-story),
+    background-color 0.2s;
+}
+.story-arrow:hover {
+  background: #f6d48d;
+  transform: translateX(4px);
+}
+.story-arrow:active {
+  transform: scale(0.95);
+}
+.story-arrow:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+/* La flecha empuja hacia la derecha cada tanto, para que se lea como «sigue por aquí». */
+.story-arrow svg {
+  animation: story-nudge 2.8s ease-in-out 2.4s infinite;
+}
+@keyframes story-nudge {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+/* Cortina con borde de cerros que se levanta al entrar y deja ver la foto. */
+.story-mask {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 5;
+  height: calc(100% + 10rem);
+  pointer-events: none;
+}
+.story-mask > div {
+  position: absolute;
+  inset: 0 0 10rem;
+  background: var(--night);
+}
+.story-mask svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(10rem + 1px);
+  fill: var(--night);
+}
+.story-hero[data-enter] .story-mask {
+  animation: story-unveil 1.3s var(--ease-story) both;
+}
+@keyframes story-unveil {
+  to {
+    transform: translateY(-100%);
+  }
+}
+.story-hero[data-enter] .hero-photo {
+  animation: story-photo-in 1.3s var(--ease-story) both;
+}
+@keyframes story-photo-in {
+  from {
+    transform: scale(1.12);
+  }
+}
+.story-hero[data-enter] .hero-word > span {
+  animation-delay: calc(var(--k, 0) * 70ms + 550ms);
+}
+.story-hero[data-enter] .story-hero-foot {
+  animation: story-rise 0.7s var(--ease-out-story) 1.05s both;
+}
+@keyframes story-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+/* Gota ámbar que baja: invita a seguir. */
+.story-drip {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 10;
+  width: 2px;
+  height: 2.75rem;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.25);
+}
+.story-drip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--story-amber);
+  transform: translateY(-100%);
+  animation: story-drip 2.2s var(--ease-story) infinite;
+}
+@keyframes story-drip {
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------- Capítulos con vista fija ---------- */
+.story {
+  position: relative;
+  height: 340vh;
+  background: var(--night);
+  color: var(--story-ink);
+}
+.story-stage {
+  position: sticky;
+  top: 4rem;
+  height: calc(100vh - 4rem);
+  height: calc(100svh - 4rem);
+  min-height: 26rem;
+  overflow: hidden;
+}
+.story-photos,
+.story-photo {
+  position: absolute;
+  inset: 0;
+}
+.story-photo {
+  background: var(--night);
+  transform: translateY(100%);
+  transition: transform 0.9s var(--ease-story);
+}
+.story-photo:first-child {
+  transform: none;
+}
+/* El borde superior de cada foto es una cresta de cerros. */
+.story-photo::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-7.5rem + 1px);
+  height: 7.5rem;
+  background: var(--night);
+  clip-path: polygon(
+    0 100%,
+    0 62%,
+    9% 34%,
+    17% 55%,
+    27% 14%,
+    36% 46%,
+    45% 26%,
+    54% 52%,
+    63% 6%,
+    73% 40%,
+    82% 22%,
+    92% 50%,
+    100% 30%,
+    100% 100%
+  );
+}
+.story-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(8 20 24 / 0.9) 0%,
+    rgb(8 20 24 / 0.55) 45%,
+    rgb(8 20 24 / 0.08) 75%
+  );
+}
+.story-photo img {
+  position: absolute;
+  inset: 0;
+}
+/* Línea de avance («el río») con los tres pasos. */
+.story-river {
+  position: absolute;
+  left: max(0.875rem, env(safe-area-inset-left));
+  top: 18%;
+  bottom: 18%;
+  z-index: 3;
+  width: 2px;
+  background: rgb(255 255 255 / 0.18);
+}
+.story-river b {
+  position: absolute;
+  inset: 0;
+  background: var(--story-amber);
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 0.8s var(--ease-story);
+}
+.story-river i {
+  position: absolute;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--night);
+  border: 2px solid rgb(255 255 255 / 0.55);
+}
+.story-river i:nth-of-type(1) {
+  top: 0;
+}
+.story-river i:nth-of-type(2) {
+  top: 50%;
+}
+.story-river i:nth-of-type(3) {
+  top: 100%;
+}
+.story-texts {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+}
+.story-texts-box {
+  display: grid;
+}
+.story-chapter {
+  grid-area: 1 / 1;
+  max-width: 30rem;
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.5s,
+    transform 0.6s var(--ease-out-story);
+}
+.story-chapter:first-child {
+  opacity: 1;
+  transform: none;
+}
+.story-step {
+  display: block;
+  margin-bottom: 0.625rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--story-amber);
+}
+.story-chapter h3 {
+  margin-bottom: 0.875rem;
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.story-chapter p {
+  max-width: 40ch;
+  font-size: 1.1rem;
+  color: #d4e0dd;
+}
+.story-samples {
+  position: absolute;
+  right: max(2.5rem, env(safe-area-inset-right));
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  width: min(24rem, 38vw);
+  translate: 0 -50%;
+}
+.story-card {
+  grid-area: 1 / 1;
+  align-self: center;
+  padding: 1.125rem 1.125rem 1rem;
+  border-radius: 1.125rem;
+  background: rgb(250 252 251 / 0.96);
+  color: #10232a;
+  box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.7);
+  opacity: 0;
+  transform: translateY(24px) scale(0.96);
+  transition:
+    opacity 0.5s,
+    transform 0.6s var(--ease-out-story);
+}
+.story-card:first-child {
+  opacity: 1;
+  transform: none;
+}
+.story-card small {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #5b706e;
+}
+.story-bubble {
+  margin-left: 1.875rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: #0f766e;
+  color: #fff;
+}
+.story-card mark {
+  background: linear-gradient(transparent 55%, #f6dd9e 55%);
+  color: inherit;
+}
+.story-chip {
+  display: inline-flex;
+  margin-top: 0.625rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: #e9f3f1;
+  color: #0f766e;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.story-check {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  padding: 0.45rem 0;
+  border-top: 1px solid #e3ebe9;
+  font-size: 0.95rem;
+}
+.story-check:first-of-type {
+  border-top: 0;
+}
+.story-check i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border: 2px solid #0f766e;
+  border-radius: 6px;
+}
+.story-check[data-done] i {
+  background: #0f766e;
+}
+.story-check[data-done] i::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.story-credit {
+  position: absolute;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: 0.875rem;
+  z-index: 3;
+  max-width: calc(100% - 2.5rem);
+  font-size: 0.72rem;
+  text-align: right;
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* Respaldo (sin animaciones ligadas al scroll o con movimiento reducido): capítulo por capítulo. */
+.story-stage[data-chapter='2'] .story-photo:nth-child(2),
+.story-stage[data-chapter='3'] .story-photo:nth-child(-n + 3) {
+  transform: none;
+}
+.story-stage[data-chapter='2'] .story-chapter:nth-child(1),
+.story-stage[data-chapter='3'] .story-chapter:nth-child(-n + 2),
+.story-stage[data-chapter='2'] .story-card:nth-child(1),
+.story-stage[data-chapter='3'] .story-card:nth-child(-n + 2) {
+  opacity: 0;
+}
+.story-stage[data-chapter='2'] .story-chapter:nth-child(2),
+.story-stage[data-chapter='3'] .story-chapter:nth-child(3),
+.story-stage[data-chapter='2'] .story-card:nth-child(2),
+.story-stage[data-chapter='3'] .story-card:nth-child(3) {
+  opacity: 1;
+  transform: none;
+}
+.story-stage[data-chapter='2'] .story-river b {
+  transform: scaleY(0.5);
+}
+.story-stage[data-chapter='3'] .story-river b {
+  transform: scaleY(1);
+}
+
+/* ---------- Párrafo que se enciende con el scroll ---------- */
+.lit {
+  padding-block: 6rem 3.5rem;
+}
+.lit-text {
+  max-width: 26ch;
+  font-size: clamp(1.75rem, 3.6vw, 2.9rem);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.lit-text span[aria-hidden] {
+  opacity: 0.22;
+  transition: opacity 0.5s;
+}
+.lit-text span[data-on],
+.lit-text[data-lit='all'] span[aria-hidden] {
+  opacity: 1;
+}
+.lit-foot {
+  max-width: 52ch;
+  margin-top: 1.75rem;
+  color: var(--ink-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-text span[aria-hidden] {
+    opacity: 1;
+  }
+}
+
+/* ---------- Temas en carril ---------- */
+.marquee {
+  position: relative;
+}
+.marquee-viewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding-block: 0.5rem 1rem;
+}
+.marquee-viewport::-webkit-scrollbar {
+  display: none;
+}
+/* Mientras se mueve no hay scroll: el carril solo se traslada (transform). */
+.marquee[data-moving] .marquee-viewport {
+  overflow-x: clip;
+  scroll-snap-type: none;
+}
+.marquee-rail {
+  display: flex;
+  width: max-content;
+}
+.marquee[data-moving] .marquee-rail {
+  will-change: transform;
+  animation: marquee var(--marquee-time, 60s) linear infinite;
+}
+.marquee[data-moving] .marquee-viewport:hover .marquee-rail,
+.marquee[data-moving] .marquee-viewport:focus-within .marquee-rail,
+.marquee-viewport[data-off] .marquee-rail {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-set {
+  display: flex;
+  gap: 1rem;
+  padding-right: 1rem;
+}
+.marquee-set:first-child {
+  padding-left: 1rem;
+}
+.marquee-set + .marquee-set {
+  padding-left: 1rem;
+}
+.marquee-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  transition: background-color 0.2s;
+}
+.marquee-toggle:hover {
+  background: var(--sunken);
+}
+.topic-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: clamp(15.5rem, 19vw, 19rem);
+  min-height: 21rem;
+  padding: 1.25rem;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: var(--c);
+  color: #fff;
+  scroll-snap-align: start;
+}
+.topic-card.topic-tile::before {
+  display: none;
+}
+.topic-tile-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+  mix-blend-mode: luminosity;
+  transition:
+    transform 0.6s var(--ease-out-story),
+    opacity 0.4s;
+}
+.topic-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.1) 20%, rgb(0 0 0 / 0.6));
+}
+.topic-tile:hover .topic-tile-photo {
+  transform: scale(1.06);
+  opacity: 0.62;
+}
+.topic-card .topic-tile-art.line-art {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  width: 6.5rem;
+  height: auto;
+  color: #fff;
+  opacity: 0.95;
+}
+.topic-tile-count {
+  position: absolute;
+  top: 0.75rem;
+  right: 1.1rem;
+  font-size: 2.9rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.topic-tile-text b {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.topic-tile-text > span:not(.sr-only) {
+  display: block;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+.topic-tile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Pantallas angostas ---------- */
+@media (max-width: 47.99rem) {
+  .story {
+    height: 300vh;
+  }
+  .story-photo::after {
+    background: linear-gradient(180deg, rgb(8 20 24 / 0.3) 0%, rgb(8 20 24 / 0.88) 62%);
+  }
+  .story-texts {
+    align-items: flex-start;
+    padding-top: 1.5rem;
+  }
+  .story-chapter h3 {
+    font-size: 2rem;
+  }
+  .story-chapter p {
+    font-size: 1rem;
+  }
+  .story-samples {
+    left: 1.25rem;
+    right: 1.25rem;
+    top: auto;
+    bottom: 3.25rem;
+    width: auto;
+    translate: none;
+  }
+  .story-river {
+    left: 0.375rem;
+  }
+  .story-drip {
+    display: none;
+  }
+  .story-hero-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .story-lead {
+    font-size: 1rem;
+  }
+  .topic-tile {
+    width: min(78vw, 17rem);
+    min-height: 18rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 34rem) {
+  .story-samples {
+    display: none;
+  }
+}
+
+/* ---------- Ligado al scroll ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story {
+      view-timeline: --story block;
+    }
+    .story-photo,
+    .story-chapter,
+    .story-card,
+    .story-river b {
+      transition: none;
+    }
+    .story-photo:nth-child(2) {
+      animation: story-photo-up linear both;
+      animation-timeline: --story;
+      animation-range: contain 22% contain 42%;
+    }
+    .story-photo:nth-child(3) {
+      animation: story-photo-up linear both;
+      animation-timeline: --story;
+      animation-range: contain 58% contain 78%;
+    }
+    @keyframes story-photo-up {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+    .story-chapter:nth-child(1),
+    .story-card:nth-child(1) {
+      animation: story-out linear both;
+      animation-timeline: --story;
+      animation-range: contain 20% contain 31%;
+    }
+    .story-chapter:nth-child(2),
+    .story-card:nth-child(2) {
+      animation: story-in-out linear both;
+      animation-timeline: --story;
+      animation-range: contain 34% contain 64%;
+    }
+    .story-chapter:nth-child(3),
+    .story-card:nth-child(3) {
+      animation: story-in linear both;
+      animation-timeline: --story;
+      animation-range: contain 66% contain 78%;
+    }
+    @keyframes story-out {
+      to {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+    }
+    @keyframes story-in {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @keyframes story-in-out {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      25%,
+      75% {
+        opacity: 1;
+        transform: none;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+    }
+    .story-river b {
+      animation: story-river linear both;
+      animation-timeline: --story;
+      animation-range: contain 0% contain 100%;
+    }
+    @keyframes story-river {
+      to {
+        transform: scaleY(1);
+      }
+    }
+    .story-card:nth-child(3) .story-check {
+      animation: story-tick linear both;
+      animation-timeline: --story;
+    }
+    .story-card:nth-child(3) .story-check:nth-of-type(1) {
+      animation-range: contain 80% contain 84%;
+    }
+    .story-card:nth-child(3) .story-check:nth-of-type(2) {
+      animation-range: contain 85% contain 89%;
+    }
+    .story-card:nth-child(3) .story-check:nth-of-type(3) {
+      animation-range: contain 90% contain 94%;
+    }
+    @keyframes story-tick {
+      from {
+        opacity: 0.45;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Las palabras del párrafo se encienden una tras otra al pasar por la pantalla. */
+    .lit-text {
+      view-timeline: --lit block;
+    }
+    .lit-text span[aria-hidden] {
+      transition: none;
+      animation: lit-on linear both;
+      animation-timeline: --lit;
+      animation-range: cover calc(18% + var(--k) * 1%) cover calc(24% + var(--k) * 1%);
+    }
+    @keyframes lit-on {
+      from {
+        opacity: 0.22;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  }
+}

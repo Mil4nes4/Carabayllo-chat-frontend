@@ -36,3 +36,9 @@ export const HERO_PHOTOS: readonly HeroPhoto[] = [
     position: 'center 50%',
   },
 ]
+
+/** Fotos de la portada de capítulos: empieza por las laderas, como el concepto «Del cerro al río». */
+export const STORY_PHOTOS: readonly HeroPhoto[] = [
+  ...HERO_PHOTOS.filter((photo) => photo.src === '/fotos/laderas.jpg'),
+  ...HERO_PHOTOS.filter((photo) => photo.src !== '/fotos/laderas.jpg'),
+]

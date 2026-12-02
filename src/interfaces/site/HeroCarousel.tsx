@@ -10,6 +10,7 @@ const INTERVAL_MS = 6500
 
 // La foto ocupa el 72 % del ancho en escritorio y todo el ancho en pantallas angostas.
 const SIZES = '(min-width: 768px) 72vw, 100vw'
+const SIZES_FULL = '100vw'
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -20,7 +21,14 @@ function prefersReducedMotion(): boolean {
  * diagonal sobre la anterior. Se detiene al pasar el cursor o al enfocar sus controles, y no
  * avanza sola si se pidió reducir el movimiento.
  */
-export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroPhoto[] }) {
+export function HeroCarousel({
+  photos = HERO_PHOTOS,
+  full = false,
+}: {
+  photos?: readonly HeroPhoto[]
+  /** Ocupa todo el ancho, sin el difuminado hacia el texto (portada de capítulos). */
+  full?: boolean
+}) {
   const [{ active, previous }, setSlides] = useState<{ active: number; previous?: number }>({
     active: 0,
   })
@@ -67,7 +75,8 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
   return (
     <>
       <div
-        className="hero-photo absolute inset-y-0 right-0 w-full md:w-[72%]"
+        className={cx('hero-photo absolute inset-y-0 right-0 w-full', !full && 'md:w-[72%]')}
+        data-full={full || undefined}
         onMouseEnter={() => {
           setHovered(true)
         }}
@@ -89,7 +98,7 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
                   images.current[index] = node
                 }}
                 src={item.src}
-                sizes={SIZES}
+                sizes={full ? SIZES_FULL : SIZES}
                 alt={item.alt}
                 className="size-full object-cover"
                 style={{ objectPosition: item.position }}

@@ -19,6 +19,7 @@ describe('parseRoute', () => {
       { name: 'chat', question: '¿Cuánto cuesta?' },
     ],
     ['/chat', '?pregunta=%20%20', { name: 'chat' }],
+    ['/preguntar', '', { name: 'chat', start: true }],
     ['/tramites', '?tema=Tributos', { name: 'catalog', topic: 'Tributos' }],
     ['/tramites', '', { name: 'catalog' }],
     ['/tramites/PE1726971001', '', { name: 'procedure', code: 'PE1726971001' }],
@@ -38,6 +39,7 @@ describe('routeHref', () => {
     const routes: Route[] = [
       { name: 'home' },
       { name: 'chat' },
+      { name: 'chat', start: true },
       { name: 'chat', question: '¿Qué necesito para una bodega?' },
       { name: 'catalog' },
       { name: 'catalog', topic: 'Negocios y publicidad' },

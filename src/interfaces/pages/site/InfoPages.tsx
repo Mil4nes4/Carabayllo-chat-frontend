@@ -11,6 +11,7 @@ import {
   ValidityTimelineArt,
 } from '@/interfaces/illustrations/StateArt'
 import { DESK_EMAIL, OFFICES, PHONE, VIRTUAL_DESK_URL } from '@/interfaces/site/offices'
+import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
 import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 
@@ -113,6 +114,13 @@ export function HowToPage() {
           title="Cómo usar el asistente"
           lead="Tres pasos para obtener una respuesta en la que puedas confiar."
         />
+      </div>
+      {/* El recorrido de la portada vive aquí: la cámara viaja por el pueblo mientras se baja. */}
+      <HowItWorksTour />
+      <div className={cx(CONTAINER, '[--site-max:56rem]')}>
+        <h2 className="mt-14 mb-4 text-2xl font-semibold tracking-tight">
+          Los tres pasos, en detalle
+        </h2>
         <ol className="grid gap-3.5">
           {STEPS.map(({ title, text, Art }, index) => (
             <li

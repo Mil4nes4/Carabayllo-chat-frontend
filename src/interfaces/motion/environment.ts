@@ -20,3 +20,12 @@ export function supportsViewTransitions(): boolean {
 export function motionAllowed(): boolean {
   return canAnimate() && !prefersReducedMotion()
 }
+
+/** El navegador sabe ligar animaciones al scroll (`animation-timeline: view()`). */
+export function supportsScrollTimelines(): boolean {
+  return (
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('animation-timeline: view()')
+  )
+}
