@@ -5,12 +5,7 @@ import type { ReactNode } from 'react'
 import { cx } from '@/interfaces/components/ui/cx'
 import { useInViewport } from '@/interfaces/hooks/useInViewport'
 import { useMinuteClock } from '@/interfaces/hooks/useMinuteClock'
-import {
-  AskStepArt,
-  PresentStepArt,
-  SourcesStepArt,
-  StadiumArt,
-} from '@/interfaces/illustrations/StateArt'
+import { StadiumArt } from '@/interfaces/illustrations/StateArt'
 import {
   DESK_EMAIL,
   directionsUrl,
@@ -23,6 +18,7 @@ import {
 import { CopyButton } from '@/interfaces/site/CopyButton'
 import { DayBar } from '@/interfaces/site/DayBar'
 import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
+import { HowToSteps } from '@/interfaces/site/HowToSteps'
 import { OfficeLive } from '@/interfaces/site/OfficeClock'
 import { PageBanner } from '@/interfaces/site/PageBanner'
 import { Photo } from '@/interfaces/site/Photo'
@@ -222,24 +218,6 @@ export function OfficesPage() {
   )
 }
 
-const STEPS: readonly { title: string; text: string; Art: typeof AskStepArt }[] = [
-  {
-    title: 'Pregunta con tus palabras',
-    text: 'Menciona el trámite y tu caso: «¿Qué necesito para una licencia de funcionamiento de una bodega?». Si no sabes el nombre exacto, describe lo que quieres hacer.',
-    Art: AskStepArt,
-  },
-  {
-    title: 'Revisa las fuentes',
-    text: 'Debajo de cada respuesta aparecen los documentos usados, con su página y su vigencia. Ábrelos si un monto o un plazo es importante para ti.',
-    Art: SourcesStepArt,
-  },
-  {
-    title: 'Confirma y presenta en la Municipalidad',
-    text: 'El asistente orienta, pero el trámite se presenta en la mesa de partes (en persona o virtual). Ahí te confirmarán el monto vigente.',
-    Art: PresentStepArt,
-  },
-]
-
 export function HowToPage() {
   return (
     <SiteLayout current="how-to">
@@ -255,38 +233,7 @@ export function HowToPage() {
         <h2 className="mt-14 mb-4 text-2xl font-semibold tracking-tight">
           Los tres pasos, en detalle
         </h2>
-        <ol className="grid gap-3.5">
-          {STEPS.map(({ title, text, Art }, index) => (
-            <li
-              key={title}
-              className={cx(CARD, 'grid items-center gap-5 p-5 sm:grid-cols-[8rem_1fr]')}
-            >
-              <Art className="h-20 w-32" />
-              <div>
-                <h2 className="flex items-center gap-2.5 text-lg font-semibold">
-                  <span className="bg-brand-soft text-brand grid size-6 place-items-center rounded-full text-sm">
-                    {index + 1}
-                  </span>
-                  {title}
-                </h2>
-                <p className="text-ink-muted mt-1 leading-relaxed">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <section aria-labelledby="limites" className="bg-sunken rounded-panel mt-6 p-5">
-          <h2 id="limites" className="font-semibold">
-            Lo que el asistente no hace
-          </h2>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>No presenta trámites ni recibe documentos.</li>
-            <li>No consulta tu expediente, tus deudas ni tus pagos.</li>
-            <li>
-              No reemplaza la orientación oficial: si algo no está en sus documentos, te lo dirá en
-              lugar de adivinar.
-            </li>
-          </ul>
-        </section>
+        <HowToSteps />
       </div>
     </SiteLayout>
   )

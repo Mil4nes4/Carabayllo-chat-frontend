@@ -1,0 +1,174 @@
+/*
+ * Cómo usar (ronda 9): riel que se llena con el scroll, números de paso que se vuelven checks,
+ * cruces que se dibujan en «Lo que el asistente no hace» y tarjeta final con el botón al
+ * asistente. El riel usa `animation-timeline` donde existe; si no, el script escribe --p.
+ * Solo se animan transform (scale), opacity y stroke-dashoffset.
+ */
+
+/* ---------- Riel y números ---------- */
+.howto-steps {
+  position: relative;
+  padding-left: 3.25rem;
+  view-timeline-name: --howto;
+}
+.howto-rail {
+  position: absolute;
+  left: 1.05rem;
+  top: 1rem;
+  bottom: 1rem;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+.howto-rail i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(var(--brand), var(--brand-glow));
+  transform-origin: top;
+  scale: 1 var(--p, 0);
+}
+/* Con animaciones ligadas al scroll: de que la caja cruza el 60 % de la ventana a que sale de él. */
+@supports (animation-timeline: view()) {
+  .howto-rail i {
+    animation: howto-rail-fill linear both;
+    animation-timeline: --howto;
+    animation-range: cover 40vh cover calc(100% - 60vh);
+  }
+}
+@keyframes howto-rail-fill {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .howto-rail i {
+    animation: none;
+    scale: 1 1;
+  }
+}
+
+.howto-step {
+  position: relative;
+}
+.howto-num {
+  position: absolute;
+  left: -3.25rem;
+  top: 1.35rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition:
+    border-color 0.3s,
+    background-color 0.3s,
+    color 0.3s,
+    scale 0.3s var(--fx-ease-out);
+}
+.howto-num > * {
+  grid-area: 1 / 1;
+}
+.howto-num-ck {
+  width: 1rem;
+  height: 1rem;
+  opacity: 0;
+}
+.howto-num-ck path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.45s 0.05s var(--fx-ease-out);
+}
+.howto-step[data-mark='passed'] .howto-num {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+.howto-step[data-mark='passed'] .howto-num-n {
+  opacity: 0;
+}
+.howto-step[data-mark='passed'] .howto-num-ck {
+  opacity: 1;
+}
+.howto-step[data-mark='passed'] .howto-num-ck path {
+  stroke-dashoffset: 0;
+}
+.howto-step[data-mark='current'] .howto-num {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .howto-step[data-mark='current'] .howto-num {
+    scale: 1.12;
+  }
+}
+
+/* ---------- Lo que el asistente no hace ---------- */
+.howto-limits {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.howto-limits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.howto-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--clay);
+}
+.howto-x svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.howto-x path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 12;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .howto-limits:not(.is-in) .howto-x path {
+    stroke-dashoffset: 12;
+  }
+  .howto-x path {
+    transition: stroke-dashoffset 0.45s var(--fx-ease-out);
+    transition-delay: calc(var(--i) * 120ms + 0.3s);
+  }
+  .howto-x path + path {
+    transition-delay: calc(var(--i) * 120ms + 0.45s);
+  }
+}
+
+/* ---------- Invitación final ---------- */
+.howto-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+}
