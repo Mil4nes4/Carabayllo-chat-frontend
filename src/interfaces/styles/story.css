@@ -414,9 +414,9 @@
 }
 .story-credit {
   position: absolute;
+  z-index: 1;
   right: max(1.25rem, env(safe-area-inset-right));
   bottom: 0.875rem;
-  z-index: 3;
   max-width: calc(100% - 2.5rem);
   font-size: 0.72rem;
   text-align: right;
@@ -630,7 +630,12 @@
     height: 300vh;
   }
   .story-photo::after {
-    background: linear-gradient(180deg, rgb(8 20 24 / 0.3) 0%, rgb(8 20 24 / 0.88) 62%);
+    background: linear-gradient(
+      180deg,
+      rgb(8 20 24 / 0.84) 0%,
+      rgb(8 20 24 / 0.6) 42%,
+      rgb(8 20 24 / 0.9) 72%
+    );
   }
   .story-texts {
     align-items: flex-start;
@@ -2001,4 +2006,21 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
   .panel-curtain {
     display: none;
   }
+}
+
+/* Créditos de las fotos en el pie: resumen de una línea que se despliega en columnas. */
+.photo-credits summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.photo-credits summary::marker {
+  color: var(--color-ink-muted);
+}
+.photo-credits-list {
+  display: grid;
+  gap: 0.375rem 1.5rem;
+  margin-top: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
 }

@@ -23,7 +23,7 @@ const LOOKS: Readonly<Record<string, TopicLook>> = {
   },
   'Terrenos y predios': {
     color: '#5b5a2c',
-    photo: '/fotos/casa-hacienda-punchauca.jpg',
+    photo: '/fotos/fundo-el-fortin.jpg',
     blurb: 'Habilitaciones urbanas y trámites sobre lotes y predios.',
   },
   'Negocios y publicidad': {
@@ -48,12 +48,12 @@ const LOOKS: Readonly<Record<string, TopicLook>> = {
   },
   'Registro civil y documentos': {
     color: '#5d3b55',
-    photo: '/fotos/palacio-municipal.jpg',
+    photo: '/fotos/capilla-hacienda-caballero.jpg',
     blurb: 'Matrimonio civil, separación convencional y copias certificadas.',
   },
   'Organizaciones vecinales': {
     color: '#2e5741',
-    photo: '/fotos/paseo-de-la-plaza.jpg',
+    photo: '/fotos/casa-hacienda-punchauca.jpg',
     blurb: 'Reconocimiento y registro de las organizaciones sociales.',
   },
   Otros: OTHER,

@@ -8,6 +8,13 @@ export interface HeroPhoto {
 
 export const HERO_PHOTOS: readonly HeroPhoto[] = [
   {
+    src: '/fotos/casa-hacienda-caballero.jpg',
+    place: 'Casa hacienda Caballero',
+    credit: 'Jasdrade · CC BY-SA 4.0',
+    alt: 'Fachada de la casa hacienda Caballero con los cerros detrás',
+    position: 'center 55%',
+  },
+  {
     src: '/fotos/plaza-de-armas.jpg',
     place: 'Plaza de Armas',
     credit: 'Joseperuano · CC BY-SA 4.0',

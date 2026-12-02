@@ -309,7 +309,9 @@ describe('ChatPage', () => {
     expect(
       screen.getByRole('heading', { name: '¿Qué trámite necesitas hacer en la Municipalidad?' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Casa hacienda Punchauca' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: 'Muros de adobe de la huaca Con Con' }),
+    ).toBeInTheDocument()
     const examples = screen.getByRole('list', { name: 'Preguntas de ejemplo' })
     expect(within(examples).getAllByRole('button')).toHaveLength(4)
     // Antes de preguntar no hay barra de consulta abajo: el campo es el del collage.

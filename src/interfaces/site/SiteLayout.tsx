@@ -9,6 +9,8 @@ import { useOnlineStatus } from '@/interfaces/hooks/useOnlineStatus'
 import { Link } from '@/interfaces/routing/Link'
 import type { Route } from '@/interfaces/routing/routes'
 
+import { PHOTO_CREDITS } from './photo-credits'
+
 /**
  * Ancho y márgenes comunes del sitio público: todas las secciones se alinean al mismo borde.
  * El ancho máximo sale de `--site-max` (crece en pantallas muy anchas; ver `index.css`) y los
@@ -246,33 +248,56 @@ function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p
+      <div
         className={cx(
           CONTAINER,
           'border-line border-t pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed',
         )}
       >
-        Fotos de{' '}
-        <a
-          className="underline underline-offset-2"
-          href="https://commons.wikimedia.org/wiki/Category:Carabayllo_District"
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          Wikimedia Commons
-        </a>
-        : C. Santana (dominio público); Joseperuano, Percy Patrick Yamo Cruz, Yhhue91 y Edin Romero
-        (
-        <a
-          className="underline underline-offset-2"
-          href="https://creativecommons.org/licenses/by-sa/4.0/deed.es"
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          CC BY-SA 4.0
-        </a>
-        ).
-      </p>
+        <details className="photo-credits">
+          <summary className="cursor-pointer pointer-coarse:min-h-11">
+            Fotos de{' '}
+            <a
+              className="underline underline-offset-2"
+              href="https://commons.wikimedia.org/wiki/Category:Carabayllo_District"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Wikimedia Commons
+            </a>{' '}
+            ({PHOTO_CREDITS.length}): ver autores y licencias
+          </summary>
+          <ul className="photo-credits-list" aria-label="Créditos de las fotos">
+            {PHOTO_CREDITS.map((credit) => (
+              <li key={credit.src}>
+                <a
+                  className="font-medium underline underline-offset-2"
+                  href={credit.page}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {credit.place}
+                </a>
+                {' · '}
+                {credit.author}
+                {' · '}
+                {credit.licenseUrl ? (
+                  <a
+                    className="underline underline-offset-2"
+                    href={credit.licenseUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    {credit.license}
+                  </a>
+                ) : (
+                  credit.license
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </div>
     </footer>
   )
 }

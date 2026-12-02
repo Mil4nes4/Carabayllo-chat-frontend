@@ -161,7 +161,7 @@ export function HowToPage() {
         title="Cómo usar el asistente"
         lead="Tres pasos para obtener una respuesta en la que puedas confiar. Sin cuenta y sin saber el nombre exacto del trámite."
         crumbs={[{ label: 'Cómo usar' }]}
-        photo="/fotos/plaza-de-armas.jpg"
+        photo="/fotos/lomas-de-zapallal.jpg"
       />
       {/* El recorrido de la portada vive aquí: la cámara viaja por el pueblo mientras se baja. */}
       <HowItWorksTour />

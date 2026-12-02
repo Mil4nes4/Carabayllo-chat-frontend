@@ -60,7 +60,7 @@ export function SourcesPage() {
         title="Fuentes documentales"
         lead="Documentos oficiales que el asistente consulta, con su norma, fecha y vigencia. Cada uno muestra su estado para que sepas cuánto confiar en él."
         crumbs={[{ label: 'Fuentes' }]}
-        photo="/fotos/municipalidad.jpg"
+        photo="/fotos/fundo-el-fortin.jpg"
         containerClassName="[--site-max:56rem] xl:[--site-max:80rem]"
       />
       <div

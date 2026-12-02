@@ -57,6 +57,18 @@ const GALLERY = [
     credit: 'Edin Romero · CC BY-SA 4.0',
     alt: 'Muralla de Tungasuca',
   },
+  {
+    src: '/fotos/capilla-hacienda-caballero.jpg',
+    title: 'Capilla de la hacienda Caballero',
+    credit: 'Jasdrade · CC BY-SA 4.0',
+    alt: 'Fachada de adobe de la capilla de la hacienda Caballero, con su campanario',
+  },
+  {
+    src: '/fotos/fundo-el-fortin.jpg',
+    title: 'Fundo El Fortín',
+    credit: 'Jonathan Marco Corredor Obispo · CC BY-SA 4.0',
+    alt: 'Torreón y muros de la casa hacienda del fundo El Fortín',
+  },
 ] as const
 
 function Highlight({
@@ -394,14 +406,14 @@ export function HomePage() {
             title="Conoce Carabayllo"
             lead="Lugares del distrito. Fotos de Wikimedia Commons con su autor y licencia."
           />
-          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             {GALLERY.map((photo) => (
               <li key={photo.src}>
                 <figure className="reveal-photo group border-line bg-surface rounded-panel overflow-hidden border">
                   <div className="aspect-[4/3] overflow-hidden">
                     <Photo
                       src={photo.src}
-                      sizes="(min-width: 1024px) 25vw, 50vw"
+                      sizes="(min-width: 1024px) 33vw, 50vw"
                       alt={photo.alt}
                       loading="lazy"
                       decoding="async"

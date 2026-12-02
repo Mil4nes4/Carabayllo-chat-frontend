@@ -7,9 +7,21 @@ import { Photo } from './Photo'
 import { CONTAINER } from './SiteLayout'
 
 const PHOTOS = [
-  { src: '/fotos/plaza-de-armas.jpg', position: 'center 55%' },
-  { src: '/fotos/palacio-municipal.jpg', position: 'center 40%' },
-  { src: '/fotos/paseo-de-la-plaza.jpg', position: 'center 50%' },
+  {
+    src: '/fotos/lomas-de-zapallal.jpg',
+    position: 'center 40%',
+    credit: 'Lomas de Zapallal · Panaka Rimaq Mayu · CC BY-SA 4.0',
+  },
+  {
+    src: '/fotos/huaca-con-con.jpg',
+    position: 'center 45%',
+    credit: 'Huaca Con Con · Emerson Quiroz · CC BY-SA 4.0',
+  },
+  {
+    src: '/fotos/valle-del-chillon.jpg',
+    position: 'center 50%',
+    credit: 'Río Chillón · Ministerio de Defensa del Perú · CC BY 2.0',
+  },
 ] as const
 
 const CHAPTERS = [
@@ -93,6 +105,8 @@ export function StoryChapters() {
                 className="size-full object-cover"
                 style={{ objectPosition: photo.position }}
               />
+              {/* Cada foto lleva su crédito: la siguiente, al subir, tapa también el anterior. */}
+              <span className="story-credit">{photo.credit}</span>
             </div>
           ))}
         </div>
@@ -134,10 +148,7 @@ export function StoryChapters() {
             ))}
           </div>
         </div>
-        <p className="story-credit">
-          Plaza de Armas · Joseperuano; Palacio Municipal y Paseo de la Plaza · Percy Patrick Yamo
-          Cruz · CC BY-SA 4.0
-        </p>
+        <p className="sr-only">{PHOTOS.map((photo) => photo.credit).join('. ')}</p>
       </div>
     </section>
   )

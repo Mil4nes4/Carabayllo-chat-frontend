@@ -32,9 +32,9 @@ const COLLAGE: readonly CollagePhoto[] = [
     caption: 'Palacio Municipal · Percy Patrick Yamo Cruz · CC BY-SA 4.0',
   },
   {
-    src: '/fotos/laderas.jpg',
-    alt: 'Casas en las laderas del distrito',
-    caption: 'Laderas · C. Santana · dominio público',
+    src: '/fotos/capilla-hacienda-caballero.jpg',
+    alt: 'Capilla de adobe de la hacienda Caballero',
+    caption: 'Capilla de la hacienda Caballero · Jasdrade · CC BY-SA 4.0',
   },
   {
     src: '/fotos/muralla-tungasuca.jpg',
@@ -42,9 +42,9 @@ const COLLAGE: readonly CollagePhoto[] = [
     caption: 'Muralla de Tungasuca · Edin Romero · CC BY-SA 4.0',
   },
   {
-    src: '/fotos/casa-hacienda-punchauca.jpg',
-    alt: 'Casa hacienda Punchauca',
-    caption: 'Punchauca · Yhhue91 · CC BY-SA 4.0',
+    src: '/fotos/huaca-con-con.jpg',
+    alt: 'Muros de adobe de la huaca Con Con',
+    caption: 'Huaca Con Con · Emerson Quiroz · CC BY-SA 4.0',
   },
 ]
 
