@@ -123,15 +123,17 @@
   content: '';
   position: absolute;
   left: 0;
-  top: -40%;
+  top: 0;
   width: 1px;
   height: 40%;
   background: #f2c46d;
+  transform: translateY(-100%);
   animation: scroll-cue-drop 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
 }
+/* Solo transform: la gota baja sin recalcular el diseño en cada cuadro. */
 @keyframes scroll-cue-drop {
   to {
-    top: 100%;
+    transform: translateY(250%);
   }
 }
 @media (max-width: 899px) {
@@ -243,11 +245,62 @@
   height: clamp(220px, 36vw, 420px);
   overflow: hidden;
 }
+/* Cámara: las capas del paisaje van apiladas, todas con el mismo encuadre. */
+.tour-cam {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 .tour-art.line-art {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   max-width: none;
+}
+.tour-wipe {
+  display: none;
+}
+/* El río va en su propia capa, recortada al ancho del paisaje. */
+.tour-river {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.line-art .la-river-band {
+  stroke-dasharray: 7 9;
+  animation: la-flow 3.2s linear infinite;
+}
+/* Banda de casitas de la portada: el velo solo aparece con animaciones ligadas al scroll. */
+.houses-scroll {
+  overflow-x: clip;
+}
+.houses-frame {
+  position: relative;
+}
+.houses-wipe {
+  display: none;
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 130%;
+  background: linear-gradient(90deg, transparent, var(--paper) 23%);
+  pointer-events: none;
+  will-change: transform;
+}
+/* Capas de detalle (fondo de laderas y detalle fino): se atenúan cuando la cámara se aleja. */
+.tour-detail {
+  --detail-near: 1;
+  --detail-far: 0.6;
+}
+:root[data-theme='dark'] .tour-detail {
+  --detail-near: 0.85;
+  --detail-far: 0.51;
+}
+.tour .tour-view .tour-detail.line-art {
+  opacity: var(--detail-far);
 }
 .tour-foot {
   display: flex;
@@ -293,9 +346,6 @@
   fill-opacity: 0.75;
   font-weight: 600;
   letter-spacing: 0.06em;
-}
-.tour .la-detail {
-  opacity: 0.6;
 }
 @media (max-width: 899px) {
   .tour-head {
@@ -458,13 +508,15 @@
         transform: scaleX(0);
       }
     }
-    /* La banda de casitas se dibuja con el scroll, de izquierda a derecha. */
-    .houses-scroll .line-art.draw :is(.t, .d, .a) {
-      stroke-dasharray: 1;
-      animation: la-draw-in linear both;
-      animation-delay: 0s;
+    /*
+     * La banda de casitas se descubre con el scroll, de izquierda a derecha, con el mismo velo
+     * del recorrido (solo transform; antes se animaba el trazo de cada línea).
+     */
+    .houses-wipe {
+      display: block;
+      animation: tour-wipe linear both;
       animation-timeline: view();
-      animation-range: entry calc(var(--p, 0.5) * 40%) cover calc(38% + var(--p, 0.5) * 20%);
+      animation-range: entry 0% cover 58%;
     }
 
     /* Recorrido: sección alta con una vista fija bajo la cabecera; la cámara viaja por el paisaje. */
@@ -490,14 +542,20 @@
     .tour-view {
       height: auto;
     }
-    .tour-art.line-art {
+    /*
+     * La cámara solo anima transform en su propia capa compuesta: el paisaje no se repinta al
+     * avanzar. Las capas de adentro tampoco cambian de forma, solo de opacidad o de posición.
+     */
+    .tour-cam {
       position: absolute;
       left: 0;
       top: 50%;
       width: auto;
       height: 88%;
+      aspect-ratio: 720 / 210;
       translate: 0 -50%;
       transform-origin: 0 78%;
+      will-change: transform;
       animation: tour-camera linear both;
       animation-timeline: --tour;
       animation-range: contain 0% contain 100%;
@@ -518,35 +576,72 @@
         transform: translateX(var(--tx3, 0)) scale(1);
       }
     }
-    /* Los trazos se dibujan al avanzar, según su posición horizontal (--p). */
-    .tour-art :is(.t, .d, .a):not(.la-river, .la-flag, .la-clock-hand, .la-mototaxi *) {
-      stroke-dasharray: 1;
-      animation: la-draw-in linear both;
-      animation-delay: 0s;
+    /*
+     * El paisaje se descubre de izquierda a derecha al avanzar: un velo del color del fondo, con
+     * el borde izquierdo difuminado, se corre hacia la derecha (solo transform). Antes se dibujaba
+     * cada trazo con stroke-dashoffset, lo que repintaba cientos de trazos en cada cuadro.
+     */
+    .tour-wipe {
+      display: block;
+      position: absolute;
+      top: -40%;
+      bottom: -40%;
+      left: 0;
+      width: 130%;
+      background: linear-gradient(90deg, transparent, var(--paper) 23%);
+      pointer-events: none;
+      will-change: transform;
+      animation: tour-wipe linear both;
       animation-timeline: --tour;
-      animation-range: entry 35% contain calc(var(--p, 0.5) * 34% + 2%);
+      animation-range: entry 35% contain 36%;
     }
-    .tour-art .la-label {
-      animation: label-in linear both;
-      animation-timeline: --tour;
-      animation-range: entry 35% contain calc(var(--p, 0.5) * 34% + 2%);
-    }
-    @keyframes label-in {
+    @keyframes tour-wipe {
+      /* Velo de 130 % del ancho con 30 % de borde difuminado: tapa todo y luego nada. */
       from {
-        opacity: 0;
+        transform: translateX(-23.08%);
+      }
+      to {
+        transform: translateX(76.93%);
       }
     }
-    .tour .la-detail {
+    .tour .tour-view .tour-detail.line-art {
+      will-change: opacity;
       animation: detail-far linear both;
       animation-timeline: --tour;
       animation-range: contain 66% contain 94%;
     }
     @keyframes detail-far {
       from {
-        opacity: 1;
+        opacity: var(--detail-near);
       }
       to {
-        opacity: 0.6;
+        opacity: var(--detail-far);
+      }
+    }
+    /* Lo que se mueve solo y el frente (mototaxi, ruta, marcador) van en capas propias: lo que se
+       mueve ahí no repinta el resto del paisaje. */
+    .tour-front.line-art,
+    .tour-live.line-art {
+      will-change: transform;
+    }
+    /*
+     * El río corre deslizando su capa (transform) en lugar de mover las rayas con
+     * stroke-dashoffset, que repintaba toda la franja del río en cada cuadro. Avanza un período
+     * (80 de 720, el 11,11 %) cada 8 s: la misma velocidad que antes.
+     */
+    .tour-river .la-river-band {
+      animation: none;
+    }
+    .tour-river .line-art {
+      will-change: transform;
+      animation: river-slide 8s linear infinite;
+    }
+    .tour-river .line-art[data-off] {
+      animation-play-state: paused;
+    }
+    @keyframes river-slide {
+      to {
+        transform: translateX(11.111%);
       }
     }
     /* Un punto ámbar recorre la ruta de la casa al Palacio. */

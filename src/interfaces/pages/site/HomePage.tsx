@@ -10,7 +10,6 @@ import {
 } from 'lucide-react'
 import {
   Fragment,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -24,7 +23,6 @@ import { cx } from '@/interfaces/components/ui/cx'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
 import { useCountUp } from '@/interfaces/hooks/useCountUp'
 import { HousesBand } from '@/interfaces/illustrations/HousesBand'
-import { markStrokeProgress } from '@/interfaces/illustrations/stroke-progress'
 import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
 import { useIntroDone } from '@/interfaces/motion/curtain-store'
 import { formatFee } from '@/interfaces/procedures/format'
@@ -376,16 +374,14 @@ function InfoCard({
   )
 }
 
-// La banda de casitas se dibuja con el scroll, de izquierda a derecha.
+// La banda de casitas se descubre con el scroll, de izquierda a derecha (un velo que se corre).
 function ScrollHousesBand() {
-  const box = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const art = box.current?.querySelector('svg')
-    if (art) markStrokeProgress(art, 640)
-  }, [])
   return (
-    <div ref={box} className="houses-scroll">
-      <HousesBand className="text-ink-muted mx-auto mt-12 block h-auto w-full max-w-3xl" />
+    <div className="houses-scroll">
+      <div className="houses-frame mx-auto mt-12 max-w-3xl">
+        <HousesBand draw={false} className="text-ink-muted block h-auto w-full" />
+        <span className="houses-wipe" aria-hidden="true" />
+      </div>
     </div>
   )
 }

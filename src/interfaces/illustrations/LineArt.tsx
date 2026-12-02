@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode, type SVGProps } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type SVGProps } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
 
@@ -10,6 +10,21 @@ export interface LineArtProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
   step?: number
   /** Retraso inicial, en segundos. */
   delay?: number
+}
+
+// Un solo observador para todas las ilustraciones: marca con `data-off` las que salen de la
+// pantalla, y el CSS pausa sus animaciones continuas (río, humo, aves…) mientras no se ven.
+let observer: IntersectionObserver | undefined
+
+function offscreenObserver(): IntersectionObserver | undefined {
+  if (typeof IntersectionObserver === 'undefined') return undefined
+  observer ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) entry.target.toggleAttribute('data-off', !entry.isIntersecting)
+    },
+    { rootMargin: '200px 0px' },
+  )
+  return observer
 }
 
 /**
@@ -37,6 +52,16 @@ export function LineArt({
       node.style.setProperty('--dl', `${(delay + index++ * step).toFixed(2)}s`)
     })
   }, [draw, step, delay])
+
+  useEffect(() => {
+    const svg = ref.current
+    const watcher = offscreenObserver()
+    if (!svg || !watcher) return
+    watcher.observe(svg)
+    return () => {
+      watcher.unobserve(svg)
+    }
+  }, [])
 
   return (
     <svg

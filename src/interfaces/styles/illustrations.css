@@ -39,6 +39,26 @@
 :root[data-theme='dark'] .line-art {
   opacity: 0.85;
 }
+/*
+ * Fuera de la pantalla (LineArt pone data-off) se pausan las animaciones continuas: si no, cada
+ * cuadro recalcula estilos y repinta ilustraciones que nadie ve. Las ligadas al scroll no se tocan.
+ */
+.line-art[data-off]
+  :is(
+    .la-river,
+    .la-smoke circle,
+    .la-flag,
+    .la-mototaxi,
+    .la-wheel,
+    .la-bounce,
+    .la-bird,
+    .la-wing,
+    .la-sun,
+    .la-clock-hand,
+    .la-tree
+  ) {
+  animation-play-state: paused;
+}
 
 .line-art.draw .t,
 .line-art.draw .d,

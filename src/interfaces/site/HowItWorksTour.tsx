@@ -2,12 +2,11 @@ import { ArrowRight } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
-import { markStrokeProgress } from '@/interfaces/illustrations/stroke-progress'
 import { Townscape } from '@/interfaces/illustrations/Townscape'
 import { Link } from '@/interfaces/routing/Link'
 
 import { CONTAINER } from './SiteLayout'
-import { ART_WIDTH, cameraFrames } from './tour-camera'
+import { cameraFrames } from './tour-camera'
 
 const STEPS = [
   ['Pregunta con tus palabras', 'Desde tu casa, como se lo preguntarías a un orientador.'],
@@ -17,18 +16,22 @@ const STEPS = [
 
 /**
  * «Cómo funciona»: sección alta con una vista fija. Al bajar, una cámara recorre el paisaje de
- * línea, los trazos se dibujan, un punto ámbar sigue la ruta de una casa al Palacio y se resalta
- * el paso que corresponde. Sin animaciones ligadas al scroll (o con movimiento reducido) queda
- * como un bloque estático con el paisaje completo.
+ * línea, el paisaje se descubre de izquierda a derecha, un punto ámbar sigue la ruta de una casa
+ * al Palacio y se resalta el paso que corresponde. Sin animaciones ligadas al scroll (o con
+ * movimiento reducido) queda como un bloque estático con el paisaje completo.
+ *
+ * Para que el scroll no obligue a repintar cientos de trazos en cada cuadro, el paisaje va en
+ * capas apiladas dentro de la «cámara» (`.tour-cam`), que solo se mueve con `transform`: el
+ * fondo de laderas y el detalle fino (que se atenúan con `opacity` al alejarse), el paisaje, lo que
+ * se mueve solo (sol, aves, humo, río), un velo que se corre para descubrirlo y, encima, el mototaxi con la ruta y su marcador.
  */
 export function HowItWorksTour() {
   const view = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     const box = view.current
-    const art = box?.querySelector('svg')
+    const art = box?.querySelector<HTMLElement>('.tour-cam')
     if (!box || !art) return
-    markStrokeProgress(art, ART_WIDTH, '.la-river, .la-mototaxi')
 
     function frame() {
       if (!box || !art || !box.clientWidth || !box.clientHeight) return
@@ -71,12 +74,22 @@ export function HowItWorksTour() {
           </div>
         </div>
         <div ref={view} className="tour-view">
-          <Townscape draw={false} detailed className="tour-art">
-            <path className="tour-route" pathLength={1} d="M40 166 V176 H370 V166" />
-            <g className="tour-marker">
-              <circle r={4.5} />
-            </g>
-          </Townscape>
+          <div className="tour-cam">
+            <Townscape draw={false} detailed layer="backdrop" className="tour-art tour-detail" />
+            <Townscape draw={false} detailed layer="base" className="tour-art" />
+            <div className="tour-river">
+              <Townscape draw={false} layer="river" className="tour-art" />
+            </div>
+            <Townscape draw={false} detailed layer="detail" className="tour-art tour-detail" />
+            <Townscape draw={false} detailed layer="live" className="tour-art tour-live" />
+            <div className="tour-wipe" />
+            <Townscape draw={false} detailed layer="front" className="tour-art tour-front">
+              <path className="tour-route" pathLength={1} d="M40 166 V176 H370 V166" />
+              <g className="tour-marker">
+                <circle r={4.5} />
+              </g>
+            </Townscape>
+          </div>
         </div>
         <div className={cx(CONTAINER, 'tour-foot')}>
           <span>Carabayllo, del cerro al río Chillón. Ilustración de línea.</span>

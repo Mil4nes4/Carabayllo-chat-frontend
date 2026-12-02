@@ -156,17 +156,18 @@ function insetOf(r: Rect, width: number, height: number, radius: number): string
 
 const FULL = 'inset(0px 0px 0px 0px round 0px)'
 
-// La pantalla que queda detrás se hunde: se achica, se desenfoca y se oscurece.
+// La pantalla que queda detrás se hunde: se achica y se oscurece. Sin desenfoque: un blur sobre la
+// captura de toda la ventana es caro en cada cuadro, y el brillo solo se compone en la GPU.
 function sink(origin: string): Keyframe[] {
   return [
     { transform: 'none', filter: 'none', transformOrigin: origin },
-    { transform: 'scale(.93)', filter: 'blur(3px) brightness(.72)', transformOrigin: origin },
+    { transform: 'scale(.93)', filter: 'brightness(.72)', transformOrigin: origin },
   ]
 }
 
 function emerge(origin: string): Keyframe[] {
   return [
-    { transform: 'scale(.94)', filter: 'blur(3px) brightness(.72)', transformOrigin: origin },
+    { transform: 'scale(.94)', filter: 'brightness(.72)', transformOrigin: origin },
     { transform: 'none', filter: 'none', transformOrigin: origin },
   ]
 }
