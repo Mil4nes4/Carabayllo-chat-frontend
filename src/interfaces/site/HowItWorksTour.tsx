@@ -45,11 +45,21 @@ export function HowItWorksTour() {
       art.style.setProperty('--tx1', `${c.right.toFixed(1)}px`)
       art.style.setProperty('--tx2', `${c.townHall.toFixed(1)}px`)
       art.style.setProperty('--tx3', `${c.whole.toFixed(1)}px`)
+      art.style.setProperty('--s3', c.wholeScale.toFixed(3))
     }
     frame()
-    window.addEventListener('resize', frame)
+    // La vista cambia de tamaño al girar el equipo, al redimensionar la ventana y también con el
+    // botón «AA» (la cabecera y los textos crecen): se observa la caja misma, no solo la ventana.
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', frame)
+      return () => {
+        window.removeEventListener('resize', frame)
+      }
+    }
+    const observer = new ResizeObserver(frame)
+    observer.observe(box)
     return () => {
-      window.removeEventListener('resize', frame)
+      observer.disconnect()
     }
   }, [])
 
@@ -99,7 +109,7 @@ export function HowItWorksTour() {
           <span>Carabayllo, del cerro al río Chillón. Ilustración de línea.</span>
           <Link
             to={{ name: 'how-to' }}
-            className="text-brand hover:text-brand-hover group flex items-center gap-1.5 font-medium"
+            className="text-brand hover:text-brand-hover group flex items-center gap-1.5 font-medium pointer-coarse:min-h-11"
           >
             Ver la guía completa
             <ArrowRight

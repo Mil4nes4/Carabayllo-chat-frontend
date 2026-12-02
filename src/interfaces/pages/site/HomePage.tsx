@@ -112,10 +112,10 @@ function Hero() {
     <section
       aria-labelledby="portada-titulo"
       data-enter={enter || undefined}
-      className="hero relative flex min-h-[min(38rem,68vh)] items-center overflow-hidden text-white"
+      className="hero relative flex min-h-[min(40rem,72svh)] items-center overflow-hidden text-white"
     >
       <HeroCarousel />
-      <div className={cx(CONTAINER, 'hero-inner relative z-10 py-14 md:py-20')}>
+      <div className={cx(CONTAINER, 'hero-inner short:py-8 relative z-10 py-14 md:py-20')}>
         <div className="max-w-2xl">
           <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.1em] text-white/70 uppercase">
             <span aria-hidden="true" className="h-0.5 w-5 bg-[#f2c46d]" />
@@ -140,14 +140,14 @@ function Hero() {
               ))}
             </span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/80">
+          <p className="short:mt-3 mt-5 max-w-[36rem] text-lg leading-relaxed text-pretty text-white/80">
             Escríbelo con tus propias palabras. El asistente te responde con costos, plazos y
             requisitos, y te indica de qué documento oficial sale cada dato.
           </p>
           <form
             ref={form}
             onSubmit={handleSubmit}
-            className="mt-8 flex max-w-xl items-end gap-2.5 rounded-[0.875rem] border border-white/20 bg-[#061014]/55 py-2.5 pr-2.5 pl-4 shadow-[0_12px_32px_rgb(0_0_0/0.22)] backdrop-blur-sm focus-within:border-white/55 focus-within:shadow-[0_0_0_3px_rgb(242_196_109/0.28)]"
+            className="short:mt-5 mt-8 flex max-w-xl items-end gap-2.5 rounded-[0.875rem] border border-white/20 bg-[#061014]/55 py-2.5 pr-2.5 pl-4 shadow-[0_12px_32px_rgb(0_0_0/0.22)] backdrop-blur-sm focus-within:border-white/55 focus-within:shadow-[0_0_0_3px_rgb(242_196_109/0.28)]"
           >
             <label htmlFor="pregunta-portada" className="sr-only">
               Escribe tu pregunta
@@ -238,7 +238,7 @@ function Highlights({ total }: { total: number | undefined }) {
           Cada dato indica la norma y la página de donde sale.
           <Link
             to={{ name: 'sources' }}
-            className="text-brand hover:text-brand-hover mt-1 flex items-center gap-1.5 font-medium"
+            className="text-brand hover:text-brand-hover mt-1 flex items-center gap-1.5 font-medium pointer-coarse:min-h-11"
           >
             Ver las fuentes oficiales <ArrowRight size={15} aria-hidden="true" />
           </Link>
@@ -270,7 +270,7 @@ function Highlights({ total }: { total: number | undefined }) {
           ¿Prefieres buscar tú? Revisa costos, plazos y requisitos.
           <Link
             to={{ name: 'catalog' }}
-            className="text-brand hover:text-brand-hover mt-1 flex items-center gap-1.5 font-medium"
+            className="text-brand hover:text-brand-hover mt-1 flex items-center gap-1.5 font-medium pointer-coarse:min-h-11"
           >
             Explorar el catálogo <ArrowRight size={15} aria-hidden="true" />
           </Link>
@@ -307,6 +307,8 @@ function Topics() {
     )
   }
   return (
+    // Son nueve temas: tres columnas los reparten parejo. En pantallas anchas cada tarjeta pasa a
+    // horizontal (dibujo a la izquierda) para no quedar como una caja alta casi vacía.
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {summarizeTopics(state.procedures).map((topic) => (
         <li key={topic.name}>
@@ -314,13 +316,16 @@ function Topics() {
             to={{ name: 'catalog', topic: topic.name }}
             data-vt-expand="expand"
             className={cx(
-              'topic-card group border-line bg-surface rounded-panel hover:border-line-strong relative flex h-full flex-col p-5 transition-colors',
+              'topic-card group border-line bg-surface rounded-panel hover:border-line-strong relative flex h-full flex-col p-5 transition-colors 2xl:grid 2xl:grid-cols-[auto_1fr] 2xl:content-center 2xl:gap-x-5',
               TONE_SCOPE[topicTone(topic.name)],
             )}
           >
-            <TopicIllustration topic={topic.name} className="mb-3 -ml-1 h-[5.8rem] w-[7.75rem]" />
-            <span className="font-semibold tracking-tight">{topic.name}</span>
-            <span className="text-ink-muted text-sm">{topic.count} trámites</span>
+            <TopicIllustration
+              topic={topic.name}
+              className="mb-3 -ml-1 h-[5.8rem] w-[7.75rem] 2xl:row-span-2 2xl:mb-0"
+            />
+            <span className="font-semibold tracking-tight 2xl:self-end 2xl:pr-6">{topic.name}</span>
+            <span className="text-ink-muted text-sm 2xl:self-start">{topic.count} trámites</span>
             <ChevronRight
               size={18}
               aria-hidden="true"
@@ -338,7 +343,7 @@ function Popular() {
   if (state.status !== 'ready') return null
   const popular = pickProcedures(state.procedures, POPULAR_SEARCHES).slice(0, 6)
   return (
-    <ul className="border-line grid border-t md:grid-cols-2 md:gap-x-10">
+    <ul className="border-line grid border-t md:grid-cols-2 md:gap-x-10 2xl:grid-cols-3">
       {popular.map((procedure) => (
         <li key={procedure.code} className="reveal-line border-line border-b">
           <Link
@@ -448,7 +453,7 @@ export function HomePage() {
             action={
               <Link
                 to={{ name: 'catalog' }}
-                className="text-brand hover:text-brand-hover flex shrink-0 items-center gap-1.5 font-medium"
+                className="text-brand hover:text-brand-hover flex shrink-0 items-center gap-1.5 font-medium pointer-coarse:min-h-11"
               >
                 Ver todos los trámites <ArrowRight size={16} aria-hidden="true" />
               </Link>
@@ -525,7 +530,7 @@ export function HomePage() {
                   <div className="aspect-[4/3] overflow-hidden">
                     <Photo
                       src={photo.src}
-                      sizes="(min-width: 1024px) 300px, 50vw"
+                      sizes="(min-width: 1024px) 25vw, 50vw"
                       alt={photo.alt}
                       loading="lazy"
                       decoding="async"

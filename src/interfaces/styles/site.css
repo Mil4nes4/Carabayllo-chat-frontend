@@ -1,3 +1,20 @@
+/*
+ * Márgenes laterales del contenedor del sitio (ver CONTAINER en SiteLayout). Con la muesca de un
+ * celular en horizontal, el margen crece hasta el área segura (requiere viewport-fit=cover).
+ */
+@layer components {
+  .site-pad {
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+  }
+  @media (width >= 48rem) {
+    .site-pad {
+      padding-left: max(2.5rem, env(safe-area-inset-left));
+      padding-right: max(2.5rem, env(safe-area-inset-right));
+    }
+  }
+}
+
 /* Portada: foto a la derecha, difuminada hacia el texto. */
 .hero {
   background: linear-gradient(120deg, #0f1c25 0%, #12262f 55%, #173a3d 100%);
@@ -67,8 +84,10 @@
 
 /* ---------- Portada editorial (ronda 7) ---------- */
 /* Título grande que entra palabra por palabra: cada palabra sube dentro de su máscara. */
+/* Crece con el ancho, pero en pantallas bajas (laptops de 768 px, celulares acostados) lo frena
+   la altura, para que el título, el texto y el buscador quepan juntos a la vista. */
 .hero-title {
-  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-size: clamp(2rem, min(5vw, 9.5svh), 4rem);
   line-height: 1.04;
 }
 .hero-word {
@@ -242,7 +261,7 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  height: clamp(220px, 36vw, 420px);
+  height: clamp(13.75rem, 36vw, 30rem);
   overflow: hidden;
 }
 /* Cámara: las capas del paisaje van apiladas, todas con el mismo encuadre. */
@@ -342,6 +361,60 @@
   }
   .tour-step p {
     display: none;
+  }
+}
+
+/*
+ * Celular acostado o ventana muy baja: no caben el título, los pasos y el paisaje uno debajo del
+ * otro. El texto va a la izquierda y el paisaje a la derecha, a toda la altura disponible.
+ */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .tour-sticky {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: 1fr auto;
+  }
+  .tour-head {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 0.75rem;
+    max-width: none;
+    margin: 0;
+    padding-top: 1rem;
+    padding-right: 1rem;
+  }
+  .tour .eyebrow {
+    display: none;
+  }
+  .tour-title {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+  .tour-steps {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .tour-step {
+    padding-top: 6px;
+  }
+  .tour-step p {
+    display: none;
+  }
+  .tour-view {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    height: 100%;
+    min-height: 12rem;
+  }
+  .tour-foot {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: none;
+    margin: 0;
+    padding-right: 1rem;
+    padding-bottom: 12px;
   }
 }
 
@@ -560,8 +633,16 @@
       animation-timeline: --tour;
       animation-range: contain 0% contain 100%;
     }
+    /*
+     * En pantallas altas y angostas (celular o tablet en vertical) la vista no pasa de cierta
+     * altura según el ancho: si no, el paisaje (3,4 veces más ancho que alto) quedaría tan alto
+     * que la cámara solo vería una franja. Lo que sobra se reparte arriba y abajo del paisaje;
+     * el título queda arriba y el pie abajo, como siempre.
+     */
     .tour-view {
       height: auto;
+      max-height: max(18rem, 55vw);
+      margin-block: auto;
     }
     /*
      * La cámara solo anima transform en su propia capa compuesta: el paisaje no se repinta al
@@ -594,7 +675,7 @@
       }
       94%,
       100% {
-        transform: translateX(var(--tx3, 0)) scale(1);
+        transform: translateX(var(--tx3, 0)) scale(var(--s3, 1));
       }
     }
     .tour .tour-view .tour-detail.line-art {

@@ -103,16 +103,16 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
       </div>
 
       <div
-        className="absolute right-5 bottom-5 z-10 flex items-center gap-3 md:right-10"
+        className="absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-2 z-10 flex items-center gap-1 md:right-[max(2rem,env(safe-area-inset-right))] md:bottom-3"
         role="group"
         aria-label="Fotos de Carabayllo"
       >
         {photo && (
-          <p className="hidden text-xs text-white/70 sm:block" aria-live="polite">
+          <p className="mr-2 hidden text-xs text-white/70 sm:block" aria-live="polite">
             {photo.place} · {photo.credit}
           </p>
         )}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center">
           {photos.map((item, index) => (
             <button
               key={item.src}
@@ -122,11 +122,17 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
               onClick={() => {
                 show(() => index)
               }}
-              className={cx(
-                'h-2 rounded-full transition-all duration-300',
-                index === active ? 'w-6 bg-[#f2c46d]' : 'w-2 bg-white/50 hover:bg-white/80',
-              )}
-            />
+              // El botón mide 44 px para el dedo; la píldora visible va adentro.
+              className="group grid size-11 place-items-center"
+            >
+              <span
+                aria-hidden="true"
+                className={cx(
+                  'block h-2 rounded-full transition-all duration-300',
+                  index === active ? 'w-6 bg-[#f2c46d]' : 'w-2 bg-white/50 group-hover:bg-white/80',
+                )}
+              />
+            </button>
           ))}
         </div>
         <button
@@ -136,13 +142,18 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
           onClick={() => {
             setPaused((value) => !value)
           }}
-          className="inline-flex size-7 items-center justify-center rounded-full border border-white/35 bg-black/25 text-white"
+          className="group grid size-11 place-items-center text-white"
         >
-          {paused ? (
-            <Play size={12} fill="currentColor" aria-hidden="true" />
-          ) : (
-            <Pause size={12} fill="currentColor" aria-hidden="true" />
-          )}
+          <span
+            aria-hidden="true"
+            className="grid size-7 place-items-center rounded-full border border-white/35 bg-black/25 group-hover:bg-black/40"
+          >
+            {paused ? (
+              <Play size={12} fill="currentColor" aria-hidden="true" />
+            ) : (
+              <Pause size={12} fill="currentColor" aria-hidden="true" />
+            )}
+          </span>
         </button>
       </div>
     </>
