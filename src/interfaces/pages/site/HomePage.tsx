@@ -32,6 +32,7 @@ import { navigate } from '@/interfaces/routing/routes'
 import { HeroCarousel } from '@/interfaces/site/HeroCarousel'
 import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
+import { Photo } from '@/interfaces/site/Photo'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 
 const POPULAR_SEARCHES = [
@@ -496,8 +497,9 @@ export function HomePage() {
               <li key={photo.src}>
                 <figure className="reveal-photo group border-line bg-surface rounded-panel overflow-hidden border">
                   <div className="aspect-[4/3] overflow-hidden">
-                    <img
+                    <Photo
                       src={photo.src}
+                      sizes="(min-width: 1024px) 300px, 50vw"
                       alt={photo.alt}
                       loading="lazy"
                       decoding="async"

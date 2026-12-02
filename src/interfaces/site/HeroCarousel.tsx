@@ -1,11 +1,15 @@
 import { Pause, Play } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
 
 import { HERO_PHOTOS, type HeroPhoto } from './hero-photos'
+import { Photo } from './Photo'
 
 const INTERVAL_MS = 6500
+
+// La foto ocupa el 72 % del ancho en escritorio y todo el ancho en pantallas angostas.
+const SIZES = '(min-width: 768px) 72vw, 100vw'
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -23,25 +27,42 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
   const [paused, setPaused] = useState(prefersReducedMotion)
   const [hovered, setHovered] = useState(false)
   const photo = photos[active]
+  const images = useRef<(HTMLImageElement | null)[]>([])
+  // La siguiente foto se descarga antes de tiempo (no en diferido).
+  const upcoming = (active + 1) % photos.length
 
-  function show(index: number) {
-    setSlides((current) =>
-      current.active === index ? current : { active: index, previous: current.active },
-    )
-  }
+  /**
+   * Cambia de foto cuando la nueva ya está decodificada: así la cuña no arranca con la imagen a
+   * medio pintar ni con un tirón por decodificarla en ese cuadro.
+   */
+  const activeIndex = useRef(active)
+  useEffect(() => {
+    activeIndex.current = active
+  }, [active])
+
+  const show = useCallback((pick: (current: number) => number) => {
+    const image = images.current[pick(activeIndex.current)]
+    // Si no se puede decodificar (falla la descarga o el navegador no lo admite), cambia igual.
+    const ready = Promise.resolve()
+      .then(() => image?.decode())
+      .catch(() => undefined)
+    void ready.then(() => {
+      setSlides((current) => {
+        const target = pick(current.active)
+        return current.active === target ? current : { active: target, previous: current.active }
+      })
+    })
+  }, [])
 
   useEffect(() => {
     if (paused || hovered || photos.length < 2) return
     const timer = window.setInterval(() => {
-      setSlides((current) => ({
-        active: (current.active + 1) % photos.length,
-        previous: current.active,
-      }))
+      show((current) => (current + 1) % photos.length)
     }, INTERVAL_MS)
     return () => {
       window.clearInterval(timer)
     }
-  }, [paused, hovered, photos.length])
+  }, [paused, hovered, photos.length, show])
 
   return (
     <>
@@ -63,12 +84,17 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
               data-leaving={index === previous}
               aria-hidden={index !== active}
             >
-              <img
+              <Photo
+                imgRef={(node) => {
+                  images.current[index] = node
+                }}
                 src={item.src}
+                sizes={SIZES}
                 alt={item.alt}
                 className="size-full object-cover"
                 style={{ objectPosition: item.position }}
-                loading={index === 0 ? 'eager' : 'lazy'}
+                loading={index === active || index === upcoming ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : 'auto'}
                 decoding="async"
               />
             </div>
@@ -94,7 +120,7 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
               aria-label={`Foto ${String(index + 1)}: ${item.place}`}
               aria-pressed={index === active}
               onClick={() => {
-                show(index)
+                show(() => index)
               }}
               className={cx(
                 'h-2 rounded-full transition-all duration-300',
