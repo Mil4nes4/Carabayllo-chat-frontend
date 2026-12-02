@@ -41,8 +41,8 @@ export function AssistantMessage({ message, onRate, onFeedback }: AssistantMessa
           <MarkdownContent
             className={
               isStreaming
-                ? "after:bg-brand text-base leading-7 after:ml-1 after:inline-block after:h-4 after:w-0.5 after:animate-pulse after:align-middle after:content-['']"
-                : 'text-base leading-7'
+                ? "after:bg-brand max-w-[70ch] text-base leading-7 after:ml-1 after:inline-block after:h-4 after:w-0.5 after:animate-pulse after:align-middle after:content-['']"
+                : 'max-w-[70ch] text-base leading-7'
             }
           >
             {message.content}

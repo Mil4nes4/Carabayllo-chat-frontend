@@ -63,7 +63,7 @@ export function Sidebar({
         aria-modal={isOpen ? true : undefined}
         aria-label="Historial de consultas"
         className={cx(
-          'bg-sidebar fixed inset-y-0 left-0 z-40 flex w-72 flex-col md:w-64',
+          'bg-sidebar fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col pb-[env(safe-area-inset-bottom)] max-md:pl-[env(safe-area-inset-left)] md:w-64',
           'transition-transform duration-200 md:static md:translate-x-0',
           isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full md:visible',
         )}
@@ -157,7 +157,7 @@ export function Sidebar({
                             onClick={() => {
                               setPendingDeleteId(conversation.id)
                             }}
-                            className="absolute top-1/2 right-1 size-10 -translate-y-1/2 focus-visible:opacity-100 md:size-8 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+                            className="absolute top-1/2 right-1 size-11 -translate-y-1/2 focus-visible:opacity-100 md:size-8 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
                           />
                         </>
                       )}
