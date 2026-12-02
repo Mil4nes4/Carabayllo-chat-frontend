@@ -8,6 +8,7 @@ import {
 import { BrowseProcedures } from '@/application/browse-procedures'
 import { GetQualitySummary, SendRatingFeedback } from '@/application/rating-feedback'
 import { ListDocuments } from '@/application/list-documents'
+import { SummarizeSourcePortals } from '@/application/summarize-sources'
 import { HttpDocumentCatalog } from '@/infrastructure/http/http-document-catalog'
 import { loadConfig } from '@/config'
 import { HttpChatGateway } from '@/infrastructure/http/http-chat-gateway'
@@ -21,10 +22,12 @@ export function createContainer(env: Record<string, unknown> = import.meta.env) 
   const config = loadConfig(env)
   const gateway = new HttpChatGateway({ baseUrl: config.apiUrl })
   const store = new LocalConversationStore(resolveStorage())
+  const documents = new HttpDocumentCatalog(config.apiUrl)
 
   return {
     features: { quality: config.qualityFeatures },
-    listDocuments: new ListDocuments(new HttpDocumentCatalog(config.apiUrl)),
+    listDocuments: new ListDocuments(documents),
+    summarizeSourcePortals: new SummarizeSourcePortals(documents),
     browseProcedures: new BrowseProcedures(new StaticProcedureCatalog()),
     sendMessage: new SendMessage(gateway, store),
     loadConversation: new LoadConversation(gateway, store),
