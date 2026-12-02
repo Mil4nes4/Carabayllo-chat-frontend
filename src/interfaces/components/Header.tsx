@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react'
+import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import type { Ref } from 'react'
 
 import { Link } from '@/interfaces/routing/Link'
@@ -12,9 +12,18 @@ export interface HeaderProps {
   onOpenSidebar: () => void
   isSidebarOpen: boolean
   menuButtonRef: Ref<HTMLButtonElement>
+  /** En escritorio: muestra u oculta la columna del historial. */
+  isSidebarCollapsed?: boolean | undefined
+  onToggleSidebar?: (() => void) | undefined
 }
 
-export function Header({ onOpenSidebar, isSidebarOpen, menuButtonRef }: HeaderProps) {
+export function Header({
+  onOpenSidebar,
+  isSidebarOpen,
+  menuButtonRef,
+  isSidebarCollapsed = false,
+  onToggleSidebar,
+}: HeaderProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-1 px-2 min-[400px]:gap-2 min-[400px]:px-3">
       <IconButton
@@ -26,6 +35,22 @@ export function Header({ onOpenSidebar, isSidebarOpen, menuButtonRef }: HeaderPr
         aria-controls="sidebar"
         className="md:hidden"
       />
+      {onToggleSidebar && (
+        <IconButton
+          aria-expanded={!isSidebarCollapsed}
+          aria-controls="sidebar"
+          label={isSidebarCollapsed ? 'Mostrar historial' : 'Ocultar historial'}
+          icon={
+            isSidebarCollapsed ? (
+              <PanelLeftOpen size={20} strokeWidth={1.5} />
+            ) : (
+              <PanelLeftClose size={20} strokeWidth={1.5} />
+            )
+          }
+          onClick={onToggleSidebar}
+          className="max-md:hidden"
+        />
+      )}
       <div className="flex min-w-0 flex-1 items-center gap-2.5 md:pl-2">
         <Isotype className="size-6 md:hidden" />
         <h1 className="truncate text-base font-medium">Asistente de Carabayllo</h1>

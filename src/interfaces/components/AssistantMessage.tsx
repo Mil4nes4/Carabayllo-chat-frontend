@@ -1,10 +1,12 @@
 import { Check, Copy } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react'
 
 import { LOW_RATING_LIMIT, type RatingFeedback, type Stars } from '@/domain'
 import type { ChatMessageView } from '@/interfaces/chat/useChat'
 
 import { SearchingDocumentsArt } from '@/interfaces/illustrations/StateArt'
+import { CITATION_EVENT, lightUp } from '@/interfaces/chat/citations'
+import { motionAllowed } from '@/interfaces/motion/environment'
 
 import { ReadAloudButton } from './ReadAloudButton'
 import { SourceList } from './SourceList'
@@ -24,6 +26,26 @@ export interface AssistantMessageProps {
   onFeedback?: ((feedback: RatingFeedback) => Promise<void>) | undefined
 }
 
+/**
+ * Al pulsar una cita [n] del texto, lleva a su recuadro en «Fuentes citadas», le da el foco y lo
+ * resalta un momento.
+ */
+function revealCitation(event: MouseEvent<HTMLElement>) {
+  if (!(event.target instanceof Element)) return
+  const button = event.target.closest<HTMLElement>('button[data-citation]')
+  const citation = button?.dataset.citation
+  if (citation === undefined) return
+  const article = event.currentTarget
+  article.dispatchEvent(new CustomEvent(CITATION_EVENT, { bubbles: true, detail: citation }))
+  const box = article.querySelector<HTMLElement>(`[data-cites~="${citation}"]`)
+  if (!box) return
+  if (typeof box.scrollIntoView === 'function') {
+    box.scrollIntoView({ block: 'nearest', behavior: motionAllowed() ? 'smooth' : 'auto' })
+  }
+  box.focus({ preventScroll: true })
+  lightUp(box)
+}
+
 export function AssistantMessage({ message, onRate, onFeedback }: AssistantMessageProps) {
   const { features } = useServices()
   const asksWhatWasMissing =
@@ -35,7 +57,13 @@ export function AssistantMessage({ message, onRate, onFeedback }: AssistantMessa
   const hasText = message.content !== ''
 
   return (
-    <article aria-label="Respuesta del asistente" className="max-w-none">
+    // Delega el clic de los botones de cita (que ya se activan con el teclado).
+    <article
+      aria-label="Respuesta del asistente"
+      className="max-w-none"
+      data-message-key={message.key}
+      onClick={revealCitation}
+    >
       {hasText ? (
         <Suspense fallback={<p className="whitespace-pre-wrap">{message.content}</p>}>
           <MarkdownContent

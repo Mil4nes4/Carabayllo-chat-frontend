@@ -35,7 +35,9 @@ describe('SourceList', () => {
       />,
     )
 
-    const items = within(screen.getByRole('region', { name: 'Fuentes' })).getAllByRole('listitem')
+    const items = within(screen.getByRole('region', { name: 'Fuentes citadas' })).getAllByRole(
+      'listitem',
+    )
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('[1]')
     expect(items[0]).toHaveTextContent('pág. 3')

@@ -22,7 +22,7 @@ function Screen({ route }: { route: Route }) {
     case 'home':
       return <HomePage />
     case 'chat':
-      return <ChatPage initialQuestion={route.question} />
+      return <ChatPage initialQuestion={route.question} start={route.start} />
     case 'catalog':
       return <CatalogPage topic={route.topic} />
     case 'procedure':

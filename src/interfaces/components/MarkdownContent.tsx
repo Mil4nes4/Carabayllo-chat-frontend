@@ -54,12 +54,17 @@ const components: Components = {
     const citation = (rest as { 'data-citation'?: string })['data-citation']
     if (citation === undefined) return <sup {...rest} />
     return (
-      <sup
-        data-citation={citation}
-        className="text-brand ms-0.5 text-[0.7em] font-medium select-none"
-      >
-        <span aria-hidden="true">[{citation}]</span>
-        <span className="sr-only">Fuente {citation}</span>
+      <sup data-citation={citation} className="ms-0.5 text-[0.7em] font-medium select-none">
+        {/* Al pulsarla, la respuesta resalta su recuadro en «Fuentes citadas». */}
+        <button
+          type="button"
+          data-citation={citation}
+          title={`Ver la fuente ${citation}`}
+          className="text-brand hover:bg-brand-soft rounded px-0.5 underline-offset-2 hover:underline"
+        >
+          <span aria-hidden="true">[{citation}]</span>
+          <span className="sr-only">Fuente {citation}</span>
+        </button>
       </sup>
     )
   },

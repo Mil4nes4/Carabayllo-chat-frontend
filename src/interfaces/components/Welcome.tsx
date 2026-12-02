@@ -1,29 +1,9 @@
-import {
-  CircleHelp,
-  Clock,
-  FileText,
-  Receipt,
-  ShieldCheck,
-  ShoppingBasket,
-  Store,
-  type LucideIcon,
-} from 'lucide-react'
+import { CircleHelp, Clock, ShieldCheck, type LucideIcon } from 'lucide-react'
 
+import { SUGGESTIONS } from '@/interfaces/chat/suggestions'
 import { Townscape } from '@/interfaces/illustrations/Townscape'
 import { Link } from '@/interfaces/routing/Link'
 import type { Route } from '@/interfaces/routing/routes'
-
-interface Suggestion {
-  readonly question: string
-  readonly icon: LucideIcon
-}
-
-const SUGGESTIONS: readonly Suggestion[] = [
-  { question: '¿Qué es la licencia provisional de funcionamiento para bodegas?', icon: Store },
-  { question: '¿Qué servicios cubren los arbitrios municipales?', icon: Receipt },
-  { question: '¿Qué requisitos hay para el comercio ambulatorio?', icon: ShoppingBasket },
-  { question: '¿Cómo funciona la mesa de partes virtual de la Municipalidad?', icon: FileText },
-]
 
 const HELP: readonly { label: string; route: Route; icon: LucideIcon }[] = [
   { label: 'Cómo usar el asistente', route: { name: 'how-to' }, icon: CircleHelp },

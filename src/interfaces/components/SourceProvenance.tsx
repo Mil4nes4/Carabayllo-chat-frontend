@@ -1,8 +1,7 @@
 import type { Provenance, ValidityStatus } from '@/domain'
 import { formatDocumentName } from '@/interfaces/chat/format-document-name'
+import type { SourceGroup } from '@/interfaces/chat/group-sources'
 import { formatProvenanceDate, hasProvenanceDetails } from '@/interfaces/chat/provenance-format'
-
-import type { SourceGroup } from './SourceList'
 
 const VALIDITY_LABELS: Record<ValidityStatus, string> = {
   vigente: 'Vigente',

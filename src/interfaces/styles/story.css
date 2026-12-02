@@ -1020,3 +1020,461 @@
     overflow: visible;
   }
 }
+
+/* ---------- Asistente: pantalla inicial con collage ---------- */
+.collage-start {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+/* Fondo propio: al dispersarse el collage se desvanece y deja ver la conversación. */
+.collage-start::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+}
+.collage-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 2.5rem 1rem 2rem;
+}
+.collage-photos {
+  position: absolute;
+  inset: 1.5rem 1.25rem;
+  pointer-events: none;
+}
+.collage-photo {
+  position: absolute;
+  margin: 0;
+  width: var(--w);
+  aspect-ratio: var(--ar, 4 / 3);
+  background: var(--sunken);
+  box-shadow: var(--elevation);
+}
+.collage-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.collage-photo.collage-photo-2 figcaption,
+.collage-photo.collage-photo-4 figcaption {
+  right: 0;
+  left: auto;
+}
+.collage-photo figcaption {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 0.35rem;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.collage-photo-1 {
+  --w: clamp(9rem, 15cqi, 17rem);
+  --dx: -12rem;
+  --dy: -6rem;
+  --fx: -32vw;
+  --fy: -8vh;
+  top: 4%;
+  left: 0;
+}
+.collage-photo-2 {
+  --w: clamp(11rem, 18cqi, 21rem);
+  --ar: 3 / 2;
+  --dx: 14rem;
+  --dy: -8rem;
+  --fx: 32vw;
+  --fy: -12vh;
+  top: 0;
+  right: 0;
+}
+.collage-photo-3 {
+  --w: clamp(8rem, 12cqi, 14rem);
+  --ar: 4 / 5;
+  --dx: -16rem;
+  --dy: 4rem;
+  --fx: -30vw;
+  --fy: 16vh;
+  bottom: 4%;
+  left: 3%;
+}
+.collage-photo-4 {
+  --w: clamp(10rem, 16cqi, 18rem);
+  --dx: 15rem;
+  --dy: 6rem;
+  --fx: 30vw;
+  --fy: 14vh;
+  right: 3%;
+  bottom: 10%;
+}
+.collage-photo-5 {
+  --w: clamp(6rem, 9cqi, 10rem);
+  --ar: 1;
+  --dx: -4rem;
+  --dy: -12rem;
+  --fx: -40vw;
+  --fy: 0vh;
+  top: 44%;
+  left: 1%;
+}
+.collage-center {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: min(44rem, 100%);
+  min-width: 0;
+  text-align: center;
+}
+.collage-title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.4rem, 5.6cqi, 5rem);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.collage-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  white-space: nowrap;
+}
+.collage-line > span {
+  display: inline-block;
+}
+.collage-lead {
+  max-width: 46ch;
+  margin: 0 auto 1.75rem;
+  font-size: 1.08rem;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+.collage-form {
+  width: min(40rem, 100%);
+}
+/* Tarjeta de la pregunta: un haz de luz recorre el borde (un degradado cónico que gira). */
+.collage-question {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--line);
+  box-shadow: var(--elevation);
+  text-align: left;
+}
+.collage-question::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -2;
+  width: 200%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 300deg,
+    var(--brand) 330deg,
+    var(--accent) 350deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%) rotate(40deg);
+}
+.collage-question::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  border-radius: calc(1.25rem - 1.5px);
+  background: var(--surface);
+}
+.collage-question:focus-within {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--brand) 22%, transparent),
+    var(--elevation);
+}
+.collage-examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 44rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.collage-examples button {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.collage-examples button:hover {
+  border-color: var(--brand);
+  color: var(--ink);
+}
+.collage-note {
+  max-width: 36rem;
+  margin-top: 1.1rem;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+@media (pointer: coarse) {
+  .collage-examples button {
+    min-height: 2.75rem;
+  }
+}
+@container (width < 70rem) {
+  .collage-photo-5 {
+    display: none;
+  }
+}
+@media (width < 64rem) {
+  .collage-photos {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 9.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .collage-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 1.25rem;
+  }
+  .collage-photo-1 {
+    --w: 8rem;
+    top: 0.75rem;
+  }
+  .collage-photo-2 {
+    --w: 9.5rem;
+  }
+  .collage-photo-5 {
+    --w: 5.5rem;
+    display: block;
+    top: 3.6rem;
+    left: 38%;
+  }
+  .collage-photo-3,
+  .collage-photo-4,
+  .collage-photo figcaption {
+    display: none;
+  }
+  .collage-line {
+    white-space: normal;
+  }
+}
+@media (width < 30rem) {
+  .collage-title {
+    font-size: 2.3rem;
+  }
+  .collage-question {
+    flex-direction: column;
+  }
+  .collage-question button {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collage-question::before {
+    animation: collage-beam 6s linear infinite;
+  }
+  .collage-start[data-leaving] .collage-question::before {
+    animation-play-state: paused;
+  }
+  /* Mientras el telón tapa la pantalla, el collage espera fuera de vista. */
+  .collage-start[data-enter='false']
+    :is(
+      .collage-photo,
+      .collage-line > span,
+      .collage-lead,
+      .collage-form,
+      .collage-examples,
+      .collage-note
+    ) {
+    opacity: 0;
+  }
+  .collage-start[data-enter='true'] .collage-photo {
+    animation: collage-arrive 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--k) * 90ms + 80ms);
+  }
+  .collage-start[data-enter='true'] .collage-line > span {
+    animation: collage-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--k) * 90ms + 60ms);
+  }
+  .collage-start[data-enter='true']
+    :is(.collage-lead, .collage-form, .collage-examples, .collage-note) {
+    animation: collage-appear 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.42s both;
+  }
+  .collage-start[data-leaving] .collage-photo {
+    animation: collage-scatter 0.7s cubic-bezier(0.4, 0, 0.6, 1) both;
+    animation-delay: calc(var(--k) * 25ms);
+  }
+  .collage-start[data-leaving] .collage-center {
+    animation: collage-shrink 0.62s cubic-bezier(0.4, 0, 0.6, 1) both;
+  }
+  .collage-start[data-leaving]::before {
+    animation: collage-fade 0.72s ease-in both;
+  }
+  .composer-arrive[data-arrive] {
+    animation: collage-appear 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes collage-beam {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+@keyframes collage-arrive {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx), var(--fy)) scale(0.92);
+  }
+}
+@keyframes collage-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes collage-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes collage-scatter {
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.8);
+  }
+}
+@keyframes collage-shrink {
+  to {
+    opacity: 0;
+    transform: translateY(-14%) scale(0.55);
+  }
+}
+@keyframes collage-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Asistente: fuentes citadas en recuadros ---------- */
+.source-boxes {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+@media (width >= 40rem) {
+  .source-boxes {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  }
+}
+.source-box {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  outline: none;
+}
+.source-box:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+/* Resaltado al pulsar su cita: un anillo que aparece y se apaga (solo opacidad). */
+.source-box::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--brand);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.source-box[data-lit]::after {
+  opacity: 1;
+  animation: source-lit 1.8s ease-out both;
+}
+@keyframes source-lit {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .source-box[data-lit]::after {
+    animation: none;
+  }
+}
+.source-box-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  color: inherit;
+  text-decoration: none;
+}
+a.source-box-main:hover .font-semibold {
+  color: var(--brand);
+}
+.source-box-num {
+  flex-shrink: 0;
+  min-width: 2.4rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Columna de fuentes (solo en pantallas de 96rem o más). */
+.sources-column {
+  width: 22rem;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 1rem 1.25rem 2rem;
+  border-left: 1px solid var(--line);
+}
+.sources-column .source-box {
+  padding: 0.8rem 0.9rem;
+}
