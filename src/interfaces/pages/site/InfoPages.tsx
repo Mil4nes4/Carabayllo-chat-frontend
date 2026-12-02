@@ -1,7 +1,8 @@
-import { Ban, Check, CircleAlert, Globe, Mail, MoveRight, Phone } from 'lucide-react'
+import { Ban, Check, CircleAlert, Globe, Mail, MoveRight, Navigation, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
+import { useMinuteClock } from '@/interfaces/hooks/useMinuteClock'
 import {
   AskStepArt,
   PresentStepArt,
@@ -11,11 +12,14 @@ import {
 } from '@/interfaces/illustrations/StateArt'
 import {
   DESK_EMAIL,
+  directionsUrl,
   OFFICES,
   PHONE,
   VIRTUAL_DESK_URL,
   type Office,
 } from '@/interfaces/site/offices'
+import { CopyButton } from '@/interfaces/site/CopyButton'
+import { DayBar } from '@/interfaces/site/DayBar'
 import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
 import { OfficeLive } from '@/interfaces/site/OfficeClock'
 import { PageBanner } from '@/interfaces/site/PageBanner'
@@ -33,7 +37,26 @@ const OFFICE_PHOTOS: Partial<Record<Office['id'], { src: string; alt: string }>>
   },
 }
 
+/** Correo que solo se corta antes de la arroba o del dominio, nunca a mitad de palabra. */
+function EmailBreaks({ email }: { email: string }) {
+  const [user = '', domain = ''] = email.split('@')
+  const dot = domain.indexOf('.')
+  return (
+    <>
+      {user}
+      <wbr />@{dot > 0 ? domain.slice(0, dot) : domain}
+      {dot > 0 && (
+        <>
+          <wbr />
+          {domain.slice(dot)}
+        </>
+      )}
+    </>
+  )
+}
+
 export function OfficesPage() {
+  const now = useMinuteClock()
   return (
     <SiteLayout current="offices">
       <PageBanner
@@ -47,6 +70,7 @@ export function OfficesPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {OFFICES.map((office) => {
             const photo = OFFICE_PHOTOS[office.id]
+            const directions = directionsUrl(office)
             return (
               <article key={office.id} className="office-card">
                 {photo ? (
@@ -60,20 +84,47 @@ export function OfficesPage() {
                     />
                   </div>
                 ) : (
-                  <div className="office-card-pattern" aria-hidden="true">
+                  <div className="office-card-pattern" aria-hidden="true" />
+                )}
+                <OfficeLive officeId={office.id} />
+                {/* Sin foto, el dibujo del estadio va en su propio espacio, sin cruzar el título. */}
+                {!photo && (
+                  <div className="office-card-art" aria-hidden="true">
                     <StadiumArt />
                   </div>
                 )}
-                <OfficeLive officeId={office.id} />
                 <h2 className="text-2xl font-bold tracking-tight">{office.name}</h2>
                 <dl className="mt-2 divide-y divide-white/20 text-[0.9375rem]">
-                  {office.schedule.map(({ label, hours }) => (
-                    <div key={label} className="flex justify-between gap-3 py-2">
-                      <dt className="text-white/80">{label}</dt>
-                      <dd className="font-medium tabular-nums">{hours}</dd>
-                    </div>
-                  ))}
+                  {office.schedule.map(({ label, hours, days }) => {
+                    const today = days.includes(now.getDay())
+                    return (
+                      <div
+                        key={label}
+                        data-today={today || undefined}
+                        className="office-row flex justify-between gap-3 py-2"
+                      >
+                        <dt className="text-white/85">
+                          {label}
+                          {today && <span className="office-today">Hoy</span>}
+                        </dt>
+                        <dd className="font-medium tabular-nums">{hours}</dd>
+                      </div>
+                    )
+                  })}
                 </dl>
+                <DayBar officeId={office.id} className="mt-1" />
+                {directions && (
+                  <a
+                    href={directions}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="office-directions"
+                  >
+                    <Navigation size={16} strokeWidth={1.8} aria-hidden="true" />
+                    Cómo llegar
+                    <span className="sr-only"> a {office.name} (Google Maps, pestaña nueva)</span>
+                  </a>
+                )}
               </article>
             )
           })}
@@ -85,6 +136,7 @@ export function OfficesPage() {
               target="_blank"
               rel="noreferrer noopener"
               className="office-action"
+              data-icon="globe"
             >
               <span className="office-action-icon" aria-hidden="true">
                 <Globe size={20} strokeWidth={1.7} />
@@ -92,7 +144,9 @@ export function OfficesPage() {
               <span className="min-w-0">
                 <span className="office-action-label">Mesa de partes virtual</span>
                 <span className="office-action-value text-brand underline underline-offset-4">
-                  municarabayllo.gob.pe/mesaparte
+                  municarabayllo.gob.pe/
+                  <wbr />
+                  mesaparte
                 </span>
                 <span className="office-action-hint">
                   Presenta documentos en línea, a cualquier hora
@@ -102,28 +156,42 @@ export function OfficesPage() {
             </a>
           </li>
           <li>
-            <a href="tel:+5117170500" className="office-action">
+            <div className="office-action" data-icon="phone">
               <span className="office-action-icon" aria-hidden="true">
                 <Phone size={20} strokeWidth={1.7} />
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="office-action-label">Central telefónica</span>
-                <span className="office-action-value tabular-nums">{PHONE}</span>
+                <a
+                  href="tel:+5117170500"
+                  className="office-action-link tabular-nums"
+                  aria-label={`Llamar a la central telefónica, ${PHONE}`}
+                >
+                  {PHONE}
+                </a>
                 <span className="office-action-hint">Llama en el horario de atención</span>
+                <CopyButton value={PHONE} label="Teléfono" />
               </span>
-            </a>
+            </div>
           </li>
           <li>
-            <a href={`mailto:${DESK_EMAIL}`} className="office-action">
+            <div className="office-action" data-icon="mail">
               <span className="office-action-icon" aria-hidden="true">
                 <Mail size={20} strokeWidth={1.7} />
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="office-action-label">Correo de mesa de partes</span>
-                <span className="office-action-value">{DESK_EMAIL}</span>
+                <a
+                  href={`mailto:${DESK_EMAIL}`}
+                  className="office-action-link"
+                  aria-label={`Escribir al correo de mesa de partes, ${DESK_EMAIL}`}
+                >
+                  <EmailBreaks email={DESK_EMAIL} />
+                </a>
                 <span className="office-action-hint">Para consultas sobre un expediente</span>
+                <CopyButton value={DESK_EMAIL} label="Correo" />
               </span>
-            </a>
+            </div>
           </li>
         </ul>
         <p className="text-ink-muted mt-6 text-xs leading-relaxed">

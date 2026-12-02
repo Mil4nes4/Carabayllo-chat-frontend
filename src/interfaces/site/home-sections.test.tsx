@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { App } from '@/interfaces/App'
 import { createTestEnvironment } from '@/interfaces/testing/render-app'
@@ -81,5 +81,36 @@ describe('day bar', () => {
     expect(directionsUrl({ ...palace, address: 'Av. Ejemplo 123, Lima' })).toBe(
       'https://www.google.com/maps/dir/?api=1&destination=Av.%20Ejemplo%20123%2C%20Lima',
     )
+  })
+})
+
+describe('offices page extras', () => {
+  it('marks today in each schedule and copies the phone and e-mail', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: at(1, 10) })
+    try {
+      renderAt('/sedes')
+    } finally {
+      vi.useRealTimers()
+    }
+    const today = document.querySelectorAll('.office-row[data-today]')
+    expect(today).toHaveLength(2)
+    expect(today[0]).toHaveTextContent('Lunes a viernes')
+    expect(
+      screen.getAllByRole('img', { name: /^Hoy, martes, atiende de 08:00 a 17:30/ }),
+    ).toHaveLength(2)
+    expect(screen.queryByRole('link', { name: /Cómo llegar/ })).toBeNull()
+
+    expect(screen.getByRole('link', { name: /717-0500/ })).toHaveAttribute(
+      'href',
+      'tel:+5117170500',
+    )
+    const user = userEvent.setup()
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    await user.click(screen.getByRole('button', { name: 'Copiar correo' }))
+    expect(writeText).toHaveBeenCalledWith('mesadepartesvirtual@municarabayllo.gob.pe')
+    expect(await screen.findByText('Correo copiado')).toHaveAttribute('aria-live', 'polite')
+    // El correo solo se corta antes de la arroba o del dominio.
+    const mail = screen.getByRole('link', { name: /mesadepartesvirtual/ })
+    expect(mail.querySelectorAll('wbr')).toHaveLength(2)
   })
 })

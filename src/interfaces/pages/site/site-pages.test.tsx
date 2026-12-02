@@ -133,7 +133,7 @@ describe('reference pages', () => {
     const stadium = screen
       .getByRole('heading', { name: 'Estadio Ricardo Palma' })
       .closest('article')
-    expect(stadium?.querySelector('.office-card-pattern svg')).not.toBeNull()
+    expect(stadium?.querySelector('.office-card-art svg')).not.toBeNull()
     expect(screen.getByRole('navigation', { name: 'Ruta' })).toHaveTextContent('Inicio')
   })
 
@@ -142,11 +142,11 @@ describe('reference pages', () => {
     expect(screen.getAllByRole('img', { name: /^Hora actual: \d{2}:\d{2}$/ })).toHaveLength(2)
     expect(screen.getAllByText(/^(Cierra en|Abre (hoy|mañana|el))/).length).toBeGreaterThan(0)
     const actions = screen.getByRole('list', { name: 'Otras formas de atención' })
-    expect(within(actions).getByRole('link', { name: /Central telefónica/ })).toHaveAttribute(
+    expect(within(actions).getByRole('link', { name: /central telefónica/ })).toHaveAttribute(
       'href',
       'tel:+5117170500',
     )
-    expect(within(actions).getByRole('link', { name: /Correo de mesa de partes/ })).toHaveAttribute(
+    expect(within(actions).getByRole('link', { name: /correo de mesa de partes/ })).toHaveAttribute(
       'href',
       expect.stringMatching(/^mailto:/),
     )
