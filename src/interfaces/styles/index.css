@@ -1,5 +1,7 @@
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
+@import './illustrations.css';
+@import './site.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 

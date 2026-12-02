@@ -5,6 +5,10 @@ import { afterEach, vi } from 'vitest'
 
 afterEach(() => {
   cleanup()
+  // Cada prueba empieza en la portada; las que necesitan otra pantalla cambian la URL.
+  window.history.replaceState(null, '', '/')
+  document.documentElement.style.fontSize = ''
+  window.localStorage.clear()
 })
 
 // jsdom no implementa matchMedia.

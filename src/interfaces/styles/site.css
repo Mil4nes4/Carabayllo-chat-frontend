@@ -1,0 +1,60 @@
+/* Portada: foto a la derecha, difuminada hacia el texto. */
+.hero {
+  background: linear-gradient(120deg, #0f1c25 0%, #12262f 55%, #173a3d 100%);
+}
+.hero-photo {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.6) 16%, #000 34%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.6) 16%, #000 34%);
+}
+.hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(12 26 34 / 0.8) 0%, rgb(12 26 34 / 0.35) 38%, transparent 60%),
+    linear-gradient(
+      180deg,
+      rgb(12 26 34 / 0.25),
+      transparent 30%,
+      transparent 70%,
+      rgb(12 26 34 / 0.3)
+    );
+}
+.hero-slide {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.hero-slide[data-active='true'] {
+  opacity: 1;
+}
+.hero-slide img {
+  transform: scale(1.02);
+}
+.hero-slide[data-active='true'] img {
+  animation: hero-zoom 9s ease-out forwards;
+}
+@keyframes hero-zoom {
+  to {
+    transform: scale(1.1);
+  }
+}
+@media (max-width: 899px) {
+  .hero-photo {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide[data-active='true'] img {
+    animation: none;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}

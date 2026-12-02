@@ -1,0 +1,217 @@
+import { Ban, Check, CircleAlert, MoveRight } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { cx } from '@/interfaces/components/ui/cx'
+import {
+  AskStepArt,
+  PresentStepArt,
+  SourcesStepArt,
+  StadiumArt,
+  TownHallArt,
+  ValidityTimelineArt,
+} from '@/interfaces/illustrations/StateArt'
+import { DESK_EMAIL, OFFICES, PHONE, VIRTUAL_DESK_URL } from '@/interfaces/site/offices'
+import { OpenStatus } from '@/interfaces/site/OpenStatus'
+import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
+
+const CARD = 'border-line bg-surface rounded-panel border'
+
+export function OfficesPage() {
+  const art = { palacio: TownHallArt, estadio: StadiumArt }
+  return (
+    <SiteLayout current="offices">
+      <div className={cx(CONTAINER, 'max-w-[56rem]')}>
+        <PageHeading
+          title="Sedes y horarios de atención"
+          lead="Dónde presentar documentos en persona y cómo hacerlo en línea."
+        />
+        <div className="grid gap-4 md:grid-cols-2">
+          {OFFICES.map((office) => {
+            const Art = art[office.id]
+            return (
+              <article key={office.id} className={cx(CARD, 'p-5')}>
+                <Art className="h-24 w-full" />
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <h2 className="text-lg font-semibold">{office.name}</h2>
+                  <OpenStatus officeId={office.id} />
+                </div>
+                <dl className="divide-line mt-2 divide-y text-[0.9375rem]">
+                  {office.schedule.map(({ label, hours }) => (
+                    <div key={label} className="flex justify-between gap-3 py-2">
+                      <dt>{label}</dt>
+                      <dd className="font-medium tabular-nums">{hours}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            )
+          })}
+        </div>
+        <dl className="mt-4 grid gap-3 text-sm md:grid-cols-3">
+          <div className={cx(CARD, 'px-4 py-3.5')}>
+            <dt className="text-ink-muted text-xs font-medium">Mesa de partes virtual</dt>
+            <dd>
+              <a
+                href={VIRTUAL_DESK_URL}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-brand break-words underline underline-offset-4"
+              >
+                municarabayllo.gob.pe/mesaparte
+              </a>
+            </dd>
+          </div>
+          <div className={cx(CARD, 'px-4 py-3.5')}>
+            <dt className="text-ink-muted text-xs font-medium">Central telefónica</dt>
+            <dd>
+              <a href="tel:+5117170500" className="hover:text-brand">
+                {PHONE}
+              </a>
+            </dd>
+          </div>
+          <div className={cx(CARD, 'px-4 py-3.5')}>
+            <dt className="text-ink-muted text-xs font-medium">Correo de mesa de partes</dt>
+            <dd className="break-words">{DESK_EMAIL}</dd>
+          </div>
+        </dl>
+        <p className="text-ink-muted mt-6 text-xs leading-relaxed">
+          Fuente: fichas del TUPA 2024 (Ordenanza 505-2024/MDC), sección «Sedes y horarios de
+          atención». Los horarios pueden cambiar; confirma antes de ir. «Abierto ahora» usa la hora
+          de tu dispositivo y no contempla feriados.
+        </p>
+      </div>
+    </SiteLayout>
+  )
+}
+
+const STEPS: readonly { title: string; text: string; Art: typeof AskStepArt }[] = [
+  {
+    title: 'Pregunta con tus palabras',
+    text: 'Menciona el trámite y tu caso: «¿Qué necesito para una licencia de funcionamiento de una bodega?». Si no sabes el nombre exacto, describe lo que quieres hacer.',
+    Art: AskStepArt,
+  },
+  {
+    title: 'Revisa las fuentes',
+    text: 'Debajo de cada respuesta aparecen los documentos usados, con su página y su vigencia. Ábrelos si un monto o un plazo es importante para ti.',
+    Art: SourcesStepArt,
+  },
+  {
+    title: 'Confirma y presenta en la Municipalidad',
+    text: 'El asistente orienta, pero el trámite se presenta en la mesa de partes (en persona o virtual). Ahí te confirmarán el monto vigente.',
+    Art: PresentStepArt,
+  },
+]
+
+export function HowToPage() {
+  return (
+    <SiteLayout current="how-to">
+      <div className={cx(CONTAINER, 'max-w-[56rem]')}>
+        <PageHeading
+          title="Cómo usar el asistente"
+          lead="Tres pasos para obtener una respuesta en la que puedas confiar."
+        />
+        <ol className="grid gap-3.5">
+          {STEPS.map(({ title, text, Art }, index) => (
+            <li
+              key={title}
+              className={cx(CARD, 'grid items-center gap-5 p-5 sm:grid-cols-[8rem_1fr]')}
+            >
+              <Art className="h-20 w-32" />
+              <div>
+                <h2 className="flex items-center gap-2.5 text-lg font-semibold">
+                  <span className="bg-brand-soft text-brand grid size-6 place-items-center rounded-full text-sm">
+                    {index + 1}
+                  </span>
+                  {title}
+                </h2>
+                <p className="text-ink-muted mt-1 leading-relaxed">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <section aria-labelledby="limites" className="bg-sunken rounded-panel mt-6 p-5">
+          <h2 id="limites" className="font-semibold">
+            Lo que el asistente no hace
+          </h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>No presenta trámites ni recibe documentos.</li>
+            <li>No consulta tu expediente, tus deudas ni tus pagos.</li>
+            <li>
+              No reemplaza la orientación oficial: si algo no está en sus documentos, te lo dirá en
+              lugar de adivinar.
+            </li>
+          </ul>
+        </section>
+      </div>
+    </SiteLayout>
+  )
+}
+
+const VALIDITY: readonly { label: string; icon: ReactNode; tone: string; text: string }[] = [
+  {
+    label: 'Vigente',
+    icon: <Check size={14} strokeWidth={2} />,
+    tone: 'bg-ok-soft text-ok',
+    text: 'La norma está en vigor y se comprobó con una fuente oficial.',
+  },
+  {
+    label: 'Vigencia no verificada',
+    icon: <CircleAlert size={14} strokeWidth={2} />,
+    tone: 'bg-warn-soft text-warn',
+    text: 'El documento es oficial, pero aún no se confirmó si sigue en vigor (por ejemplo, falta su ratificación o publicación). Úsalo como orientación.',
+  },
+  {
+    label: 'Desplazada por una norma posterior',
+    icon: <MoveRight size={14} strokeWidth={2} />,
+    tone: 'bg-brand-soft text-brand',
+    text: 'Una norma más reciente cambió parte de su contenido. El asistente prioriza la más reciente.',
+  },
+  {
+    label: 'Derogada',
+    icon: <Ban size={14} strokeWidth={2} />,
+    tone: 'bg-danger-soft text-danger',
+    text: 'Ya no está en vigor. El asistente no la usa para responder.',
+  },
+]
+
+export function ValidityPage() {
+  return (
+    <SiteLayout current="validity">
+      <div className={cx(CONTAINER, 'max-w-[56rem]')}>
+        <PageHeading
+          title="¿Qué significa la vigencia de una fuente?"
+          lead="Las normas municipales cambian. Cada fuente muestra su estado para que sepas cuánto confiar en ella."
+        />
+        <dl className="grid gap-2.5">
+          {VALIDITY.map(({ label, icon, tone, text }) => (
+            <div
+              key={label}
+              className={cx(CARD, 'grid gap-2 px-4 py-3.5 sm:grid-cols-[15rem_1fr] sm:gap-4')}
+            >
+              <dt>
+                <span
+                  className={cx(
+                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium',
+                    tone,
+                  )}
+                >
+                  <span aria-hidden="true">{icon}</span>
+                  {label}
+                </span>
+              </dt>
+              <dd className="text-ink-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <figure className={cx(CARD, 'mt-5 p-5')}>
+          <ValidityTimelineArt className="h-auto w-full" />
+          <figcaption className="text-ink-muted mt-2 text-sm leading-relaxed">
+            Ejemplo: la Ordenanza 535 modifica el TUPA y deja sin efecto la 530, pero su vigencia
+            depende de la ratificación y publicación. Mientras eso no se compruebe, ambas aparecen
+            como «Vigencia no verificada»; cuando se confirme, la 530 pasará a «Derogada».
+          </figcaption>
+        </figure>
+      </div>
+    </SiteLayout>
+  )
+}
