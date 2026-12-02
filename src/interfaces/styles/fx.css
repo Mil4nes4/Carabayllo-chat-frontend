@@ -1,0 +1,197 @@
+/*
+ * Efectos compartidos de la ronda 9: imán, luz que sigue al puntero, inclinación 3D, etiqueta
+ * del cursor, anillo de foco que se asienta y pausa de bucles con la pestaña oculta. Las
+ * variables (--ix, --mx, --rx…) las escriben los hooks de `interfaces/fx/cursor-effects.ts`,
+ * que no hacen nada con táctil ni con movimiento reducido.
+ */
+
+:root {
+  --fx-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --fx-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Anillo de foco: entra desde lejos y se asienta (solo con movimiento). */
+@media (prefers-reduced-motion: no-preference) {
+  :focus-visible {
+    animation: fx-focus-in 0.32s var(--fx-ease-out);
+  }
+}
+@keyframes fx-focus-in {
+  from {
+    outline-offset: 7px;
+    outline-color: transparent;
+  }
+}
+
+/* Bucles en pausa mientras la pestaña no se ve (ver usePauseHiddenLoops). */
+:root[data-tab-hidden] *,
+:root[data-tab-hidden] *::before,
+:root[data-tab-hidden] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Imán ---------- */
+.fx-magnet {
+  translate: var(--ix, 0) var(--iy, 0);
+  transition:
+    translate 0.45s var(--fx-ease-out),
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.2s;
+}
+.fx-magnet-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  translate: calc(var(--ix, 0px) * 0.4) calc(var(--iy, 0px) * 0.5);
+  transition: translate 0.45s var(--fx-ease-out);
+}
+
+/* Botón principal con brillo que sigue al puntero y destello que lo cruza una vez. */
+.fx-shine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.fx-shine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: radial-gradient(
+    7rem circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 255 255 / 0.26),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.fx-shine::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 40%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.22), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-shine:hover::before {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-shine:hover::after {
+    transform: translateX(360%) skewX(-18deg);
+    transition: transform 0.8s var(--fx-ease-io);
+  }
+}
+
+/* ---------- Luz de borde y fondo que sigue al puntero ---------- */
+.fx-light {
+  position: relative;
+}
+.fx-light::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    16rem circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--brand) 80%, transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.fx-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    22rem circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--brand) 7%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.fx-light > * {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx-light:hover::before,
+  .fx-light:hover::after,
+  .is-lit .fx-light::before {
+    opacity: 1;
+  }
+}
+
+/* ---------- Inclinación 3D leve ---------- */
+.fx-tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.5s var(--fx-ease-out),
+    box-shadow 0.3s,
+    border-color 0.2s;
+}
+.fx-tilt.is-tilting {
+  transition:
+    transform 0.12s linear,
+    box-shadow 0.3s,
+    border-color 0.2s;
+}
+
+/* ---------- Etiqueta que acompaña al cursor ---------- */
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--elevation);
+  pointer-events: none;
+  opacity: 0;
+  translate: var(--cx, -100px) var(--cy, -100px);
+  scale: 0.6;
+  transition:
+    opacity 0.2s,
+    scale 0.25s var(--fx-ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-label {
+    display: inline-flex;
+  }
+}
+.cursor-label.is-visible {
+  opacity: 1;
+  scale: 1;
+}
+@media (forced-colors: active) {
+  .cursor-label {
+    display: none;
+  }
+}
