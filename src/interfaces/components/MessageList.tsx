@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-import type { Stars } from '@/domain'
+import type { RatingFeedback, Stars } from '@/domain'
 import type { ChatMessageView } from '@/interfaces/chat/useChat'
 
 import { AssistantMessage } from './AssistantMessage'
@@ -10,9 +10,10 @@ const NEAR_BOTTOM_PX = 120
 export interface MessageListProps {
   messages: readonly ChatMessageView[]
   onRate: (key: string, stars: Stars) => void
+  onFeedback?: ((key: string, feedback: RatingFeedback) => Promise<void>) | undefined
 }
 
-export function MessageList({ messages, onRate }: MessageListProps) {
+export function MessageList({ messages, onRate, onFeedback }: MessageListProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const stickToBottom = useRef(true)
 
@@ -58,6 +59,7 @@ export function MessageList({ messages, onRate }: MessageListProps) {
               onRate={(stars) => {
                 onRate(message.key, stars)
               }}
+              onFeedback={onFeedback && ((feedback) => onFeedback(message.key, feedback))}
             />
           ),
         )}

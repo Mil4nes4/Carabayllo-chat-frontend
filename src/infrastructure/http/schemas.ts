@@ -13,6 +13,11 @@ export const provenanceSchema = z.object({
   treatment: optionalText,
 })
 
+export const documentPageSchema = z.object({
+  items: z.array(z.object({ title: z.string(), provenance: provenanceSchema.nullable() })),
+  next_offset: z.number().int().nonnegative().nullable(),
+})
+
 export const sourceSchema = z.object({
   document: z.string(),
   page: z.number().int(),
@@ -40,3 +45,32 @@ export const messageSchema = z.object({
 })
 
 export const historySchema = z.array(messageSchema)
+
+const stars = z.number().int().min(1).max(5)
+
+export const qualitySummarySchema = z.object({
+  days: z.number().int().positive(),
+  questions: z.number().int().nonnegative(),
+  rated: z.number().int().nonnegative(),
+  average_stars: z.number().min(1).max(5).nullable(),
+  low_rated: z.number().int().nonnegative(),
+  no_information: z.number().int().nonnegative(),
+  out_of_scope: z.number().int().nonnegative(),
+  distribution: z.array(z.object({ stars, count: z.number().int().nonnegative() })),
+  worst: z.array(
+    z.object({
+      question: z.string(),
+      stars,
+      reason: z.string().nullable(),
+      comment: z.string().nullable(),
+      rated_at: z.string(),
+    }),
+  ),
+  unanswered: z.array(
+    z.object({
+      question: z.string(),
+      count: z.number().int().positive(),
+      last_asked_at: z.string(),
+    }),
+  ),
+})

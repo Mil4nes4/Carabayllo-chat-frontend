@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+
+import { buildProcedure } from '@/application/testing/fakes'
+import { speakableText } from '@/interfaces/chat/speakable-text'
+import { checklistText, formatFee, formatTerm, summarize } from '@/interfaces/procedures/format'
+
+import { isOpen, OFFICES } from './offices'
+
+const [palace, stadium] = OFFICES
+if (!palace || !stadium) throw new Error('faltan sedes')
+
+// 1 de diciembre de 2026 fue martes; 5 de diciembre, sábado; 6 de diciembre, domingo.
+const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
+
+describe('isOpen', () => {
+  it('follows the weekday schedule of both offices', () => {
+    expect(isOpen(palace, at(1, 8))).toBe(true)
+    expect(isOpen(palace, at(1, 17, 29))).toBe(true)
+    expect(isOpen(palace, at(1, 17, 30))).toBe(false)
+    expect(isOpen(stadium, at(1, 7, 59))).toBe(false)
+  })
+
+  it('opens only the town hall on Saturday mornings and nothing on Sunday', () => {
+    expect(isOpen(palace, at(5, 10))).toBe(true)
+    expect(isOpen(palace, at(5, 12))).toBe(false)
+    expect(isOpen(stadium, at(5, 10))).toBe(false)
+    expect(isOpen(palace, at(6, 10))).toBe(false)
+  })
+})
+
+describe('procedure formatting', () => {
+  it('formats fees and terms', () => {
+    expect(formatFee(buildProcedure({ fee: { kind: 'amount', soles: 1234.5 } }))).toBe(
+      'S/ 1,234.50',
+    )
+    expect(formatFee(buildProcedure({ fee: { kind: 'free' } }))).toBe('Gratuito')
+    expect(formatFee(buildProcedure({ fee: { kind: 'unspecified' } }))).toBe('No indica')
+    expect(formatTerm(buildProcedure({ termDays: 1 }))).toBe('1 día hábil')
+    expect(formatTerm(buildProcedure({ termDays: undefined }))).toBe('Inmediato')
+    expect(formatTerm(buildProcedure({ termDays: undefined, approval: 'Evaluación previa' }))).toBe(
+      'No indica',
+    )
+  })
+
+  it('summarizes long descriptions at a sentence boundary', () => {
+    const sentence = 'a'.repeat(200) + '. '
+    expect(summarize('Corta.')).toBe('Corta.')
+    expect(summarize(sentence + 'b'.repeat(300))).toBe('a'.repeat(200) + '.')
+    expect(summarize('c'.repeat(500))).toMatch(/…$/)
+  })
+
+  it('builds a plain-text checklist', () => {
+    const text = checklistText(buildProcedure())
+    expect(text).toContain('[ ] 2. Copia del DNI')
+    expect(text).toContain('Costo: Gratuito · Plazo: 2 días hábiles')
+    expect(text).toContain('pág. 120')
+    expect(checklistText(buildProcedure({ requirements: [] }))).toContain('no indica requisitos')
+  })
+})
+
+describe('speakableText', () => {
+  it('drops markdown, citation marks and the currency symbol', () => {
+    expect(speakableText('**Cuesta** S/ 14.90 [1]\n\n- Ver [ficha](https://x.pe)')).toBe(
+      'Cuesta 14.90 - Ver ficha',
+    )
+  })
+})

@@ -1,6 +1,9 @@
 import { Menu } from 'lucide-react'
 import type { Ref } from 'react'
 
+import { Link } from '@/interfaces/routing/Link'
+
+import { FontSizeButton } from './FontSizeButton'
 import { ThemeToggle } from './ThemeToggle'
 import { IconButton } from './ui/IconButton'
 import { Isotype } from './ui/Isotype'
@@ -27,6 +30,21 @@ export function Header({ onOpenSidebar, isSidebarOpen, menuButtonRef }: HeaderPr
         <Isotype className="size-6 md:hidden" />
         <h1 className="truncate text-base font-medium">Asistente de Carabayllo</h1>
       </div>
+      <nav aria-label="Sitio" className="flex items-center gap-1">
+        <Link
+          to={{ name: 'sources' }}
+          className="text-ink-muted hover:bg-sunken hover:text-ink rounded-control hidden px-3 py-2 text-sm sm:inline-block"
+        >
+          Fuentes
+        </Link>
+        <Link
+          to={{ name: 'home' }}
+          className="text-ink-muted hover:bg-sunken hover:text-ink rounded-control px-3 py-2 text-sm"
+        >
+          Ir a la portada
+        </Link>
+      </nav>
+      <FontSizeButton />
       <ThemeToggle />
     </header>
   )

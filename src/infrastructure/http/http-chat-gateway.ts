@@ -1,3 +1,4 @@
+import { toProvenance } from './provenance'
 import type { z } from 'zod'
 
 import type {
@@ -7,11 +8,10 @@ import type {
   ChatGateway,
   ConversationAccess,
   Message,
+  RatingFeedback,
   Source,
   Stars,
-  ValidityStatus,
 } from '@/domain'
-import { VALIDITY_STATUSES } from '@/domain'
 
 import { chatError, codeForStreamError, errorFromResponse, type RequestKind } from './errors'
 import {
@@ -116,6 +116,22 @@ export class HttpChatGateway implements ChatGateway {
     )
   }
 
+  async sendRatingFeedback(
+    conversation: ConversationAccess,
+    messageId: string,
+    feedback: RatingFeedback,
+  ): Promise<void> {
+    await this.send(
+      `/messages/${encodeURIComponent(messageId)}/rating`,
+      {
+        method: 'PATCH',
+        headers: this.jsonHeaders(conversation),
+        body: JSON.stringify(feedback),
+      },
+      'rating',
+    )
+  }
+
   private jsonHeaders(conversation?: ConversationAccess): Record<string, string> {
     return {
       'Content-Type': 'application/json',
@@ -185,33 +201,9 @@ function toSource(source: ApiSource): Source {
     document: source.document,
     page: source.page,
     ...(provenance && {
-      provenance: {
-        sourceUrl: httpUrl(provenance.source_url),
-        issuingEntity: provenance.issuing_entity ?? null,
-        normType: provenance.norm_type ?? null,
-        normNumber: provenance.norm_number ?? null,
-        publishedAt: provenance.published_at ?? null,
-        retrievedAt: provenance.retrieved_at ?? null,
-        validityStatus: validityStatus(provenance.validity_status),
-        treatment: provenance.treatment ?? null,
-      },
+      provenance: toProvenance(provenance),
     }),
   }
-}
-
-/** Solo se enlazan URL http(s): el valor viene del servidor y se usa como destino de un enlace. */
-function httpUrl(value: string | null | undefined): string | null {
-  if (!value) return null
-  try {
-    const { protocol } = new URL(value)
-    return protocol === 'https:' || protocol === 'http:' ? value : null
-  } catch {
-    return null
-  }
-}
-
-function validityStatus(value: string | null | undefined): ValidityStatus | null {
-  return VALIDITY_STATUSES.find((status) => status === value) ?? null
 }
 
 /** El backend puede enviar fechas sin zona horaria; se interpretan como UTC. */

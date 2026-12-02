@@ -1,6 +1,7 @@
 import { useId } from 'react'
 
 import type { Provenance, Source, ValidityStatus } from '@/domain'
+import { validityPresentation } from '@/interfaces/chat/validity-presentation'
 import { formatDocumentName } from '@/interfaces/chat/format-document-name'
 
 import { SourceProvenanceList } from './SourceProvenance'
@@ -19,10 +20,7 @@ const VALIDITY_BADGES: Record<ValidityStatus, { label: string; className: string
     label: 'Vigente',
     className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
   },
-  no_verificado: {
-    label: 'No verificada',
-    className: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-  },
+  no_verificado: { label: 'No verificada', className: 'bg-sunken text-ink-muted' },
   desplazada: { label: 'Desplazada', className: 'bg-sunken text-ink' },
   derogada: { label: 'Derogada', className: 'bg-danger-soft text-danger' },
 }
@@ -50,21 +48,15 @@ export function SourceList({ sources }: { sources: readonly Source[] }) {
   if (sources.length === 0) return null
 
   const groups = groupSources(sources)
-  const needsVerification = groups.some(({ statuses }) => statuses.has('no_verificado'))
-  const hasInactive = groups.some(
-    ({ statuses }) => statuses.has('desplazada') || statuses.has('derogada'),
+  const hasInactive = groups.some(({ statuses }) =>
+    [...statuses].some((status) => validityPresentation[status] === 'warning'),
   )
-  const notice = hasInactive
-    ? needsVerification
-      ? 'Esta respuesta cita normas desplazadas o derogadas y normas cuya vigencia no se ha verificado.'
-      : 'Esta respuesta cita normas desplazadas o derogadas.'
-    : 'Esta respuesta cita normas cuya vigencia no se ha verificado.'
 
   return (
     <>
-      {(needsVerification || hasInactive) && (
-        <p className="text-ink-muted mt-3 text-sm">
-          {notice}{' '}
+      {hasInactive && (
+        <p className="bg-danger-soft text-danger mt-3 rounded-lg p-3 text-sm">
+          Esta respuesta cita normas desplazadas o derogadas.{' '}
           <a href={`#${id}`} className="text-brand underline underline-offset-2">
             Ver fuentes
           </a>
@@ -97,15 +89,17 @@ export function SourceList({ sources }: { sources: readonly Source[] }) {
                 {!href && (
                   <span className="text-ink-muted text-xs">Sin enlace oficial verificado</span>
                 )}
-                {[...statuses].map((status) => (
-                  <span
-                    key={status}
-                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${VALIDITY_BADGES[status].className}`}
-                  >
-                    <span className="sr-only">Vigencia: </span>
-                    {VALIDITY_BADGES[status].label}
-                  </span>
-                ))}
+                {[...statuses]
+                  .filter((status) => validityPresentation[status] !== 'detail')
+                  .map((status) => (
+                    <span
+                      key={status}
+                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${VALIDITY_BADGES[status].className}`}
+                    >
+                      <span className="sr-only">Vigencia: </span>
+                      {VALIDITY_BADGES[status].label}
+                    </span>
+                  ))}
               </li>
             )
           })}

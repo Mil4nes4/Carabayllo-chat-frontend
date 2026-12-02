@@ -96,7 +96,7 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
             disabled={!canSend}
             aria-label="Enviar consulta"
             title="Enviar consulta"
-            className="bg-brand text-on-brand hover:bg-brand-hover disabled:bg-sunken disabled:text-ink-muted inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed"
+            className="bg-action text-on-action hover:bg-action-hover disabled:bg-sunken disabled:text-ink-muted inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed"
           >
             <ArrowUp size={20} strokeWidth={2} aria-hidden="true" />
           </button>

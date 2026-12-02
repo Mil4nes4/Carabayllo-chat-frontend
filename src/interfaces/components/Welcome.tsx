@@ -1,6 +1,17 @@
-import { FileText, Receipt, ShoppingBasket, Store, type LucideIcon } from 'lucide-react'
+import {
+  CircleHelp,
+  Clock,
+  FileText,
+  Receipt,
+  ShieldCheck,
+  ShoppingBasket,
+  Store,
+  type LucideIcon,
+} from 'lucide-react'
 
-import { Isotype } from './ui/Isotype'
+import { Townscape } from '@/interfaces/illustrations/Townscape'
+import { Link } from '@/interfaces/routing/Link'
+import type { Route } from '@/interfaces/routing/routes'
 
 interface Suggestion {
   readonly question: string
@@ -8,23 +19,25 @@ interface Suggestion {
 }
 
 const SUGGESTIONS: readonly Suggestion[] = [
-  { question: '¿Qué requisitos necesito para una licencia de funcionamiento?', icon: Store },
+  { question: '¿Qué es la licencia provisional de funcionamiento para bodegas?', icon: Store },
   { question: '¿Qué servicios cubren los arbitrios municipales?', icon: Receipt },
   { question: '¿Qué requisitos hay para el comercio ambulatorio?', icon: ShoppingBasket },
-  { question: '¿Dónde queda la mesa de partes de la Municipalidad?', icon: FileText },
+  { question: '¿Cómo funciona la mesa de partes virtual de la Municipalidad?', icon: FileText },
+]
+
+const HELP: readonly { label: string; route: Route; icon: LucideIcon }[] = [
+  { label: 'Cómo usar el asistente', route: { name: 'how-to' }, icon: CircleHelp },
+  { label: 'Sedes y horarios', route: { name: 'offices' }, icon: Clock },
+  { label: '¿Qué significa «vigencia»?', route: { name: 'validity' }, icon: ShieldCheck },
 ]
 
 export function Welcome({ onPick }: { onPick: (question: string) => void }) {
   return (
     <div className="flex flex-1 flex-col overflow-y-auto px-4 py-8">
       <div className="mx-auto my-auto w-full max-w-3xl">
-        <Isotype className="mx-auto size-12" />
-        <h2 className="mt-6 text-center text-3xl leading-tight font-medium tracking-tight text-balance sm:text-5xl">
-          Hola, ¿en qué{' '}
-          <span className="from-brand to-brand-glow bg-linear-to-r bg-clip-text text-transparent">
-            trámite
-          </span>{' '}
-          puedo ayudarte?
+        <Townscape className="mx-auto block h-auto w-full max-w-2xl" />
+        <h2 className="mt-4 text-center text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+          Hola, ¿en qué <span className="text-accent">trámite</span> puedo ayudarte?
         </h2>
         <p className="text-ink-muted mx-auto mt-4 max-w-xl text-center text-base text-pretty">
           Consulta requisitos, costos, plazos y pasos de los servicios de la Municipalidad Distrital
@@ -52,6 +65,22 @@ export function Welcome({ onPick }: { onPick: (question: string) => void }) {
             </li>
           ))}
         </ul>
+
+        <nav
+          aria-label="Ayuda"
+          className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm"
+        >
+          {HELP.map(({ label, route, icon: Icon }) => (
+            <Link
+              key={label}
+              to={route}
+              className="text-ink-muted hover:text-brand hover:bg-brand-soft rounded-control inline-flex items-center gap-1.5 px-2 py-1 transition-colors"
+            >
+              <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
   )
