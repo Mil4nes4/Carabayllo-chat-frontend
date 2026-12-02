@@ -37,7 +37,7 @@ function SiteHeader({ current }: { current: SiteSection | undefined }) {
           aria-label="Carabayllo, trámites municipales: ir al inicio"
         >
           <Isotype className="size-8" />
-          <span className="leading-tight">
+          <span className="hidden leading-tight min-[480px]:block">
             <span className="block font-semibold">Carabayllo</span>
             <span className="text-ink-muted hidden text-xs sm:block">Trámites municipales</span>
           </span>
@@ -67,8 +67,8 @@ function SiteHeader({ current }: { current: SiteSection | undefined }) {
             className="bg-action text-on-action hover:bg-action-hover rounded-control ml-1 inline-flex h-10 items-center gap-2 px-3 text-sm font-medium transition-colors sm:px-4"
           >
             <MessageSquareText size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span className="hidden sm:inline">Preguntar al asistente</span>
-            <span className="sm:hidden">Preguntar</span>
+            <span className="hidden md:inline">Preguntar al asistente</span>
+            <span className="md:hidden">Preguntar</span>
           </Link>
         </div>
       </div>
