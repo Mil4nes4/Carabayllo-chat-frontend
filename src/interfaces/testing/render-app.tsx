@@ -1,6 +1,7 @@
 import { BrowseProcedures } from '@/application/browse-procedures'
 import { ListDocuments } from '@/application/list-documents'
 import { GetQualitySummary, SendRatingFeedback } from '@/application/rating-feedback'
+import { SummarizeSourcePortals } from '@/application/summarize-sources'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 
@@ -36,6 +37,9 @@ export function createTestEnvironment({ quality = false } = {}): TestEnvironment
     sendRatingFeedback: new SendRatingFeedback(gateway),
     getQualitySummary: new GetQualitySummary(report),
     listDocuments: new ListDocuments({
+      list: () => Promise.resolve({ items: [], nextOffset: null }),
+    }),
+    summarizeSourcePortals: new SummarizeSourcePortals({
       list: () => Promise.resolve({ items: [], nextOffset: null }),
     }),
     sendMessage: new SendMessage(gateway, store),

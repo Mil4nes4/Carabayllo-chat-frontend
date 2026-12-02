@@ -1,3 +1,20 @@
+/*
+ * Márgenes laterales del contenedor del sitio (ver CONTAINER en SiteLayout). Con la muesca de un
+ * celular en horizontal, el margen crece hasta el área segura (requiere viewport-fit=cover).
+ */
+@layer components {
+  .site-pad {
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+  }
+  @media (width >= 48rem) {
+    .site-pad {
+      padding-left: max(2.5rem, env(safe-area-inset-left));
+      padding-right: max(2.5rem, env(safe-area-inset-right));
+    }
+  }
+}
+
 /* Portada: foto a la derecha, difuminada hacia el texto. */
 .hero {
   background: linear-gradient(120deg, #0f1c25 0%, #12262f 55%, #173a3d 100%);
@@ -67,8 +84,10 @@
 
 /* ---------- Portada editorial (ronda 7) ---------- */
 /* Título grande que entra palabra por palabra: cada palabra sube dentro de su máscara. */
+/* Crece con el ancho, pero en pantallas bajas (laptops de 768 px, celulares acostados) lo frena
+   la altura, para que el título, el texto y el buscador quepan juntos a la vista. */
 .hero-title {
-  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-size: clamp(2rem, min(5vw, 9.5svh), 4rem);
   line-height: 1.04;
 }
 .hero-word {
@@ -123,15 +142,17 @@
   content: '';
   position: absolute;
   left: 0;
-  top: -40%;
+  top: 0;
   width: 1px;
   height: 40%;
   background: #f2c46d;
+  transform: translateY(-100%);
   animation: scroll-cue-drop 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
 }
+/* Solo transform: la gota baja sin recalcular el diseño en cada cuadro. */
 @keyframes scroll-cue-drop {
   to {
-    top: 100%;
+    transform: translateY(250%);
   }
 }
 @media (max-width: 899px) {
@@ -240,14 +261,50 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  height: clamp(220px, 36vw, 420px);
+  height: clamp(13.75rem, 36vw, 30rem);
   overflow: hidden;
 }
+/* Cámara: las capas del paisaje van apiladas, todas con el mismo encuadre. */
+.tour-cam {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 .tour-art.line-art {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   max-width: none;
+}
+/* El río va en su propia capa, recortada al ancho del paisaje. */
+.tour-river {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.line-art .la-river-band {
+  stroke-dasharray: 7 9;
+  animation: la-flow 3.2s linear infinite;
+}
+.houses-scroll {
+  overflow-x: clip;
+}
+.houses-frame {
+  position: relative;
+}
+/* Capas de detalle (fondo de laderas y detalle fino): se atenúan cuando la cámara se aleja. */
+.tour-detail {
+  --detail-near: 1;
+  --detail-far: 0.6;
+}
+:root[data-theme='dark'] .tour-detail {
+  --detail-near: 0.85;
+  --detail-far: 0.51;
+}
+.tour .tour-view .tour-detail.line-art {
+  opacity: var(--detail-far);
 }
 .tour-foot {
   display: flex;
@@ -294,9 +351,6 @@
   font-weight: 600;
   letter-spacing: 0.06em;
 }
-.tour .la-detail {
-  opacity: 0.6;
-}
 @media (max-width: 899px) {
   .tour-head {
     grid-template-columns: 1fr;
@@ -307,6 +361,60 @@
   }
   .tour-step p {
     display: none;
+  }
+}
+
+/*
+ * Celular acostado o ventana muy baja: no caben el título, los pasos y el paisaje uno debajo del
+ * otro. El texto va a la izquierda y el paisaje a la derecha, a toda la altura disponible.
+ */
+@media (orientation: landscape) and (max-height: 34rem) {
+  .tour-sticky {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: 1fr auto;
+  }
+  .tour-head {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 0.75rem;
+    max-width: none;
+    margin: 0;
+    padding-top: 1rem;
+    padding-right: 1rem;
+  }
+  .tour .eyebrow {
+    display: none;
+  }
+  .tour-title {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+  .tour-steps {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .tour-step {
+    padding-top: 6px;
+  }
+  .tour-step p {
+    display: none;
+  }
+  .tour-view {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    height: 100%;
+    min-height: 12rem;
+  }
+  .tour-foot {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: none;
+    margin: 0;
+    padding-right: 1rem;
+    padding-bottom: 12px;
   }
 }
 
@@ -348,6 +456,52 @@
   margin-top: 22px;
   overflow: hidden;
   background: var(--line);
+}
+/* La barra se llena con los tonos de la paleta: del verde de marca al cielo y al ladrillo. */
+.next-bar span {
+  background: linear-gradient(90deg, var(--brand), var(--sky) 55%, var(--clay));
+}
+.next-link .eyebrow::before {
+  background: var(--clay);
+}
+
+/* ---------- Tonos de apoyo (ladrillo, cielo, buganvilla) ---------- */
+/* Cada bloque elige un tono; sus piezas leen --tone y --tone-soft. */
+.tone-brand {
+  --tone: var(--brand);
+  --tone-soft: var(--brand-soft);
+}
+.tone-clay {
+  --tone: var(--clay);
+  --tone-soft: var(--clay-soft);
+}
+.tone-sky {
+  --tone: var(--sky);
+  --tone-soft: var(--sky-soft);
+}
+.tone-bloom {
+  --tone: var(--bloom);
+  --tone-soft: var(--bloom-soft);
+}
+/*
+ * Tarjetas de tema: la ilustración toma el tono de su tema (los toques verdes y ámbar se quedan)
+ * y una pestañita del mismo tono asoma arriba; al pasar el cursor, el borde se tiñe un poco.
+ */
+.topic-card .line-art {
+  color: var(--tone, var(--brand));
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 20px;
+  width: 30px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--tone, var(--brand));
+}
+.topic-card:hover {
+  border-color: color-mix(in srgb, var(--tone, var(--brand)) 45%, var(--line));
 }
 
 @keyframes la-draw-in {
@@ -458,14 +612,6 @@
         transform: scaleX(0);
       }
     }
-    /* La banda de casitas se dibuja con el scroll, de izquierda a derecha. */
-    .houses-scroll .line-art.draw :is(.t, .d, .a) {
-      stroke-dasharray: 1;
-      animation: la-draw-in linear both;
-      animation-delay: 0s;
-      animation-timeline: view();
-      animation-range: entry calc(var(--p, 0.5) * 40%) cover calc(38% + var(--p, 0.5) * 20%);
-    }
 
     /* Recorrido: sección alta con una vista fija bajo la cabecera; la cámara viaja por el paisaje. */
     .tour {
@@ -487,17 +633,31 @@
       animation-timeline: --tour;
       animation-range: contain 0% contain 100%;
     }
+    /*
+     * En pantallas altas y angostas (celular o tablet en vertical) la vista no pasa de cierta
+     * altura según el ancho: si no, el paisaje (3,4 veces más ancho que alto) quedaría tan alto
+     * que la cámara solo vería una franja. Lo que sobra se reparte arriba y abajo del paisaje;
+     * el título queda arriba y el pie abajo, como siempre.
+     */
     .tour-view {
       height: auto;
+      max-height: max(18rem, 55vw);
+      margin-block: auto;
     }
-    .tour-art.line-art {
+    /*
+     * La cámara solo anima transform en su propia capa compuesta: el paisaje no se repinta al
+     * avanzar. Las capas de adentro tampoco cambian de forma, solo de opacidad o de posición.
+     */
+    .tour-cam {
       position: absolute;
       left: 0;
       top: 50%;
       width: auto;
       height: 88%;
+      aspect-ratio: 720 / 210;
       translate: 0 -50%;
       transform-origin: 0 78%;
+      will-change: transform;
       animation: tour-camera linear both;
       animation-timeline: --tour;
       animation-range: contain 0% contain 100%;
@@ -515,38 +675,47 @@
       }
       94%,
       100% {
-        transform: translateX(var(--tx3, 0)) scale(1);
+        transform: translateX(var(--tx3, 0)) scale(var(--s3, 1));
       }
     }
-    /* Los trazos se dibujan al avanzar, según su posición horizontal (--p). */
-    .tour-art :is(.t, .d, .a):not(.la-river, .la-flag, .la-clock-hand, .la-mototaxi *) {
-      stroke-dasharray: 1;
-      animation: la-draw-in linear both;
-      animation-delay: 0s;
-      animation-timeline: --tour;
-      animation-range: entry 35% contain calc(var(--p, 0.5) * 34% + 2%);
-    }
-    .tour-art .la-label {
-      animation: label-in linear both;
-      animation-timeline: --tour;
-      animation-range: entry 35% contain calc(var(--p, 0.5) * 34% + 2%);
-    }
-    @keyframes label-in {
-      from {
-        opacity: 0;
-      }
-    }
-    .tour .la-detail {
+    .tour .tour-view .tour-detail.line-art {
+      will-change: opacity;
       animation: detail-far linear both;
       animation-timeline: --tour;
       animation-range: contain 66% contain 94%;
     }
     @keyframes detail-far {
       from {
-        opacity: 1;
+        opacity: var(--detail-near);
       }
       to {
-        opacity: 0.6;
+        opacity: var(--detail-far);
+      }
+    }
+    /* Lo que se mueve solo y el frente (mototaxi, ruta, marcador) van en capas propias: lo que se
+       mueve ahí no repinta el resto del paisaje. */
+    .tour-front.line-art,
+    .tour-live.line-art {
+      will-change: transform;
+    }
+    /*
+     * El río corre deslizando su capa (transform) en lugar de mover las rayas con
+     * stroke-dashoffset, que repintaba toda la franja del río en cada cuadro. Avanza un período
+     * (80 de 720, el 11,11 %) cada 8 s: la misma velocidad que antes.
+     */
+    .tour-river .la-river-band {
+      animation: none;
+    }
+    .tour-river .line-art {
+      will-change: transform;
+      animation: river-slide 8s linear infinite;
+    }
+    .tour-river .line-art[data-off] {
+      animation-play-state: paused;
+    }
+    @keyframes river-slide {
+      to {
+        transform: translateX(11.111%);
       }
     }
     /* Un punto ámbar recorre la ruta de la casa al Palacio. */

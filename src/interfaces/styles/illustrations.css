@@ -39,6 +39,26 @@
 :root[data-theme='dark'] .line-art {
   opacity: 0.85;
 }
+/*
+ * Fuera de la pantalla (LineArt pone data-off) se pausan las animaciones continuas: si no, cada
+ * cuadro recalcula estilos y repinta ilustraciones que nadie ve. Las ligadas al scroll no se tocan.
+ */
+.line-art[data-off]
+  :is(
+    .la-river,
+    .la-smoke circle,
+    .la-flag,
+    .la-mototaxi,
+    .la-wheel,
+    .la-bounce,
+    .la-bird,
+    .la-wing,
+    .la-sun,
+    .la-clock-hand,
+    .la-tree
+  ) {
+  animation-play-state: paused;
+}
 
 .line-art.draw .t,
 .line-art.draw .d,
@@ -47,6 +67,12 @@
   stroke-dashoffset: 1;
   animation: la-draw 1.5s cubic-bezier(0.4, 0.1, 0.3, 1) forwards;
   animation-delay: var(--dl, 0s);
+}
+/* Hasta que la ilustración se ve, el dibujo espera (los trazos siguen ocultos). */
+.line-art.draw[data-waiting] .t,
+.line-art.draw[data-waiting] .d,
+.line-art.draw[data-waiting] .a {
+  animation-play-state: paused;
 }
 @keyframes la-draw {
   to {
@@ -518,4 +544,26 @@
   .la-moth {
     opacity: 0;
   }
+}
+
+/* Siluetas de las casas: tapan con el color del fondo lo que queda detrás. */
+.line-art .la-mask {
+  fill: var(--paper);
+  stroke: none;
+}
+
+/*
+ * Toques de la paleta de apoyo en los paisajes: tejados de ladrillo, el río Chillón y las aves en
+ * azul cielo. El resto del trazo sigue en el verde de marca (o el color de quien lo usa).
+ */
+.line-art .la-roof {
+  stroke: var(--clay);
+  stroke-opacity: 0.9;
+}
+.line-art :is(.la-river, .la-river-band),
+.line-art .la-bird .t {
+  stroke: var(--sky);
+}
+.curtain-art.line-art .la-roof {
+  stroke: #e89377;
 }

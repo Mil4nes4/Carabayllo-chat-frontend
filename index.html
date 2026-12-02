@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
       content="Asistente de trámites y servicios de la Municipalidad Distrital de Carabayllo"
@@ -17,11 +17,30 @@
     />
     <title>Carabayllo Chat</title>
     <script>
+      // En la portada, la primera foto (el elemento más grande) se pide junto con el HTML.
+      if (location.pathname === '/') {
+        var hero = document.createElement('link')
+        hero.rel = 'preload'
+        hero.as = 'image'
+        hero.type = 'image/avif'
+        hero.setAttribute('fetchpriority', 'high')
+        hero.setAttribute(
+          'imagesrcset',
+          '/fotos/opt/plaza-de-armas-480.avif 480w, /fotos/opt/plaza-de-armas-800.avif 800w, /fotos/opt/plaza-de-armas-1000.avif 1000w',
+        )
+        hero.setAttribute('imagesizes', '(min-width: 768px) 72vw, 100vw')
+        document.head.appendChild(hero)
+      }
+    </script>
+    <script>
       // Aplica el tema antes de pintar para evitar un destello de color.
       try {
         var stored = localStorage.getItem('carabayllo-chat:theme')
         var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        // Y el tamaño de letra elegido con «AA», para que la página no salte al cargar.
+        var scale = [1, 1.125, 1.25][Number(localStorage.getItem('carabayllo-chat:font-scale'))]
+        if (scale && scale !== 1) document.documentElement.style.setProperty('--font-scale', scale)
       } catch (e) {}
     </script>
   </head>

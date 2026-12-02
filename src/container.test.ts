@@ -17,6 +17,7 @@ describe('createContainer', () => {
       'rateMessage',
       'sendMessage',
       'sendRatingFeedback',
+      'summarizeSourcePortals',
     ])
   })
 

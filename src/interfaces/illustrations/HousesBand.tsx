@@ -27,7 +27,7 @@ function house(x: number, k: number, parts: ReactNode[]): number {
       <path className="t" d={svg`M${x} ${GROUND} V${top} H${x + w} V${GROUND}`} />
       {kind === 'gable' && (
         <path
-          className="t"
+          className="t la-roof"
           d={svg`M${x - 3} ${top} L${x + w / 2} ${top - 11} L${x + w + 3} ${top}`}
         />
       )}
@@ -149,15 +149,19 @@ const BAND = buildBand()
 export function HousesBand({
   className,
   draw = true,
+  sweep,
 }: {
   className?: string | undefined
   draw?: boolean | undefined
+  /** Dibuja de izquierda a derecha en este tiempo (segundos); ver `LineArt`. */
+  sweep?: number | undefined
 }) {
   return (
     <LineArt
       draw={draw}
       step={0.035}
       delay={0.2}
+      sweep={sweep}
       viewBox={svg`0 0 ${WIDTH} 96`}
       className={className}
     >

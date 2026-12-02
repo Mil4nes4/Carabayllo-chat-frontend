@@ -13,15 +13,18 @@ function readStoredIndex(): number {
 }
 
 /**
- * Tamaño de letra en tres pasos. Escala la fuente raíz, así que todo lo medido en rem crece
- * junto con el texto. Se recuerda en este navegador.
+ * Tamaño de letra en tres pasos. Multiplica la fuente raíz (que ya es fluida según el ancho de
+ * la pantalla, ver `index.css`) con la variable `--font-scale`, así que todo lo medido en rem
+ * crece junto con el texto. Se recuerda en este navegador.
  */
 export function useFontScale(): { scale: number; cycle: () => void } {
   const [index, setIndex] = useState(readStoredIndex)
   const scale = FONT_SCALES[index] ?? 1
 
   useEffect(() => {
-    document.documentElement.style.fontSize = scale === 1 ? '' : `${String(16 * scale)}px`
+    const root = document.documentElement.style
+    if (scale === 1) root.removeProperty('--font-scale')
+    else root.setProperty('--font-scale', String(scale))
   }, [scale])
 
   const cycle = useCallback(() => {

@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import type { BrowseProcedures } from '@/application/browse-procedures'
 import type { ListDocuments } from '@/application/list-documents'
 import type { GetQualitySummary, SendRatingFeedback } from '@/application/rating-feedback'
+import type { SummarizeSourcePortals } from '@/application/summarize-sources'
 
 import type {
   DeleteConversation,
@@ -20,6 +21,7 @@ export interface Features {
 export interface Services {
   readonly features: Features
   readonly listDocuments: ListDocuments
+  readonly summarizeSourcePortals: SummarizeSourcePortals
   readonly browseProcedures: BrowseProcedures
   readonly sendMessage: SendMessage
   readonly loadConversation: LoadConversation

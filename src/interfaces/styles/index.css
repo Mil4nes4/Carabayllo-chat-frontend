@@ -5,6 +5,8 @@
 @import './transitions.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Pantallas bajas en horizontal (celulares acostados, ventanas muy bajas): menos aire vertical. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 34rem));
 
 /*
  * Sistema de diseño de Carabayllo Chat.
@@ -16,6 +18,12 @@
  * Contrastes (WCAG AA): texto sobre --action >= 4,5:1, --brand sobre las superficies >= 4,5:1
  * y bordes de controles (--line-strong) >= 3:1, en ambos temas. El ámbar se usa solo en
  * texto grande o en adornos.
+ *
+ * Paleta de apoyo (ronda 8), tomada del paisaje del distrito: ladrillo de las casas (--clay),
+ * cielo de Lima (--sky) y buganvilla de los parques (--bloom). Acompañan al verde en iconos,
+ * etiquetas e ilustraciones; nunca en botones, enlaces ni navegación (eso sigue siendo marca).
+ * Cada tono tiene su fondo suave (--*-soft) y cumple >= 4,5:1 como texto sobre las superficies,
+ * sobre --sunken y sobre su propio fondo suave, en ambos temas.
  */
 :root {
   color-scheme: light;
@@ -42,6 +50,13 @@
 
   --accent: #d97706;
   --accent-soft: #fef3e2;
+
+  --clay: #b0472a;
+  --clay-soft: #fbece6;
+  --sky: #2b6a99;
+  --sky-soft: #e7f0f8;
+  --bloom: #a33a6b;
+  --bloom-soft: #faeaf2;
 
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -83,6 +98,13 @@
   --accent: #e0a845;
   --accent-soft: #30260f;
 
+  --clay: #e89377;
+  --clay-soft: #35211b;
+  --sky: #8ebde3;
+  --sky-soft: #172836;
+  --bloom: #e39ac0;
+  --bloom-soft: #331d29;
+
   --danger: #f0a197;
   --danger-soft: #38201c;
   --ok: #86cf9f;
@@ -112,6 +134,12 @@
   --color-on-action: var(--on-action);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-clay: var(--clay);
+  --color-clay-soft: var(--clay-soft);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-bloom: var(--bloom);
+  --color-bloom-soft: var(--bloom-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-ok: var(--ok);
@@ -127,11 +155,20 @@
 }
 
 @layer base {
+  /*
+   * Tamaño base fluido: 16 px (el tamaño del navegador) hasta unos 1440 px de ancho y, desde
+   * ahí, crece con la pantalla hasta 22 px hacia los 2780 px. Todo lo medido en rem (textos,
+   * espacios, contenedor, cabecera) crece en la misma proporción, así un monitor ancho o 4K a
+   * escala 100 % no ve el sitio como una franja angosta con letra diminuta. El botón «AA»
+   * multiplica este valor (--font-scale). Los puntos de quiebre en rem no cambian: los medios
+   * se miden con el tamaño inicial del navegador, no con este.
+   */
   html {
+    --font-scale: 1;
     background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 16px;
+    font-size: calc(clamp(1rem, 0.6rem + 0.4464vw, 1.375rem) * var(--font-scale));
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -139,6 +176,15 @@
 
   body {
     min-height: 100dvh;
+  }
+
+  /*
+   * Ancho máximo del contenido del sitio: 75rem (1200 px a 16 px) y, en pantallas muy anchas,
+   * el 64 % de la ventana, para que la columna no quede angosta en un monitor ultra ancho.
+   * Las páginas de lectura lo reducen poniendo su propio valor en el contenedor.
+   */
+  :root {
+    --site-max: max(75rem, 64vw);
   }
 
   :focus-visible {

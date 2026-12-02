@@ -5,6 +5,7 @@ import { speakableText } from '@/interfaces/chat/speakable-text'
 import { checklistText, formatFee, formatTerm, summarize } from '@/interfaces/procedures/format'
 
 import { isOpen, OFFICES } from './offices'
+import { cameraFrames } from './tour-camera'
 
 const [palace, stadium] = OFFICES
 if (!palace || !stadium) throw new Error('faltan sedes')
@@ -63,5 +64,27 @@ describe('speakableText', () => {
     expect(speakableText('**Cuesta** S/ 14.90 [1]\n\n- Ver [ficha](https://x.pe)')).toBe(
       'Cuesta 14.90 - Ver ficha',
     )
+  })
+})
+
+describe('cameraFrames', () => {
+  it('ends with the whole landscape in view on a wide screen', () => {
+    // 1920 x 700: el paisaje mide 616 x 2112 y no cabe; la vista final lo achica hasta caber.
+    const c = cameraFrames(1920, 700)
+    expect(c.wholeScale).toBeCloseTo(1920 / 2112, 3)
+    expect(c.whole).toBeCloseTo(0, 3)
+  })
+
+  it('centres the landscape when it is narrower than the view', () => {
+    const c = cameraFrames(3840, 800)
+    expect(c.wholeScale).toBe(1)
+    expect(c.whole).toBeGreaterThan(0)
+  })
+
+  it('does not shrink the final view below half on a phone', () => {
+    const c = cameraFrames(390, 300)
+    expect(c.wholeScale).toBe(0.5)
+    expect(c.scale).toBeGreaterThanOrEqual(1.15)
+    expect(c.scale).toBeLessThanOrEqual(1.9)
   })
 })

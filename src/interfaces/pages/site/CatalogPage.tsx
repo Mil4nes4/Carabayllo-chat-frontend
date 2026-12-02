@@ -18,6 +18,7 @@ import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
 import { navigate } from '@/interfaces/routing/routes'
 import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
+import { TONE_SOFT, topicTone } from '@/interfaces/site/tones'
 
 const PAGE_SIZE = 24
 
@@ -37,7 +38,12 @@ function ProcedureCard({ procedure }: { procedure: Procedure }) {
       className="border-line bg-surface rounded-panel hover:border-line-strong flex h-full flex-col gap-2.5 p-4 transition-colors"
     >
       <span className="flex flex-wrap gap-1.5">
-        <span className="bg-brand-soft text-brand rounded-full px-2.5 py-0.5 text-xs">
+        <span
+          className={cx(
+            TONE_SOFT[topicTone(procedure.topic)],
+            'rounded-full px-2.5 py-0.5 text-xs',
+          )}
+        >
           {procedure.topic}
         </span>
         {procedure.kind === 'Servicio' && (
@@ -49,9 +55,7 @@ function ProcedureCard({ procedure }: { procedure: Procedure }) {
           <span
             className={cx(
               'rounded-full px-2.5 py-0.5 text-xs font-medium',
-              procedure.amendment === 'removed'
-                ? 'bg-warn-soft text-warn'
-                : 'bg-brand-soft text-brand',
+              procedure.amendment === 'removed' ? 'bg-warn-soft text-warn' : 'bg-sky-soft text-sky',
             )}
           >
             {AMENDMENT_LABEL[procedure.amendment]}
@@ -116,7 +120,7 @@ function Catalog({
   return (
     <>
       <div className="flex flex-wrap items-center gap-3" role="search">
-        <label className="border-line-strong bg-surface rounded-control focus-within:border-brand flex min-w-60 flex-1 items-center gap-2.5 border px-3 py-2">
+        <label className="border-line-strong bg-surface rounded-control focus-within:border-brand flex min-w-60 flex-1 items-center gap-2.5 border px-3 py-2 pointer-coarse:min-h-11">
           <Search size={18} strokeWidth={1.75} aria-hidden="true" className="text-ink-muted" />
           <span className="sr-only">Buscar trámite</span>
           <input
@@ -142,7 +146,7 @@ function Catalog({
               setOrder(next)
             })
           }}
-          className="border-line-strong bg-surface rounded-control border px-3 py-2 text-sm"
+          className="border-line-strong bg-surface rounded-control border px-3 py-2 text-sm pointer-coarse:min-h-11"
         >
           {ORDERS.map(([value, label]) => (
             <option key={value} value={value}>
@@ -164,7 +168,7 @@ function Catalog({
             onClick={() => {
               chooseTopic(name)
             }}
-            className="border-line bg-surface hover:border-line-strong aria-pressed:bg-action aria-pressed:border-action aria-pressed:text-on-action rounded-full border px-3 py-1 text-sm transition-colors"
+            className="border-line bg-surface hover:border-line-strong aria-pressed:bg-action aria-pressed:border-action aria-pressed:text-on-action inline-flex items-center rounded-full border px-3 py-1 text-sm transition-colors pointer-coarse:min-h-11"
           >
             {label}
             <span className="ml-1.5 opacity-70">{count}</span>
@@ -172,7 +176,7 @@ function Catalog({
         ))}
       </div>
 
-      <label className="text-ink-muted mt-4 inline-flex cursor-pointer items-center gap-2 text-sm">
+      <label className="text-ink-muted mt-4 inline-flex cursor-pointer items-center gap-2 text-sm pointer-coarse:min-h-11">
         <input
           type="checkbox"
           checked={hideRemoved}
@@ -205,7 +209,7 @@ function Catalog({
         </div>
       ) : (
         <>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {results.slice(0, visible).map((procedure) => (
               <li key={procedure.code}>
                 <ProcedureCard procedure={procedure} />
@@ -242,7 +246,11 @@ export function CatalogPage({ topic }: { topic?: string | undefined }) {
         />
         {state.status === 'ready' && <Catalog procedures={state.procedures} topic={topic} />}
         {state.status === 'loading' && (
-          <div role="status" aria-label="Cargando trámites" className="grid gap-3 md:grid-cols-2">
+          <div
+            role="status"
+            aria-label="Cargando trámites"
+            className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3"
+          >
             {Array.from({ length: 6 }, (_, i) => (
               <Skeleton key={i} className="rounded-panel h-32" />
             ))}

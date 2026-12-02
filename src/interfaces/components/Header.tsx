@@ -16,7 +16,7 @@ export interface HeaderProps {
 
 export function Header({ onOpenSidebar, isSidebarOpen, menuButtonRef }: HeaderProps) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 px-3">
+    <header className="flex h-14 shrink-0 items-center gap-1 px-2 min-[400px]:gap-2 min-[400px]:px-3">
       <IconButton
         ref={menuButtonRef}
         aria-expanded={isSidebarOpen}
@@ -33,13 +33,13 @@ export function Header({ onOpenSidebar, isSidebarOpen, menuButtonRef }: HeaderPr
       <nav aria-label="Sitio" className="flex items-center gap-1">
         <Link
           to={{ name: 'sources' }}
-          className="text-ink-muted hover:bg-sunken hover:text-ink rounded-control hidden px-3 py-2 text-sm sm:inline-block"
+          className="text-ink-muted hover:bg-sunken hover:text-ink rounded-control hidden h-11 items-center px-3 text-sm sm:inline-flex"
         >
           Fuentes
         </Link>
         <Link
           to={{ name: 'home' }}
-          className="text-ink-muted hover:bg-sunken hover:text-ink rounded-control px-3 py-2 text-sm"
+          className="text-ink-muted hover:bg-sunken hover:text-ink rounded-control inline-flex h-11 items-center px-2 text-sm whitespace-nowrap min-[400px]:px-3"
         >
           Ir a la portada
         </Link>

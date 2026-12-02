@@ -12,7 +12,7 @@ export function FontSizeButton() {
       onClick={cycle}
       aria-label={label}
       title={label}
-      className="text-ink-muted hover:bg-sunken hover:text-ink inline-flex size-10 items-baseline justify-center gap-px rounded-full pt-2.5 transition-colors"
+      className="text-ink-muted hover:bg-sunken hover:text-ink inline-flex size-[max(44px,2.5rem)] items-baseline justify-center gap-px rounded-full pt-3 transition-colors"
     >
       <span aria-hidden="true" className="text-xs">
         A

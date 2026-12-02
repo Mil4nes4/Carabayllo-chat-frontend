@@ -78,7 +78,7 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
             grow(event.target)
           }}
           onKeyDown={handleKeyDown}
-          className="placeholder:text-ink-muted max-h-48 min-h-10 flex-1 resize-none bg-transparent py-2 text-base outline-none"
+          className="placeholder:text-ink-muted max-h-48 min-h-11 flex-1 resize-none bg-transparent py-2 text-base outline-none"
         />
         {isStreaming ? (
           <button
@@ -86,7 +86,7 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
             onClick={onStop}
             aria-label="Detener respuesta"
             title="Detener respuesta"
-            className="bg-ink text-paper inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 hover:opacity-80"
+            className="bg-ink text-paper inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 hover:opacity-80"
           >
             <Square size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" />
           </button>
@@ -96,7 +96,7 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
             disabled={!canSend}
             aria-label="Enviar consulta"
             title="Enviar consulta"
-            className="bg-action text-on-action hover:bg-action-hover disabled:bg-sunken disabled:text-ink-muted inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed"
+            className="bg-action text-on-action hover:bg-action-hover disabled:bg-sunken disabled:text-ink-muted inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed"
           >
             <ArrowUp size={20} strokeWidth={2} aria-hidden="true" />
           </button>

@@ -18,10 +18,10 @@ export interface SourceGroup {
 const VALIDITY_BADGES: Record<ValidityStatus, { label: string; className: string }> = {
   vigente: {
     label: 'Vigente',
-    className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
+    className: 'bg-ok-soft text-ok',
   },
-  no_verificado: { label: 'No verificada', className: 'bg-sunken text-ink-muted' },
-  desplazada: { label: 'Desplazada', className: 'bg-sunken text-ink' },
+  no_verificado: { label: 'No verificada', className: 'bg-warn-soft text-warn' },
+  desplazada: { label: 'Desplazada', className: 'bg-sky-soft text-sky' },
   derogada: { label: 'Derogada', className: 'bg-danger-soft text-danger' },
 }
 

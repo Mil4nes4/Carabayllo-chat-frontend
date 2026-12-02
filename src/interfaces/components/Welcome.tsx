@@ -74,7 +74,7 @@ export function Welcome({ onPick }: { onPick: (question: string) => void }) {
             <Link
               key={label}
               to={route}
-              className="text-ink-muted hover:text-brand hover:bg-brand-soft rounded-control inline-flex items-center gap-1.5 px-2 py-1 transition-colors"
+              className="text-ink-muted hover:text-brand hover:bg-brand-soft rounded-control inline-flex items-center gap-1.5 px-2 py-1 transition-colors pointer-coarse:min-h-11"
             >
               <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
               {label}
