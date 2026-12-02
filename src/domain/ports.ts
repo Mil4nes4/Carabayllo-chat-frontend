@@ -6,6 +6,7 @@ import type {
   Message,
   Stars,
 } from './entities'
+import type { RatingFeedback } from './feedback'
 
 export interface AnswerRequest {
   readonly question: string
@@ -31,6 +32,12 @@ export interface ChatGateway {
   streamAnswer(request: AnswerRequest, signal?: AbortSignal): AsyncGenerator<string, Answer>
   getHistory(conversation: ConversationAccess, limit?: number): Promise<readonly Message[]>
   rateAnswer(conversation: ConversationAccess, messageId: string, stars: Stars): Promise<void>
+  /** Agrega el motivo (y un comentario opcional) a una calificación ya enviada. */
+  sendRatingFeedback(
+    conversation: ConversationAccess,
+    messageId: string,
+    feedback: RatingFeedback,
+  ): Promise<void>
 }
 
 export interface ConversationStore {

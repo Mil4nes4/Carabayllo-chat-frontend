@@ -1,5 +1,6 @@
 import { BrowseProcedures } from '@/application/browse-procedures'
 import { ListDocuments } from '@/application/list-documents'
+import { GetQualitySummary, SendRatingFeedback } from '@/application/rating-feedback'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 
@@ -12,6 +13,7 @@ import {
 } from '@/application'
 import {
   FakeChatGateway,
+  FakeQualityReport,
   InMemoryConversationStore,
   SAMPLE_PROCEDURES,
 } from '@/application/testing/fakes'
@@ -21,13 +23,18 @@ import type { Services } from '@/interfaces/services'
 export interface TestEnvironment {
   readonly gateway: FakeChatGateway
   readonly store: InMemoryConversationStore
+  readonly quality: FakeQualityReport
   readonly services: Services
 }
 
-export function createTestEnvironment(): TestEnvironment {
+export function createTestEnvironment({ quality = false } = {}): TestEnvironment {
   const gateway = new FakeChatGateway()
   const store = new InMemoryConversationStore()
+  const report = new FakeQualityReport()
   const services: Services = {
+    features: { quality },
+    sendRatingFeedback: new SendRatingFeedback(gateway),
+    getQualitySummary: new GetQualitySummary(report),
     listDocuments: new ListDocuments({
       list: () => Promise.resolve({ items: [], nextOffset: null }),
     }),
@@ -38,7 +45,7 @@ export function createTestEnvironment(): TestEnvironment {
     listConversations: new ListConversations(store),
     deleteConversation: new DeleteConversation(store),
   }
-  return { gateway, store, services }
+  return { gateway, store, quality: report, services }
 }
 
 export function renderWithServices(ui: ReactNode, environment = createTestEnvironment()) {

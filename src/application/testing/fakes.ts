@@ -7,6 +7,9 @@ import type {
   ConversationSummary,
   Message,
   Procedure,
+  QualityReport,
+  QualitySummary,
+  RatingFeedback,
   Stars,
 } from '@/domain'
 
@@ -49,6 +52,19 @@ export class FakeChatGateway implements ChatGateway {
 
   rateAnswer(conversation: ConversationAccess, messageId: string, stars: Stars): Promise<void> {
     this.ratings.push({ conversation, messageId, stars })
+    return Promise.resolve()
+  }
+
+  readonly feedback: { messageId: string; feedback: RatingFeedback }[] = []
+  feedbackError: Error | undefined
+
+  sendRatingFeedback(
+    _conversation: ConversationAccess,
+    messageId: string,
+    feedback: RatingFeedback,
+  ): Promise<void> {
+    if (this.feedbackError) return Promise.reject(this.feedbackError)
+    this.feedback.push({ messageId, feedback })
     return Promise.resolve()
   }
 }
@@ -128,3 +144,50 @@ export const SAMPLE_PROCEDURES: readonly Procedure[] = [
     page: 80,
   }),
 ]
+
+export function buildQualitySummary(overrides: Partial<QualitySummary> = {}): QualitySummary {
+  return {
+    days: 7,
+    questions: 412,
+    rated: 163,
+    averageStars: 4.1,
+    lowRated: 20,
+    noInformation: 31,
+    outOfScope: 4,
+    distribution: [
+      { stars: 1, count: 8 },
+      { stars: 2, count: 12 },
+      { stars: 3, count: 21 },
+      { stars: 4, count: 52 },
+      { stars: 5, count: 70 },
+    ],
+    worst: [
+      {
+        question: '¿Cuánto cuesta el permiso de mototaxi?',
+        stars: 1,
+        reason: 'outdated',
+        comment: 'El monto cambió',
+        ratedAt: new Date('2026-12-01T15:00:00Z'),
+      },
+    ],
+    unanswered: [
+      {
+        question: 'Bolsa de trabajo municipal',
+        count: 7,
+        lastAskedAt: new Date('2026-11-30T10:00:00Z'),
+      },
+    ],
+    ...overrides,
+  }
+}
+
+export class FakeQualityReport implements QualityReport {
+  readonly calls: { days: number; accessKey: string }[] = []
+  result: QualitySummary = buildQualitySummary()
+  error: Error | undefined
+
+  summary(days: number, accessKey: string): Promise<QualitySummary> {
+    this.calls.push({ days, accessKey })
+    return this.error ? Promise.reject(this.error) : Promise.resolve(this.result)
+  }
+}

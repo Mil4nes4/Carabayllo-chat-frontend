@@ -8,6 +8,7 @@ import type {
   ChatGateway,
   ConversationAccess,
   Message,
+  RatingFeedback,
   Source,
   Stars,
 } from '@/domain'
@@ -110,6 +111,22 @@ export class HttpChatGateway implements ChatGateway {
         method: 'POST',
         headers: this.jsonHeaders(conversation),
         body: JSON.stringify({ stars }),
+      },
+      'rating',
+    )
+  }
+
+  async sendRatingFeedback(
+    conversation: ConversationAccess,
+    messageId: string,
+    feedback: RatingFeedback,
+  ): Promise<void> {
+    await this.send(
+      `/messages/${encodeURIComponent(messageId)}/rating`,
+      {
+        method: 'PATCH',
+        headers: this.jsonHeaders(conversation),
+        body: JSON.stringify(feedback),
       },
       'rating',
     )

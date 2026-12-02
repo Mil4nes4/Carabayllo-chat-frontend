@@ -6,6 +6,7 @@ import {
   type ConversationAccess,
   type ConversationSummary,
   type Message,
+  type RatingFeedback,
   type Source,
   type Stars,
 } from '@/domain'
@@ -23,6 +24,8 @@ export interface ChatMessageView {
   /** La respuesta se cortó a mitad de camino; se conserva lo recibido. */
   readonly interrupted?: boolean
   readonly rating?: Stars
+  /** Ya se envió el motivo de una calificación baja. */
+  readonly feedbackSent?: boolean
 }
 
 export interface UseChatOptions {
@@ -53,7 +56,7 @@ function fromHistory(messages: readonly Message[]): ChatMessageView[] {
 }
 
 export function useChat({ onConversationSaved }: UseChatOptions = {}) {
-  const { sendMessage, loadConversation, rateMessage } = useServices()
+  const { sendMessage, loadConversation, rateMessage, sendRatingFeedback } = useServices()
 
   const [messages, setMessages] = useState<readonly ChatMessageView[]>([])
   const [conversation, setConversation] = useState<ConversationAccess | undefined>()
@@ -257,6 +260,18 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
     [messages, rateMessage, updateMessage],
   )
 
+  /** Los errores se propagan para que el formulario los muestre junto a él. */
+  const sendFeedback = useCallback(
+    async (key: string, feedback: RatingFeedback) => {
+      const target = conversationRef.current
+      const message = messages.find((item) => item.key === key)
+      if (!target || message?.messageId === undefined) return
+      await sendRatingFeedback.execute(target, message.messageId, feedback)
+      updateMessage(key, { feedbackSent: true })
+    },
+    [messages, sendRatingFeedback, updateMessage],
+  )
+
   const dismissError = useCallback(() => {
     setError(undefined)
   }, [])
@@ -275,6 +290,7 @@ export function useChat({ onConversationSaved }: UseChatOptions = {}) {
     reset,
     open,
     rate,
+    sendFeedback,
     dismissError,
   }
 }

@@ -109,6 +109,7 @@ export function ChatPage({ initialQuestion }: { initialQuestion?: string | undef
               onRate={(key, stars) => {
                 void chat.rate(key, stars)
               }}
+              onFeedback={chat.sendFeedback}
             />
           )}
 
