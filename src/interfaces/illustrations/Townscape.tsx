@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { LineArt } from './LineArt'
 import { svg } from './svg-path'
-import { MototaxiTrim, TownscapeDetail, WheelSpokes } from './TownscapeDetail'
+import { MototaxiTrim, TownscapeBackdrop, TownscapeDetail, WheelSpokes } from './TownscapeDetail'
 
 const GROUND = 168
 
@@ -123,6 +123,27 @@ function townHall(detailed: boolean): ReactNode {
   )
 }
 
+/**
+ * Siluetas rellenas con el color del fondo: tapan los cerros, los cables y las casitas de las
+ * laderas que quedan detrás de cada casa y del Palacio.
+ */
+function silhouettes(): string {
+  let d = ''
+  for (const [x, w, h, kind] of HOUSES) {
+    const top = GROUND - h
+    d += svg`M${x} ${GROUND} V${top} `
+    if (kind === 'gable') d += svg`H${x - 3} L${x + w / 2} ${top - 14} L${x + w + 3} ${top} `
+    d += svg`H${x + w} V${GROUND} Z `
+  }
+  const px = 300
+  const pw = 140
+  d += svg`M${px} ${GROUND} V${GROUND - 54} H${px + 50} V${GROUND - 84} H${px + 44} L${px + 70} ${GROUND - 102} L${px + 96} ${GROUND - 84} H${px + 90} V${GROUND - 54} H${px + pw} V${GROUND} Z `
+  d += svg`M${px + 3} ${GROUND - 54} V${GROUND - 59} H${px + 47} V${GROUND - 54} Z M${px + 93} ${GROUND - 54} V${GROUND - 59} H${px + pw - 3} V${GROUND - 54} Z`
+  return d
+}
+
+const SILHOUETTES = silhouettes()
+
 function river(): string {
   let d = svg`M0 ${GROUND + 30}`
   for (let i = 0; i < 18; i++) d += svg` q20 ${i % 2 ? 5 : -5} 40 0`
@@ -208,6 +229,9 @@ export function Townscape({ className, draw = true, detailed = false, children }
         className="t suave"
         d="M0 132 C70 112 130 116 190 126 S330 110 400 122 S560 108 720 124"
       />
+
+      {detailed && <TownscapeBackdrop />}
+      <path className="la-mask" d={SILHOUETTES} />
 
       {HOUSES.flatMap((h, i) => house(h, i))}
       {chimneys()}

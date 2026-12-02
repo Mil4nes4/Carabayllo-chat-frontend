@@ -519,3 +519,9 @@
     opacity: 0;
   }
 }
+
+/* Siluetas de las casas: tapan con el color del fondo lo que queda detrás. */
+.line-art .la-mask {
+  fill: var(--paper);
+  stroke: none;
+}

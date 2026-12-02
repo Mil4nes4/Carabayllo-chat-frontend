@@ -319,15 +319,26 @@ function Label({ x, y, size, children }: { x: number; y: number; size: number; c
   )
 }
 
-/** Capa de detalle que va entre el paisaje y el mototaxi. */
-export function TownscapeDetail() {
-  const bodega = TOWN_HOUSES[3]
+/**
+ * Detalle del fondo (laderas, casitas de los cerros, postes y cables). Va detrás de las siluetas
+ * de las casas para que sus líneas no se vean a través de las fachadas.
+ */
+export function TownscapeBackdrop() {
   return (
     <g className="la-detail">
       <path className="t tenue" d={LAYER.slopes} />
       <path className="t tenue" d={LAYER.settlements} />
       <path className="t fino" d={LAYER.poles} />
       <path className="t tenue" d={CABLES} />
+    </g>
+  )
+}
+
+/** Capa de detalle que va entre el paisaje y el mototaxi. */
+export function TownscapeDetail() {
+  const bodega = TOWN_HOUSES[3]
+  return (
+    <g className="la-detail">
       {HOUSE_DETAILS.map(({ lines, green }, index) => (
         <g key={index}>
           <path className="t fino" d={lines} />
