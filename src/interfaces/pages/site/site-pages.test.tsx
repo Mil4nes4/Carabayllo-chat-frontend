@@ -138,6 +138,47 @@ describe('reference pages', () => {
 })
 
 describe('site chrome', () => {
+  it('opens the menu for narrow screens and closes it with Escape or a link', async () => {
+    renderAt('/sedes')
+    const toggle = screen.getByRole('button', { name: 'Menú' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', 'menu-sitio')
+    expect(screen.queryByRole('navigation', { name: 'Menú' })).not.toBeInTheDocument()
+
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const menu = screen.getByRole('navigation', { name: 'Menú' })
+    expect(within(menu).getByRole('link', { name: 'Sedes y horarios' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(menu).getByRole('link', { name: 'Vigencia de las normas' })).toHaveAttribute(
+      'href',
+      '/vigencia',
+    )
+
+    await userEvent.keyboard('{Escape}')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveFocus()
+
+    await userEvent.click(toggle)
+    await userEvent.click(
+      within(screen.getByRole('navigation', { name: 'Menú' })).getByRole('link', {
+        name: 'Fuentes',
+      }),
+    )
+    expect(window.location.pathname).toBe('/fuentes')
+    expect(screen.getByRole('button', { name: 'Menú' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('closes the menu when tapping outside it', async () => {
+    renderAt('/sedes')
+    const toggle = screen.getByRole('button', { name: 'Menú' })
+    await userEvent.click(toggle)
+    await userEvent.click(screen.getByRole('main'))
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('cycles the font size and remembers it', async () => {
     renderAt('/sedes')
     await userEvent.click(screen.getByRole('button', { name: /Tamaño de letra: 100 %/ }))

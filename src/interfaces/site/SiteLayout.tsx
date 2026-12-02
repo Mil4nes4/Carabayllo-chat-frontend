@@ -1,5 +1,5 @@
-import { MessageSquareText, WifiOff } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Menu, MessageSquareText, WifiOff, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { FontSizeButton } from '@/interfaces/components/FontSizeButton'
 import { ThemeToggle } from '@/interfaces/components/ThemeToggle'
@@ -9,8 +9,13 @@ import { useOnlineStatus } from '@/interfaces/hooks/useOnlineStatus'
 import { Link } from '@/interfaces/routing/Link'
 import type { Route } from '@/interfaces/routing/routes'
 
-/** Ancho y márgenes comunes del sitio público: todas las secciones se alinean al mismo borde. */
-export const CONTAINER = 'mx-auto w-full max-w-[75rem] px-5 md:px-10'
+/**
+ * Ancho y márgenes comunes del sitio público: todas las secciones se alinean al mismo borde.
+ * El ancho máximo sale de `--site-max` (crece en pantallas muy anchas; ver `index.css`) y los
+ * márgenes respetan la muesca de los celulares en horizontal (`.site-pad`, en `site.css`).
+ * Una página de lectura lo angosta con su propio valor: `cx(CONTAINER, '[--site-max:56rem]')`.
+ */
+export const CONTAINER = 'site-pad mx-auto w-full max-w-(--site-max)'
 
 export type SiteSection = 'home' | 'catalog' | 'offices' | 'how-to' | 'validity' | 'sources'
 
@@ -19,61 +24,156 @@ const NAV: readonly {
   label: string
   route: Route
   secondary?: boolean
-  wide?: boolean
 }[] = [
-  { section: 'home', label: 'Inicio', route: { name: 'home' }, wide: true },
+  { section: 'home', label: 'Inicio', route: { name: 'home' } },
   { section: 'catalog', label: 'Trámites', route: { name: 'catalog' } },
   { section: 'offices', label: 'Sedes y horarios', route: { name: 'offices' }, secondary: true },
   { section: 'how-to', label: 'Cómo usar', route: { name: 'how-to' }, secondary: true },
-  // Desde lg, como los demás secundarios: en pantallas angostas no cabe sin volver a encimar la
-  // cabecera; ahí se llega desde la portada («Ver las fuentes oficiales») y el pie de página.
   { section: 'sources', label: 'Fuentes', route: { name: 'sources' }, secondary: true },
 ]
 
+// En el menú desplegable cabe todo, también la vigencia de las normas (que en la barra no entra).
+const MENU: readonly { section: SiteSection; label: string; route: Route }[] = [
+  ...NAV,
+  { section: 'validity', label: 'Vigencia de las normas', route: { name: 'validity' } },
+]
+
+const NAV_LINK = cx(
+  'rounded-control text-ink-muted hover:bg-sunken hover:text-ink h-11 items-center px-3 text-sm whitespace-nowrap transition-colors',
+  'aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand aria-[current=page]:font-medium',
+)
+
+/**
+ * Menú desplegable para cuando los enlaces no caben en la barra (ver SiteHeader).
+ * Es un botón con `aria-expanded` que muestra la lista justo debajo de la cabecera; se cierra
+ * con Escape (el foco vuelve al botón), al tocar fuera o al elegir un enlace.
+ */
+function MobileMenu({ current }: { current: SiteSection | undefined }) {
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      button.current?.focus()
+    }
+    function closeOutside(event: PointerEvent) {
+      const target = event.target as Node
+      if (!panel.current?.contains(target) && !button.current?.contains(target)) setOpen(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOutside)
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOutside)
+    }
+  }, [open])
+
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="menu-sitio"
+        aria-label="Menú"
+        title="Menú"
+        onClick={() => {
+          setOpen((value) => !value)
+        }}
+        className="text-ink hover:bg-sunken aria-expanded:bg-sunken inline-flex size-[max(44px,2.5rem)] shrink-0 items-center justify-center rounded-full transition-colors @min-[56rem]:hidden"
+      >
+        {open ? (
+          <X size={20} strokeWidth={1.75} aria-hidden="true" />
+        ) : (
+          <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
+        )}
+      </button>
+      <div
+        ref={panel}
+        id="menu-sitio"
+        hidden={!open}
+        className="border-line bg-paper absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b shadow-[0_12px_24px_rgb(16_24_32/0.08)] @min-[56rem]:hidden"
+      >
+        <nav aria-label="Menú" className={cx(CONTAINER, 'py-2')}>
+          <ul className="grid gap-0.5 sm:grid-cols-2 sm:gap-x-4">
+            {MENU.map(({ section, label, route }) => (
+              <li key={section}>
+                <Link
+                  to={route}
+                  aria-current={current === section ? 'page' : undefined}
+                  onClick={() => {
+                    setOpen(false)
+                  }}
+                  className={cx(NAV_LINK, 'flex min-h-12 text-base')}
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </>
+  )
+}
+
+/**
+ * Cabecera del sitio. Lo que se muestra depende del ancho de la propia barra medido en rem
+ * (consultas de contenedor), no del ancho de la ventana: así se reacomoda igual con el botón
+ * «AA» al máximo o con el zoom, sin encimarse. En angosto quedan el logo, «AA», el tema,
+ * «Preguntar» y el botón de menú; luego se suman «Inicio» y «Trámites»; con todo el ancho, todos
+ * los enlaces y ya no hay menú. Si ni así cabe, «Preguntar» queda solo con su icono (el texto
+ * sigue para los lectores de pantalla). Los botones miden al menos 44 px para el dedo.
+ */
 function SiteHeader({ current }: { current: SiteSection | undefined }) {
   return (
     <header className="site-header border-line bg-paper sticky top-0 z-30 border-b">
-      <div className={cx(CONTAINER, 'flex h-16 items-center gap-1 sm:gap-2')}>
+      <div className={cx(CONTAINER, '@container flex h-16 items-center gap-1 sm:gap-2')}>
         <Link
           to={{ name: 'home' }}
-          className="rounded-control mr-1 flex shrink-0 items-center gap-2.5 py-1 pr-0 min-[400px]:pr-2 sm:mr-3"
+          className="rounded-control mr-1 flex min-h-11 shrink-0 items-center gap-2.5 pr-0 min-[400px]:pr-2 sm:mr-3"
           aria-label="Carabayllo, trámites municipales: ir al inicio"
         >
           <Isotype className="size-8" />
-          <span className="hidden leading-tight min-[480px]:block">
+          <span className="hidden leading-tight @min-[25rem]:block">
             <span className="block font-semibold">Carabayllo</span>
-            <span className="text-ink-muted hidden text-xs sm:block">Trámites municipales</span>
+            <span className="text-ink-muted hidden text-xs @min-[34rem]:block">
+              Trámites municipales
+            </span>
           </span>
         </Link>
         <nav aria-label="Sitio" className="flex min-w-0 items-center gap-1">
-          {NAV.map(({ section, label, route, secondary, wide }) => (
+          {NAV.map(({ section, label, route, secondary }) => (
             <Link
               key={section}
               to={route}
               aria-current={current === section ? 'page' : undefined}
               className={cx(
-                'rounded-control text-ink-muted hover:bg-sunken hover:text-ink px-2 py-2 text-sm whitespace-nowrap transition-colors min-[400px]:px-3',
-                'aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand aria-[current=page]:font-medium',
-                secondary && 'hidden lg:inline-block',
-                wide && 'hidden sm:inline-block',
+                NAV_LINK,
+                secondary ? 'hidden @min-[56rem]:inline-flex' : 'hidden @min-[38rem]:inline-flex',
               )}
             >
               {label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-0.5 min-[400px]:gap-1">
           <FontSizeButton />
           <ThemeToggle />
           <Link
             to={{ name: 'chat' }}
-            className="bg-action text-on-action hover:bg-action-hover rounded-control inline-flex h-10 items-center gap-2 px-3 text-sm font-medium transition-colors min-[400px]:ml-1 sm:px-4"
+            className="bg-action text-on-action hover:bg-action-hover rounded-control inline-flex h-[max(44px,2.5rem)] min-w-[max(44px,2.5rem)] shrink-0 items-center justify-center gap-2 px-3 text-sm font-medium transition-colors min-[400px]:ml-1 sm:px-4"
           >
             <MessageSquareText size={18} strokeWidth={1.75} aria-hidden="true" />
-            {/* Entre lg y xl el menú suma «Fuentes»: el botón usa la etiqueta corta para no partirse. */}
-            <span className="hidden md:inline lg:hidden xl:inline">Preguntar al asistente</span>
-            <span className="md:hidden lg:inline xl:hidden">Preguntar</span>
+            {/* Con todos los enlaces a la vista, la etiqueta larga solo cabe en una barra ancha. */}
+            <span className="hidden @min-[62rem]:inline">Preguntar al asistente</span>
+            <span className="@max-[19.5rem]:sr-only @min-[62rem]:hidden">Preguntar</span>
           </Link>
+          <MobileMenu current={current} />
         </div>
       </div>
     </header>
@@ -131,10 +231,13 @@ function SiteFooter() {
             <h2 className="text-ink mb-3 text-xs font-semibold tracking-wider uppercase">
               {title}
             </h2>
-            <ul className="grid gap-2">
+            <ul className="grid gap-2 pointer-coarse:gap-0">
               {items.map(([label, route]) => (
                 <li key={label}>
-                  <Link to={route} className="hover:text-brand transition-colors">
+                  <Link
+                    to={route}
+                    className="hover:text-brand inline-flex items-center transition-colors pointer-coarse:min-h-11"
+                  >
                     {label}
                   </Link>
                 </li>
@@ -143,7 +246,12 @@ function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p className={cx(CONTAINER, 'border-line border-t py-6 text-xs leading-relaxed')}>
+      <p
+        className={cx(
+          CONTAINER,
+          'border-line border-t pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed',
+        )}
+      >
         Fotos de{' '}
         <a
           className="underline underline-offset-2"
@@ -217,7 +325,7 @@ export function SectionHeading({
         <h2 id={id} className="text-2xl font-semibold tracking-tight">
           {title}
         </h2>
-        {lead && <p className="text-ink-muted mt-1.5 max-w-2xl">{lead}</p>}
+        {lead && <p className="text-ink-muted mt-1.5 max-w-[62ch]">{lead}</p>}
       </div>
       {action}
     </div>
