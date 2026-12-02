@@ -19,12 +19,8 @@ export function Welcome({ onPick }: { onPick: (question: string) => void }) {
     <div className="flex flex-1 flex-col overflow-y-auto px-4 py-8">
       <div className="mx-auto my-auto w-full max-w-3xl">
         <Isotype className="mx-auto size-12" />
-        <h2 className="mt-6 text-center text-3xl leading-tight font-medium tracking-tight text-balance sm:text-5xl">
-          Hola, ¿en qué{' '}
-          <span className="from-brand to-brand-glow bg-linear-to-r bg-clip-text text-transparent">
-            trámite
-          </span>{' '}
-          puedo ayudarte?
+        <h2 className="mt-6 text-center text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+          Hola, ¿en qué <span className="text-accent">trámite</span> puedo ayudarte?
         </h2>
         <p className="text-ink-muted mx-auto mt-4 max-w-xl text-center text-base text-pretty">
           Consulta requisitos, costos, plazos y pasos de los servicios de la Municipalidad Distrital

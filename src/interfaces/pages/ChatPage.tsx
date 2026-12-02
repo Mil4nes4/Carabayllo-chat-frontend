@@ -49,7 +49,7 @@ export function ChatPage() {
     <div className="flex h-dvh overflow-hidden">
       <a
         href="#question"
-        className="bg-brand text-on-brand rounded-control sr-only z-50 px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="bg-action text-on-action rounded-control sr-only z-50 px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Ir al campo de consulta
       </a>

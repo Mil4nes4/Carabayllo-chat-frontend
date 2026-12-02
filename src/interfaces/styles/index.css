@@ -5,60 +5,89 @@
 
 /*
  * Sistema de diseño de Carabayllo Chat.
- * Toda la identidad visual vive en estas variables: superficies neutras y UN solo color de
- * acento (--brand). Para ajustar el producto a un manual de marca oficial basta con cambiar
- * los valores de este archivo.
+ * Toda la identidad visual vive en estas variables. Un color principal verde azulado (--brand)
+ * para texto, enlaces e ilustraciones; un relleno propio para los botones de acción (--action);
+ * y un ámbar (--accent) reservado a pocos detalles. Para ajustar el producto a un manual de
+ * marca oficial basta con cambiar los valores de este archivo.
  *
- * Contrastes verificados (WCAG AA): texto sobre --brand >= 4,5:1, --brand sobre las
- * superficies >= 4,5:1 y bordes de controles (--line-strong) >= 3:1, en ambos temas.
+ * Contrastes (WCAG AA): texto sobre --action >= 4,5:1, --brand sobre las superficies >= 4,5:1
+ * y bordes de controles (--line-strong) >= 3:1, en ambos temas. El ámbar se usa solo en
+ * texto grande o en adornos.
  */
 :root {
   color-scheme: light;
 
-  --paper: #ffffff;
-  --sidebar: #f7f7f8;
+  --paper: #f6f7f9;
+  --sidebar: #eff1f4;
   --surface: #ffffff;
-  --sunken: #f0f1f3;
-  --ink: #1b1c1f;
-  --ink-muted: #5d6169;
-  --line: #e4e5e8;
-  --line-strong: #8a8f98;
+  --sunken: #eceff3;
+  --ink: #1b1f26;
+  --ink-muted: #58606b;
+  --line: #e2e5ea;
+  --line-strong: #8a919c;
 
-  --brand: #1d4ed8;
-  --brand-hover: #1e40af;
-  --brand-soft: #e8eefc;
+  --brand: #0f766e;
+  --brand-hover: #115e59;
+  --brand-soft: #e6f4f2;
   --on-brand: #ffffff;
-  /* Segundo extremo del degradado discreto del saludo y del isotipo. */
-  --brand-glow: #6d4fe0;
+  /* Segundo tono de las ilustraciones de trazo y del isotipo. */
+  --brand-glow: #14b8a6;
+
+  --action: #0f766e;
+  --action-hover: #115e59;
+  --on-action: #ffffff;
+
+  --accent: #d97706;
+  --accent-soft: #fef3e2;
 
   --danger: #b42318;
   --danger-soft: #fdecea;
+  --ok: #157f3b;
+  --ok-soft: #e7f6ec;
+  --warn: #9a6700;
+  --warn-soft: #fff4d6;
 
-  --elevation: 0 1px 2px rgb(27 28 31 / 0.06), 0 6px 24px rgb(27 28 31 / 0.08);
+  --elevation: 0 1px 2px rgb(16 24 32 / 0.05), 0 4px 16px rgb(16 24 32 / 0.06);
 }
 
+/*
+ * Modo oscuro: fondos neutros con un leve matiz verde, para que el verde azulado no choque con
+ * un gris azulado, y un verde azulado apagado en lugar de un menta saturado. Los botones usan
+ * un relleno más profundo con texto blanco.
+ */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --paper: #1e1f22;
-  --sidebar: #171819;
-  --surface: #2a2b2f;
-  --sunken: #2b2d31;
-  --ink: #ececee;
-  --ink-muted: #a1a5ad;
-  --line: #34363b;
-  --line-strong: #70757e;
+  --paper: #0f1514;
+  --sidebar: #0b100f;
+  --surface: #151c1b;
+  --sunken: #1b2423;
+  --ink: #e4e9e7;
+  --ink-muted: #9aa7a4;
+  --line: #24302e;
+  --line-strong: #5b6967;
 
-  --brand: #8ab4ff;
-  --brand-hover: #aecbff;
-  --brand-soft: #1f2a44;
-  --on-brand: #0b1220;
-  --brand-glow: #b49cff;
+  --brand: #6cbcb0;
+  --brand-hover: #8ccdc3;
+  --brand-soft: #16302d;
+  --on-brand: #0b1a18;
+  --brand-glow: #8fcfc4;
 
-  --danger: #ff9b8f;
-  --danger-soft: #3a1c18;
+  --action: #2b8077;
+  --action-hover: #33918a;
+  --on-action: #ffffff;
 
-  --elevation: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 24px rgb(0 0 0 / 0.35);
+  --accent: #e0a845;
+  --accent-soft: #30260f;
+
+  --danger: #f0a197;
+  --danger-soft: #38201c;
+  --ok: #86cf9f;
+  --ok-soft: #16291e;
+  --warn: #e6c165;
+  --warn-soft: #332a14;
+
+  --elevation: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 16px rgb(0 0 0 / 0.25);
 }
 
 @theme inline {
@@ -75,13 +104,22 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-glow: var(--brand-glow);
   --color-on-brand: var(--on-brand);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-control: 0.625rem;
-  --radius-panel: 1.25rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
   --shadow-raised: var(--elevation);
 }
 
