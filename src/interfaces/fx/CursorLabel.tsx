@@ -39,8 +39,7 @@ export function CursorLabel() {
       target = null
     }
     const over = (event: PointerEvent) => {
-      const found =
-        event.target instanceof Element ? event.target.closest('[data-cursor]') : null
+      const found = event.target instanceof Element ? event.target.closest('[data-cursor]') : null
       if (!found || event.pointerType === 'touch' || !cursorEffectsAllowed()) {
         if (target) hide()
         return

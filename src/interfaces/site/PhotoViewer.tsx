@@ -126,9 +126,7 @@ export function PhotoViewer({
       event.preventDefault()
       step(event.key === 'ArrowRight' ? 1 : -1)
     } else if (event.key === 'Tab') {
-      const items = Array.from(
-        dialog.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [],
-      )
+      const items = Array.from(dialog.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
       const current = items.indexOf(document.activeElement as HTMLElement)
       const next = wrapFocus(current, items.length, event.shiftKey)
       if (next === undefined) return
@@ -151,12 +149,7 @@ export function PhotoViewer({
       onKeyDown={handleKeyDown}
       className="photo-viewer"
     >
-      <div
-        ref={backdrop}
-        className="photo-viewer-backdrop"
-        aria-hidden="true"
-        onClick={close}
-      />
+      <div ref={backdrop} className="photo-viewer-backdrop" aria-hidden="true" onClick={close} />
       <div ref={panel} className="photo-viewer-panel bg-surface text-ink rounded-panel">
         <div ref={figure} className="photo-viewer-figure">
           <Photo

@@ -8,8 +8,7 @@ export const MAX_SIGN_LEAN = 12
  * cursor queda detrás de la punta, se toma una distancia mínima para que no dé la vuelta.
  */
 export function signLean(dx: number, dy: number, side: 1 | -1): number {
-  const angle =
-    side > 0 ? Math.atan2(dy, Math.max(dx, 60)) : Math.atan2(-dy, Math.max(-dx, 60))
+  const angle = side > 0 ? Math.atan2(dy, Math.max(dx, 60)) : Math.atan2(-dy, Math.max(-dx, 60))
   const degrees = (angle * 180) / Math.PI / 2
   return Math.max(-MAX_SIGN_LEAN, Math.min(MAX_SIGN_LEAN, degrees))
 }
