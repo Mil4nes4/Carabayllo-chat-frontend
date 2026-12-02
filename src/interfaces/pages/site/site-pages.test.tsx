@@ -141,7 +141,7 @@ describe('site chrome', () => {
   it('cycles the font size and remembers it', async () => {
     renderAt('/sedes')
     await userEvent.click(screen.getByRole('button', { name: /Tamaño de letra: 100 %/ }))
-    expect(document.documentElement.style.fontSize).toBe('18px')
+    expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1.125')
     expect(localStorage.getItem('carabayllo-chat:font-scale')).toBe('1')
   })
 

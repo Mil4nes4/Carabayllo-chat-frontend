@@ -20,7 +20,7 @@ export function OfficesPage() {
   const art = { palacio: TownHallArt, estadio: StadiumArt }
   return (
     <SiteLayout current="offices">
-      <div className={cx(CONTAINER, 'max-w-[56rem]')}>
+      <div className={cx(CONTAINER, '[--site-max:56rem]')}>
         <PageHeading
           title="Sedes y horarios de atención"
           lead="Dónde presentar documentos en persona y cómo hacerlo en línea."
@@ -55,7 +55,7 @@ export function OfficesPage() {
                 href={VIRTUAL_DESK_URL}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-brand break-words underline underline-offset-4"
+                className="text-brand inline-flex items-center break-all underline underline-offset-4 pointer-coarse:min-h-11"
               >
                 municarabayllo.gob.pe/mesaparte
               </a>
@@ -64,7 +64,10 @@ export function OfficesPage() {
           <div className={cx(CARD, 'px-4 py-3.5')}>
             <dt className="text-ink-muted text-xs font-medium">Central telefónica</dt>
             <dd>
-              <a href="tel:+5117170500" className="hover:text-brand">
+              <a
+                href="tel:+5117170500"
+                className="hover:text-brand inline-flex items-center pointer-coarse:min-h-11"
+              >
                 {PHONE}
               </a>
             </dd>
@@ -105,7 +108,7 @@ const STEPS: readonly { title: string; text: string; Art: typeof AskStepArt }[] 
 export function HowToPage() {
   return (
     <SiteLayout current="how-to">
-      <div className={cx(CONTAINER, 'max-w-[56rem]')}>
+      <div className={cx(CONTAINER, '[--site-max:56rem]')}>
         <PageHeading
           title="Cómo usar el asistente"
           lead="Tres pasos para obtener una respuesta en la que puedas confiar."
@@ -177,7 +180,7 @@ const VALIDITY: readonly { label: string; icon: ReactNode; tone: string; text: s
 export function ValidityPage() {
   return (
     <SiteLayout current="validity">
-      <div className={cx(CONTAINER, 'max-w-[56rem]')}>
+      <div className={cx(CONTAINER, '[--site-max:56rem]')}>
         <PageHeading
           title="¿Qué significa la vigencia de una fuente?"
           lead="Las normas municipales cambian. Cada fuente muestra su estado para que sepas cuánto confiar en ella."

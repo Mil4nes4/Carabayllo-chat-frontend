@@ -77,7 +77,7 @@ function Checklist({ procedure }: { procedure: Procedure }) {
           <ul className="mt-3 grid gap-1">
             {procedure.requirements.map((requirement, index) => (
               <li key={String(index)}>
-                <label className="hover:bg-sunken flex cursor-pointer items-start gap-3 rounded-[0.625rem] px-2.5 py-2 text-[0.9375rem] leading-snug">
+                <label className="hover:bg-sunken flex cursor-pointer items-start gap-3 rounded-[0.625rem] px-2.5 py-2 text-[0.9375rem] leading-snug pointer-coarse:min-h-11">
                   <input
                     type="checkbox"
                     checked={checked[index] ?? false}
@@ -142,17 +142,23 @@ function ProcedureDetail({ procedure }: { procedure: Procedure }) {
         aria-label="Ruta"
         className="text-ink-muted flex flex-wrap items-center gap-1.5 pt-8 text-sm"
       >
-        <Link to={{ name: 'home' }} className="text-brand hover:underline">
+        <Link
+          to={{ name: 'home' }}
+          className="text-brand inline-flex items-center justify-center hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+        >
           Inicio
         </Link>
         <span aria-hidden="true">›</span>
-        <Link to={{ name: 'catalog' }} className="text-brand hover:underline">
+        <Link
+          to={{ name: 'catalog' }}
+          className="text-brand inline-flex items-center justify-center hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+        >
           Trámites
         </Link>
         <span aria-hidden="true">›</span>
         <Link
           to={{ name: 'catalog', topic: procedure.topic }}
-          className="text-brand hover:underline"
+          className="text-brand inline-flex items-center justify-center hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >
           {procedure.topic}
         </Link>
@@ -217,7 +223,7 @@ function ProcedureDetail({ procedure }: { procedure: Procedure }) {
                   href={VIRTUAL_DESK_URL}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="text-brand text-sm underline underline-offset-4"
+                  className="text-brand inline-flex items-center justify-center text-sm underline underline-offset-4 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                 >
                   Abrir
                 </a>
@@ -225,7 +231,7 @@ function ProcedureDetail({ procedure }: { procedure: Procedure }) {
             </ul>
             <Link
               to={{ name: 'offices' }}
-              className="text-brand mt-2 inline-block text-sm font-medium hover:underline"
+              className="text-brand mt-2 inline-flex items-center text-sm font-medium hover:underline pointer-coarse:min-h-11"
             >
               Ver horarios
             </Link>

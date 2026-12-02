@@ -5,6 +5,8 @@
 @import './transitions.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Pantallas bajas en horizontal (celulares acostados, ventanas muy bajas): menos aire vertical. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 34rem));
 
 /*
  * Sistema de diseño de Carabayllo Chat.
@@ -153,11 +155,20 @@
 }
 
 @layer base {
+  /*
+   * Tamaño base fluido: 16 px (el tamaño del navegador) hasta unos 1440 px de ancho y, desde
+   * ahí, crece con la pantalla hasta 22 px hacia los 2780 px. Todo lo medido en rem (textos,
+   * espacios, contenedor, cabecera) crece en la misma proporción, así un monitor ancho o 4K a
+   * escala 100 % no ve el sitio como una franja angosta con letra diminuta. El botón «AA»
+   * multiplica este valor (--font-scale). Los puntos de quiebre en rem no cambian: los medios
+   * se miden con el tamaño inicial del navegador, no con este.
+   */
   html {
+    --font-scale: 1;
     background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 16px;
+    font-size: calc(clamp(1rem, 0.6rem + 0.4464vw, 1.375rem) * var(--font-scale));
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -165,6 +176,15 @@
 
   body {
     min-height: 100dvh;
+  }
+
+  /*
+   * Ancho máximo del contenido del sitio: 75rem (1200 px a 16 px) y, en pantallas muy anchas,
+   * el 64 % de la ventana, para que la columna no quede angosta en un monitor ultra ancho.
+   * Las páginas de lectura lo reducen poniendo su propio valor en el contenedor.
+   */
+  :root {
+    --site-max: max(75rem, 64vw);
   }
 
   :focus-visible {

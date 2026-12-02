@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
       content="Asistente de trámites y servicios de la Municipalidad Distrital de Carabayllo"
@@ -38,6 +38,9 @@
         var stored = localStorage.getItem('carabayllo-chat:theme')
         var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        // Y el tamaño de letra elegido con «AA», para que la página no salte al cargar.
+        var scale = [1, 1.125, 1.25][Number(localStorage.getItem('carabayllo-chat:font-scale'))]
+        if (scale && scale !== 1) document.documentElement.style.setProperty('--font-scale', scale)
       } catch (e) {}
     </script>
   </head>

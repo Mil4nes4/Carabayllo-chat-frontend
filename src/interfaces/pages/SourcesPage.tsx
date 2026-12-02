@@ -45,7 +45,7 @@ export function SourcesPage() {
 
   return (
     <SiteLayout current="sources">
-      <div className={`${CONTAINER} max-w-[56rem] pb-6`}>
+      <div className={`${CONTAINER} pb-6 [--site-max:56rem]`}>
         <h1 className="pt-10 text-3xl font-semibold tracking-tight md:pt-14 md:text-4xl">
           Fuentes documentales
         </h1>
@@ -68,7 +68,10 @@ export function SourcesPage() {
                 setText(event.target.value)
               }}
             />
-            <button className="bg-sunken rounded-lg px-4 py-2 font-medium" type="submit">
+            <button
+              className="bg-sunken rounded-lg px-4 py-2 font-medium pointer-coarse:min-h-11"
+              type="submit"
+            >
               Buscar
             </button>
           </div>
@@ -82,7 +85,7 @@ export function SourcesPage() {
           <div className="mt-6">
             <p role="alert">No se pudieron cargar las fuentes.</p>
             <button
-              className="text-brand underline"
+              className="text-brand underline pointer-coarse:min-h-11"
               onClick={() => {
                 setRequest({ ...request })
               }}
