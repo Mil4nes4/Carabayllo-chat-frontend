@@ -8,19 +8,31 @@ import {
   MapPin,
   ShieldCheck,
 } from 'lucide-react'
-import { useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from 'react'
+import {
+  Fragment,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type SubmitEvent,
+} from 'react'
 
 import { pickProcedures, summarizeTopics } from '@/application/browse-procedures'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
+import { useCountUp } from '@/interfaces/hooks/useCountUp'
 import { HousesBand } from '@/interfaces/illustrations/HousesBand'
+import { markStrokeProgress } from '@/interfaces/illustrations/stroke-progress'
 import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
-import { Townscape } from '@/interfaces/illustrations/Townscape'
+import { useIntroDone } from '@/interfaces/motion/curtain-store'
 import { formatFee } from '@/interfaces/procedures/format'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
 import { navigate } from '@/interfaces/routing/routes'
 import { HeroCarousel } from '@/interfaces/site/HeroCarousel'
+import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 
@@ -61,12 +73,27 @@ const GALLERY = [
   },
 ] as const
 
+const TITLE = ['Pregunta', 'lo', 'que', 'necesitas', 'sobre', 'tus'] as const
+const TITLE_HIGHLIGHT = ['trámites', 'municipales'] as const
+
+// Cada palabra del título sube dentro de su propia máscara, una tras otra.
+function Word({ index, children }: { index: number; children: string }) {
+  return (
+    <span className="hero-word" aria-hidden="true">
+      <span style={{ '--k': index } as CSSProperties}>{children}</span>
+    </span>
+  )
+}
+
 function Hero() {
   const [question, setQuestion] = useState('')
+  const form = useRef<HTMLFormElement>(null)
+  // Bajo la presentación de entrada no se ve nada: la portada entra cuando el telón se retira.
+  const enter = useIntroDone()
 
   function ask() {
     const text = question.trim()
-    if (text) navigate({ name: 'chat', question: text })
+    if (text) navigate({ name: 'chat', question: text }, { origin: form.current, quote: text })
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -84,29 +111,43 @@ function Hero() {
   return (
     <section
       aria-labelledby="portada-titulo"
-      className="hero relative flex min-h-[min(36rem,62vh)] items-center overflow-hidden text-white"
+      data-enter={enter || undefined}
+      className="hero relative flex min-h-[min(38rem,68vh)] items-center overflow-hidden text-white"
     >
       <HeroCarousel />
-      <div className={cx(CONTAINER, 'relative z-10 py-14 md:py-20')}>
-        <div className="max-w-xl">
+      <div className={cx(CONTAINER, 'hero-inner relative z-10 py-14 md:py-20')}>
+        <div className="max-w-2xl">
           <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.1em] text-white/70 uppercase">
             <span aria-hidden="true" className="h-0.5 w-5 bg-[#f2c46d]" />
             Asistente de trámites · Carabayllo
           </p>
           <h1
             id="portada-titulo"
-            className="mt-4 text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance md:text-5xl"
+            aria-label={[...TITLE, ...TITLE_HIGHLIGHT].join(' ')}
+            className="hero-title mt-4 max-w-[40rem] font-semibold tracking-[-0.03em] text-balance"
           >
-            Pregunta lo que necesitas sobre tus{' '}
-            <span className="whitespace-nowrap text-[#f2c46d]">trámites municipales</span>
+            {TITLE.map((word, index) => (
+              <Fragment key={word}>
+                <Word index={index}>{word}</Word>{' '}
+              </Fragment>
+            ))}
+            <span className="whitespace-nowrap text-[#f2c46d] max-sm:whitespace-normal">
+              {TITLE_HIGHLIGHT.map((word, index) => (
+                <Fragment key={word}>
+                  {index > 0 && ' '}
+                  <Word index={TITLE.length + index}>{word}</Word>
+                </Fragment>
+              ))}
+            </span>
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-white/80">
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/80">
             Escríbelo con tus propias palabras. El asistente te responde con costos, plazos y
             requisitos, y te indica de qué documento oficial sale cada dato.
           </p>
           <form
+            ref={form}
             onSubmit={handleSubmit}
-            className="mt-8 flex items-end gap-2.5 rounded-[0.875rem] border border-white/20 bg-[#061014]/55 py-2.5 pr-2.5 pl-4 shadow-[0_12px_32px_rgb(0_0_0/0.22)] backdrop-blur-sm focus-within:border-white/55 focus-within:shadow-[0_0_0_3px_rgb(242_196_109/0.28)]"
+            className="mt-8 flex max-w-xl items-end gap-2.5 rounded-[0.875rem] border border-white/20 bg-[#061014]/55 py-2.5 pr-2.5 pl-4 shadow-[0_12px_32px_rgb(0_0_0/0.22)] backdrop-blur-sm focus-within:border-white/55 focus-within:shadow-[0_0_0_3px_rgb(242_196_109/0.28)]"
           >
             <label htmlFor="pregunta-portada" className="sr-only">
               Escribe tu pregunta
@@ -130,11 +171,20 @@ function Hero() {
               <ArrowUp size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
           </form>
-          <p className="mt-3 text-sm text-white/60">
+          <p className="mt-3 max-w-xl text-sm text-white/60">
             Orienta según el TUPA 2024 y las normas posteriores. El trámite se presenta en la
             Municipalidad.
           </p>
         </div>
+      </div>
+      <div
+        className={cx(CONTAINER, 'pointer-events-none absolute inset-x-0 bottom-6 z-10')}
+        aria-hidden="true"
+      >
+        <span className="scroll-cue">
+          <i />
+          Continúa bajando
+        </span>
       </div>
     </section>
   )
@@ -146,7 +196,7 @@ function Highlight({
   children,
 }: {
   icon: ReactNode
-  title: string
+  title: ReactNode
   children: ReactNode
 }) {
   return (
@@ -163,6 +213,8 @@ function Highlight({
 }
 
 function Highlights({ total }: { total: number | undefined }) {
+  // El total sube desde 0 cuando la portada entra.
+  const shown = useCountUp(total, useIntroDone())
   return (
     <section aria-label="Qué ofrece el asistente" className="bg-surface border-line border-b">
       <div
@@ -185,7 +237,19 @@ function Highlights({ total }: { total: number | undefined }) {
         </Highlight>
         <Highlight
           icon={<List size={18} strokeWidth={1.8} aria-hidden="true" />}
-          title={`${total === undefined ? '' : `${String(total)} `}trámites del TUPA 2024`}
+          title={
+            <>
+              {total !== undefined && (
+                <>
+                  <span className="count" aria-hidden="true">
+                    {shown}
+                  </span>
+                  <span className="sr-only">{total}</span>{' '}
+                </>
+              )}
+              trámites del TUPA 2024
+            </>
+          }
         >
           ¿Prefieres buscar tú? Revisa costos, plazos y requisitos.
           <Link
@@ -232,6 +296,7 @@ function Topics() {
         <li key={topic.name}>
           <Link
             to={{ name: 'catalog', topic: topic.name }}
+            data-vt-expand="expand"
             className="topic-card group border-line bg-surface rounded-panel hover:border-line-strong relative flex h-full flex-col p-5 transition-colors"
           >
             <TopicIllustration topic={topic.name} className="mb-3 -ml-1 h-[5.8rem] w-[7.75rem]" />
@@ -256,13 +321,19 @@ function Popular() {
   return (
     <ul className="border-line grid border-t md:grid-cols-2 md:gap-x-10">
       {popular.map((procedure) => (
-        <li key={procedure.code} className="border-line border-b">
+        <li key={procedure.code} className="reveal-line border-line border-b">
           <Link
             to={{ name: 'procedure', code: procedure.code }}
+            data-vt-expand="dossier"
             className="group flex items-center gap-4 py-4"
           >
-            <span className="group-hover:text-brand min-w-0 flex-1 leading-snug transition-colors">
-              {procedure.name}
+            <span className="min-w-0 flex-1">
+              <span
+                data-vt-share="tram-titulo"
+                className="group-hover:text-brand leading-snug transition-colors"
+              >
+                {procedure.name}
+              </span>
             </span>
             <span className="text-ink-muted shrink-0 text-sm tabular-nums">
               {formatFee(procedure)}
@@ -291,7 +362,7 @@ function InfoCard({
   return (
     <Link
       to={to}
-      className="border-line bg-surface rounded-panel hover:border-line-strong block h-full p-5 transition-colors"
+      className="reveal border-line bg-surface rounded-panel hover:border-line-strong block h-full p-5 transition-colors"
     >
       <span className="bg-brand-soft text-brand mb-4 grid size-9 place-items-center rounded-[0.5625rem]">
         {icon}
@@ -305,6 +376,39 @@ function InfoCard({
   )
 }
 
+// La banda de casitas se dibuja con el scroll, de izquierda a derecha.
+function ScrollHousesBand() {
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const art = box.current?.querySelector('svg')
+    if (art) markStrokeProgress(art, 640)
+  }, [])
+  return (
+    <div ref={box} className="houses-scroll">
+      <HousesBand className="text-ink-muted mx-auto mt-12 block h-auto w-full max-w-3xl" />
+    </div>
+  )
+}
+
+/** Enlace grande al final de la portada: su barra se llena al acercarse. */
+function KeepExploring({ total }: { total: number | undefined }) {
+  return (
+    <Link to={{ name: 'catalog' }} data-vt-expand="expand" className="next-link group">
+      <span className="eyebrow">Sigue explorando</span>
+      <span className="next-title">
+        Catálogo de trámites <span aria-hidden="true">→</span>
+      </span>
+      <span className="next-sub">
+        Costos, plazos y requisitos de {total === undefined ? 'los' : `los ${String(total)}`}{' '}
+        procedimientos, ordenados por tema.
+      </span>
+      <span className="next-bar" aria-hidden="true">
+        <span />
+      </span>
+    </Link>
+  )
+}
+
 export function HomePage() {
   const { state } = useProcedures()
   const total = state.status === 'ready' ? state.procedures.length : undefined
@@ -314,7 +418,7 @@ export function HomePage() {
       <Hero />
       <Highlights total={total} />
       <div className={CONTAINER}>
-        <HousesBand className="text-ink-muted mx-auto mt-12 block h-auto w-full max-w-3xl" />
+        <ScrollHousesBand />
 
         <section aria-labelledby="temas">
           <SectionHeading
@@ -341,7 +445,11 @@ export function HomePage() {
           />
           <Popular />
         </section>
+      </div>
 
+      <HowItWorksTour />
+
+      <div className={CONTAINER}>
         <section aria-labelledby="antes-de-ir">
           <SectionHeading
             id="antes-de-ir"
@@ -390,7 +498,7 @@ export function HomePage() {
           <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {GALLERY.map((photo) => (
               <li key={photo.src}>
-                <figure className="group border-line bg-surface rounded-panel overflow-hidden border">
+                <figure className="reveal-photo group border-line bg-surface rounded-panel overflow-hidden border">
                   <div className="aspect-[4/3] overflow-hidden">
                     <img
                       src={photo.src}
@@ -410,7 +518,7 @@ export function HomePage() {
           </ul>
         </section>
 
-        <Townscape className="mx-auto mt-20 block h-auto w-full max-w-3xl" />
+        <KeepExploring total={total} />
       </div>
     </SiteLayout>
   )

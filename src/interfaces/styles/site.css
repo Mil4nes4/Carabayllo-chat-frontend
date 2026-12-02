@@ -20,12 +20,26 @@
       rgb(12 26 34 / 0.3)
     );
 }
+/* El carrusel cambia de foto con una cuña diagonal sobre la anterior, en lugar de un fundido. */
 .hero-slide {
   opacity: 0;
-  transition: opacity 1.4s ease;
+}
+.hero-slide[data-leaving='true'] {
+  opacity: 1;
+  z-index: 1;
 }
 .hero-slide[data-active='true'] {
   opacity: 1;
+  z-index: 2;
+  animation: hero-wedge 1.3s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes hero-wedge {
+  from {
+    clip-path: polygon(115% 0, 130% 0, 130% 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(-15% 0, 130% 0, 130% 100%, -30% 100%);
+  }
 }
 .hero-slide img {
   transform: scale(1.02);
@@ -48,6 +62,572 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-slide[data-active='true'] img {
     animation: none;
+  }
+}
+
+/* ---------- Portada editorial (ronda 7) ---------- */
+/* Título grande que entra palabra por palabra: cada palabra sube dentro de su máscara. */
+.hero-title {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1.04;
+}
+.hero-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0 0.04em 0.1em 0;
+  margin-bottom: -0.1em;
+}
+.hero-word > span {
+  display: inline-block;
+}
+.hero[data-enter] .hero-word > span {
+  animation: hero-word 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--k, 0) * 65ms + 180ms);
+}
+@keyframes hero-word {
+  from {
+    transform: translateY(108%);
+  }
+}
+/* La foto se abre en cuña desde la derecha. */
+.hero[data-enter] .hero-photo {
+  animation: hero-photo-open 1.25s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes hero-photo-open {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 112% 100%);
+  }
+  to {
+    clip-path: polygon(-12% 0, 100% 0, 100% 100%, 0% 100%);
+  }
+}
+/* «Continúa bajando»: una gota ámbar que baja por una línea fina. */
+.scroll-cue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.62);
+}
+.scroll-cue i {
+  position: relative;
+  width: 1px;
+  height: 28px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.3);
+}
+.scroll-cue i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -40%;
+  width: 1px;
+  height: 40%;
+  background: #f2c46d;
+  animation: scroll-cue-drop 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes scroll-cue-drop {
+  to {
+    top: 100%;
+  }
+}
+@media (max-width: 899px) {
+  .scroll-cue {
+    display: none;
+  }
+}
+/* Contador de trámites (sube de 0 al total). */
+.count {
+  margin-right: 2px;
+  font-size: 1.6em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+  vertical-align: -1px;
+}
+/* Etiqueta pequeña sobre un título, con una barrita ámbar. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* ---------- Recorrido «Cómo funciona» ---------- */
+/* Sin animaciones ligadas al scroll queda estático y completo. */
+.tour {
+  position: relative;
+  margin-top: 4.5rem;
+  border-block: 1px solid var(--line);
+  background: var(--paper);
+}
+.tour-sticky {
+  display: flex;
+  flex-direction: column;
+}
+.tour-head {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 1rem 3rem;
+  align-items: end;
+  padding-top: 2.5rem;
+  padding-bottom: 0.75rem;
+}
+.tour-title {
+  margin-top: 10px;
+  font-size: clamp(1.4rem, 2.3vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.tour-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.tour-step {
+  border-top: 2px solid var(--brand);
+  padding-top: 12px;
+}
+.tour-step b {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.tour-step b span {
+  margin-right: 6px;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+.tour-step p {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.tour-progress {
+  display: none;
+  grid-column: 1 / -1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+.tour-progress span,
+.next-bar span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  transform-origin: 0 50%;
+}
+.tour-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  height: clamp(220px, 36vw, 420px);
+  overflow: hidden;
+}
+.tour-art.line-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.tour-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 4px;
+  padding-bottom: 24px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.tour-route {
+  fill: none;
+  stroke: var(--brand-glow);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tour-marker {
+  transform: translate(370px, 166px);
+}
+.tour-marker circle {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+/* Detalle fino del paisaje: trazos más delgados y tenues; se atenúa en la vista alejada. */
+.line-art .fino {
+  stroke-width: 0.85;
+}
+.line-art .t.fino {
+  stroke-opacity: 0.7;
+}
+.line-art .d.fino {
+  stroke-opacity: 0.8;
+}
+.line-art .tenue {
+  stroke-width: 0.75;
+  stroke-opacity: 0.3;
+}
+.line-art .la-label {
+  fill: currentColor;
+  fill-opacity: 0.75;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.tour .la-detail {
+  opacity: 0.6;
+}
+@media (max-width: 899px) {
+  .tour-head {
+    grid-template-columns: 1fr;
+  }
+  .tour-steps {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .tour-step p {
+    display: none;
+  }
+}
+
+/* ---------- «Sigue explorando»: enlace grande al final de la portada ---------- */
+.next-link {
+  display: block;
+  margin-top: 5rem;
+  padding: 2.25rem 0 1.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+.next-title {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(2.2rem, 6.4vw, 5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  transition: color 120ms;
+}
+.next-title span {
+  display: inline-block;
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+.next-link:hover .next-title {
+  color: var(--brand);
+}
+.next-link:hover .next-title span {
+  transform: translateX(10px);
+}
+.next-sub {
+  display: block;
+  margin-top: 10px;
+  color: var(--ink-muted);
+}
+.next-bar {
+  display: block;
+  height: 2px;
+  margin-top: 22px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+@keyframes la-draw-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+ * Todo lo ligado al scroll solo existe si el navegador lo admite y no se pidió reducir el
+ * movimiento. Sin eso, la portada y el recorrido quedan estáticos y completos.
+ * (El atajo «animation» reinicia «animation-timeline»: por eso esta va siempre después.)
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Portada: la foto se queda atrás (parallax) y el texto se despide al bajar. */
+    .hero-slides {
+      animation: hero-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 560px;
+    }
+    @keyframes hero-parallax {
+      to {
+        translate: 0 110px;
+        scale: 1.08;
+      }
+    }
+    .hero-inner {
+      animation: hero-text-out linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 40px 460px;
+    }
+    @keyframes hero-text-out {
+      to {
+        translate: 0 -70px;
+        opacity: 0.1;
+      }
+    }
+
+    /* Revelados al entrar en pantalla (las tarjetas de tema no: así lo pidió Ariana). */
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    @keyframes reveal-up {
+      from {
+        opacity: 0;
+        translate: 0 56px;
+      }
+    }
+    .reveal-line {
+      animation: reveal-line linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    @keyframes reveal-line {
+      from {
+        opacity: 0;
+        translate: -28px 0;
+      }
+    }
+    .reveal-photo {
+      animation: reveal-photo linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    @keyframes reveal-photo {
+      from {
+        clip-path: inset(34% 10% 0 10% round 14px);
+        translate: 0 60px;
+      }
+    }
+    .reveal-photo img {
+      animation: reveal-zoom linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    @keyframes reveal-zoom {
+      from {
+        scale: 1.35;
+      }
+      to {
+        scale: 1;
+      }
+    }
+    .next-title {
+      animation: next-title linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+    @keyframes next-title {
+      from {
+        translate: -6% 0;
+        opacity: 0.2;
+      }
+    }
+    .next-bar span {
+      animation: fill-bar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+    @keyframes fill-bar {
+      from {
+        transform: scaleX(0);
+      }
+    }
+    /* La banda de casitas se dibuja con el scroll, de izquierda a derecha. */
+    .houses-scroll .line-art.draw :is(.t, .d, .a) {
+      stroke-dasharray: 1;
+      animation: la-draw-in linear both;
+      animation-delay: 0s;
+      animation-timeline: view();
+      animation-range: entry calc(var(--p, 0.5) * 40%) cover calc(38% + var(--p, 0.5) * 20%);
+    }
+
+    /* Recorrido: sección alta con una vista fija bajo la cabecera; la cámara viaja por el paisaje. */
+    .tour {
+      height: 340vh;
+      view-timeline: --tour block;
+    }
+    .tour-sticky {
+      position: sticky;
+      top: 4rem;
+      height: calc(100vh - 4rem);
+      height: calc(100svh - 4rem);
+      overflow: hidden;
+    }
+    .tour-progress {
+      display: block;
+    }
+    .tour-progress span {
+      animation: fill-bar linear both;
+      animation-timeline: --tour;
+      animation-range: contain 0% contain 100%;
+    }
+    .tour-view {
+      height: auto;
+    }
+    .tour-art.line-art {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: auto;
+      height: 88%;
+      translate: 0 -50%;
+      transform-origin: 0 78%;
+      animation: tour-camera linear both;
+      animation-timeline: --tour;
+      animation-range: contain 0% contain 100%;
+    }
+    @keyframes tour-camera {
+      0%,
+      6% {
+        transform: translateX(0) scale(var(--s0, 1.6));
+      }
+      36% {
+        transform: translateX(var(--tx1, -60%)) scale(var(--s0, 1.6));
+      }
+      66% {
+        transform: translateX(var(--tx2, -30%)) scale(var(--s0, 1.6));
+      }
+      94%,
+      100% {
+        transform: translateX(var(--tx3, 0)) scale(1);
+      }
+    }
+    /* Los trazos se dibujan al avanzar, según su posición horizontal (--p). */
+    .tour-art :is(.t, .d, .a):not(.la-river, .la-flag, .la-clock-hand, .la-mototaxi *) {
+      stroke-dasharray: 1;
+      animation: la-draw-in linear both;
+      animation-delay: 0s;
+      animation-timeline: --tour;
+      animation-range: entry 35% contain calc(var(--p, 0.5) * 34% + 2%);
+    }
+    .tour-art .la-label {
+      animation: label-in linear both;
+      animation-timeline: --tour;
+      animation-range: entry 35% contain calc(var(--p, 0.5) * 34% + 2%);
+    }
+    @keyframes label-in {
+      from {
+        opacity: 0;
+      }
+    }
+    .tour .la-detail {
+      animation: detail-far linear both;
+      animation-timeline: --tour;
+      animation-range: contain 66% contain 94%;
+    }
+    @keyframes detail-far {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0.6;
+      }
+    }
+    /* Un punto ámbar recorre la ruta de la casa al Palacio. */
+    .tour-art .tour-route {
+      stroke-dasharray: 1;
+      animation: la-draw-in linear both;
+      animation-timeline: --tour;
+      animation-range: contain 8% contain 64%;
+    }
+    .tour-marker {
+      animation: tour-marker linear both;
+      animation-timeline: --tour;
+      animation-range: contain 8% contain 64%;
+    }
+    @keyframes tour-marker {
+      0% {
+        transform: translate(40px, 166px);
+      }
+      3% {
+        transform: translate(40px, 176px);
+      }
+      97% {
+        transform: translate(370px, 176px);
+      }
+      100% {
+        transform: translate(370px, 166px);
+      }
+    }
+    /* Los tres pasos se resaltan por tramos. */
+    .tour-step {
+      animation: tour-step linear both;
+      animation-timeline: --tour;
+    }
+    .tour-step:nth-child(1) {
+      animation-name: tour-step-first;
+      animation-range: contain 0% contain 36%;
+    }
+    .tour-step:nth-child(2) {
+      animation-range: contain 32% contain 68%;
+    }
+    .tour-step:nth-child(3) {
+      animation-name: tour-step-last;
+      animation-range: contain 64% contain 100%;
+    }
+    @keyframes tour-step {
+      0% {
+        opacity: 0.3;
+        border-top-color: var(--line);
+      }
+      14%,
+      86% {
+        opacity: 1;
+        border-top-color: var(--brand);
+      }
+      100% {
+        opacity: 0.3;
+        border-top-color: var(--line);
+      }
+    }
+    @keyframes tour-step-first {
+      0%,
+      86% {
+        opacity: 1;
+        border-top-color: var(--brand);
+      }
+      100% {
+        opacity: 0.3;
+        border-top-color: var(--line);
+      }
+    }
+    @keyframes tour-step-last {
+      0% {
+        opacity: 0.3;
+        border-top-color: var(--line);
+      }
+      14%,
+      100% {
+        opacity: 1;
+        border-top-color: var(--brand);
+      }
+    }
   }
 }
 

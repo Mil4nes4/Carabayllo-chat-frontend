@@ -12,19 +12,31 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Fotos del distrito que se alternan detrás del texto de la portada. Se detiene al pasar el
- * cursor o al enfocar sus controles, y no avanza sola si se pidió reducir el movimiento.
+ * Fotos del distrito que se alternan detrás del texto de la portada. La foto nueva entra en cuña
+ * diagonal sobre la anterior. Se detiene al pasar el cursor o al enfocar sus controles, y no
+ * avanza sola si se pidió reducir el movimiento.
  */
 export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroPhoto[] }) {
-  const [active, setActive] = useState(0)
+  const [{ active, previous }, setSlides] = useState<{ active: number; previous?: number }>({
+    active: 0,
+  })
   const [paused, setPaused] = useState(prefersReducedMotion)
   const [hovered, setHovered] = useState(false)
   const photo = photos[active]
 
+  function show(index: number) {
+    setSlides((current) =>
+      current.active === index ? current : { active: index, previous: current.active },
+    )
+  }
+
   useEffect(() => {
     if (paused || hovered || photos.length < 2) return
     const timer = window.setInterval(() => {
-      setActive((index) => (index + 1) % photos.length)
+      setSlides((current) => ({
+        active: (current.active + 1) % photos.length,
+        previous: current.active,
+      }))
     }, INTERVAL_MS)
     return () => {
       window.clearInterval(timer)
@@ -42,23 +54,26 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
           setHovered(false)
         }}
       >
-        {photos.map((item, index) => (
-          <div
-            key={item.src}
-            className="hero-slide absolute inset-0 overflow-hidden"
-            data-active={index === active}
-            aria-hidden={index !== active}
-          >
-            <img
-              src={item.src}
-              alt={item.alt}
-              className="size-full object-cover"
-              style={{ objectPosition: item.position }}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-            />
-          </div>
-        ))}
+        <div className="hero-slides absolute inset-0">
+          {photos.map((item, index) => (
+            <div
+              key={item.src}
+              className="hero-slide absolute inset-0 overflow-hidden"
+              data-active={index === active}
+              data-leaving={index === previous}
+              aria-hidden={index !== active}
+            >
+              <img
+                src={item.src}
+                alt={item.alt}
+                className="size-full object-cover"
+                style={{ objectPosition: item.position }}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
       <div
@@ -79,7 +94,7 @@ export function HeroCarousel({ photos = HERO_PHOTOS }: { photos?: readonly HeroP
               aria-label={`Foto ${String(index + 1)}: ${item.place}`}
               aria-pressed={index === active}
               onClick={() => {
-                setActive(index)
+                show(index)
               }}
               className={cx(
                 'h-2 rounded-full transition-all duration-300',

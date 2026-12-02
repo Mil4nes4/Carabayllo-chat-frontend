@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { LineArt } from './LineArt'
 import { svg } from './svg-path'
+import { MototaxiTrim, TownscapeDetail, WheelSpokes } from './TownscapeDetail'
 
 const GROUND = 168
 
@@ -86,7 +87,7 @@ function chimneys(): ReactNode[] {
     })
 }
 
-function townHall(): ReactNode {
+function townHall(detailed: boolean): ReactNode {
   const px = 300
   const pw = 140
   const g = GROUND
@@ -113,7 +114,8 @@ function townHall(): ReactNode {
       <path className="a la-flag" d={svg`M${px + 70} ${g - 116} h14 v8 h-14`} />
       {[294, 446].map((x) => (
         <g key={x}>
-          <circle className="t" cx={x} cy={g - 14} r={5} />
+          {/* Con detalle, la copa redonda se cambia por follaje en trazos. */}
+          {!detailed && <circle className="t" cx={x} cy={g - 14} r={5} />}
           <path className="t" d={svg`M${x} ${g - 9} V${g}`} />
         </g>
       ))}
@@ -127,7 +129,7 @@ function river(): string {
   return d
 }
 
-function Mototaxi() {
+function Mototaxi({ detailed }: { detailed: boolean }) {
   const y = GROUND + 9
   return (
     <g className="la-mototaxi" data-static="">
@@ -144,21 +146,36 @@ function Mototaxi() {
         <path className="t" d={svg`M36 ${y - 12} L44 ${y - 4}`} />
         <path className="t" d={svg`M10 ${y - 26} h16 v8 h-16z`} />
         <path className="t" d={svg`M40 ${y - 22} a3 3 0 1 1 0.1 0`} />
+        {detailed && <MototaxiTrim y={y} />}
       </g>
       {[12, 44].map((wx) => (
         <g key={wx} className="la-wheel">
           <circle className="t f" cx={wx} cy={y - 3} r={5} />
           <path className="t" d={svg`M${wx - 5} ${y - 3} H${wx + 5}`} />
+          {detailed && <WheelSpokes x={wx} y={y} />}
         </g>
       ))}
     </g>
   )
 }
 
+export interface TownscapeProps {
+  className?: string | undefined
+  /** Se dibuja sola al aparecer (por defecto). Sin esto, la dibuja quien la usa (el recorrido). */
+  draw?: boolean | undefined
+  /**
+   * Detalle fino (rejas, tanques, columnas del Palacio, faroles, juncos…) para verlo de cerca en
+   * el recorrido «Cómo funciona». La bienvenida del asistente no lo usa.
+   */
+  detailed?: boolean | undefined
+  /** Trazos que se agregan encima del paisaje (la ruta del recorrido). */
+  children?: ReactNode
+}
+
 /** Paisaje de Carabayllo: cerros, casas, el palacio municipal, el río Chillón y un mototaxi. */
-export function Townscape({ className }: { className?: string }) {
+export function Townscape({ className, draw = true, detailed = false, children }: TownscapeProps) {
   return (
-    <LineArt draw step={0.045} viewBox="0 0 720 210" className={className}>
+    <LineArt draw={draw} step={0.045} viewBox="0 0 720 210" className={className}>
       <g className="la-sun">
         <circle className="a" cx={640} cy={38} r={13} />
         {Array.from({ length: 8 }, (_, i) => {
@@ -194,7 +211,7 @@ export function Townscape({ className }: { className?: string }) {
 
       {HOUSES.flatMap((h, i) => house(h, i))}
       {chimneys()}
-      {townHall()}
+      {townHall(detailed)}
 
       <path className="t" d={svg`M0 ${GROUND} H720`} />
       <path className="t suave" d={svg`M0 ${GROUND + 12} H720`} />
@@ -202,7 +219,9 @@ export function Townscape({ className }: { className?: string }) {
       <text x={712} y={GROUND + 24} textAnchor="end" fontSize={10} fill="var(--ink-muted)">
         río Chillón
       </text>
-      <Mototaxi />
+      {detailed && <TownscapeDetail />}
+      <Mototaxi detailed={detailed} />
+      {children}
     </LineArt>
   )
 }
