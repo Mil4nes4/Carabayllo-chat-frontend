@@ -14,6 +14,7 @@ import { Skeleton } from '@/interfaces/components/ui/Skeleton'
 import { Welcome } from '@/interfaces/components/Welcome'
 import { useMediaQuery } from '@/interfaces/hooks/useMediaQuery'
 import { motionAllowed } from '@/interfaces/motion/environment'
+import { usePanelCurtain } from '@/interfaces/motion/usePanelCurtain'
 import { navigate } from '@/interfaces/routing/routes'
 import { OfflineBanner } from '@/interfaces/site/SiteLayout'
 
@@ -35,6 +36,7 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
   const [isSidebarCollapsed, setSidebarCollapsed] = useState(false)
   // Con 96rem o más hay sitio para una columna con las fuentes de la respuesta en pantalla.
   const isWide = useMediaQuery('(min-width: 96rem)')
+  const { curtainRef, contentRef, play: switchPanel } = usePanelCurtain()
   const leaveTimer = useRef<number | undefined>(undefined)
   useEffect(
     () => () => {
@@ -85,15 +87,22 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
   }, [isSidebarOpen])
 
   function handleNew() {
-    chat.reset()
     closeSidebar()
+    // La consulta nueva llega desde arriba, como el botón que la crea.
+    switchPanel(false, () => {
+      chat.reset()
+    })
   }
 
   function handleSelect(conversation: ConversationSummary) {
     closeSidebar()
     // Al abrir una conversación guardada, el collage deja paso a ella sin animación.
     setCollage('off')
-    void chat.open(conversation)
+    // El telón sube si la conversación está más abajo en la lista que la actual, y baja si está
+    // más arriba.
+    const current = conversations.findIndex(({ id }) => id === chat.conversation?.id)
+    const target = conversations.findIndex(({ id }) => id === conversation.id)
+    switchPanel(current === -1 || target > current, () => chat.open(conversation))
   }
 
   async function handleDelete(conversation: ConversationSummary) {
@@ -141,76 +150,91 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
         />
 
         <OfflineBanner />
-        <div className="flex min-h-0 flex-1">
-          <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-            {collage !== 'off' && (
-              <div
-                key="collage"
-                className={
-                  collage === 'leaving' ? 'absolute inset-0 z-10 flex flex-col' : 'contents'
-                }
-              >
-                <CollageStart leaving={collage === 'leaving'} onAsk={askFromCollage} />
-              </div>
-            )}
-            {collage === 'on' ? null : chat.isLoadingHistory ? (
-              <div role="status" aria-label="Cargando conversación" className="flex-1 px-4 py-6">
-                <div className="mx-auto max-w-3xl space-y-4">
-                  <Skeleton className="ml-auto h-10 w-1/2" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                </div>
-              </div>
-            ) : showWelcome ? (
-              <Welcome
-                onPick={(question) => {
-                  void chat.send(question)
-                }}
-              />
-            ) : (
-              <MessageList
-                messages={chat.messages}
-                onRate={(key, stars) => {
-                  void chat.rate(key, stars)
-                }}
-                onFeedback={chat.sendFeedback}
-              />
-            )}
-
-            {chat.error && (
-              <div className="px-3 pb-3">
-                <ErrorNotice
-                  error={chat.error}
-                  onRetry={
-                    chat.canRetry
-                      ? () => {
-                          void chat.retry()
-                        }
-                      : undefined
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+          <div ref={contentRef} className="flex min-h-0 min-w-0 flex-1">
+            <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+              {collage !== 'off' && (
+                <div
+                  key="collage"
+                  className={
+                    collage === 'leaving' ? 'absolute inset-0 z-10 flex flex-col' : 'contents'
                   }
-                  onDismiss={chat.dismissError}
-                />
-              </div>
-            )}
-
-            <p role="status" className="sr-only">
-              {chat.announcement}
-            </p>
-
-            {collage === 'off' && (
-              <div className="composer-arrive shrink-0" data-arrive={fromCollage || undefined}>
-                <Composer
-                  isStreaming={chat.isStreaming}
-                  disabled={chat.isLoadingHistory}
-                  onSend={(question) => {
+                >
+                  <CollageStart leaving={collage === 'leaving'} onAsk={askFromCollage} />
+                </div>
+              )}
+              {collage === 'on' ? null : chat.isLoadingHistory ? (
+                <div role="status" aria-label="Cargando conversación" className="flex-1 px-4 py-6">
+                  <div className="mx-auto max-w-3xl space-y-4">
+                    <Skeleton className="ml-auto h-10 w-1/2" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                  </div>
+                </div>
+              ) : showWelcome ? (
+                <Welcome
+                  onPick={(question) => {
                     void chat.send(question)
                   }}
-                  onStop={chat.stop}
                 />
-              </div>
-            )}
-          </main>
-          {isWide && collage === 'off' && <SourcesColumn messages={chat.messages} />}
+              ) : (
+                <MessageList
+                  messages={chat.messages}
+                  onRate={(key, stars) => {
+                    void chat.rate(key, stars)
+                  }}
+                  onFeedback={chat.sendFeedback}
+                />
+              )}
+
+              {chat.error && (
+                <div className="px-3 pb-3">
+                  <ErrorNotice
+                    error={chat.error}
+                    onRetry={
+                      chat.canRetry
+                        ? () => {
+                            void chat.retry()
+                          }
+                        : undefined
+                    }
+                    onDismiss={chat.dismissError}
+                  />
+                </div>
+              )}
+
+              <p role="status" className="sr-only">
+                {chat.announcement}
+              </p>
+
+              {collage === 'off' && (
+                <div className="composer-arrive shrink-0" data-arrive={fromCollage || undefined}>
+                  <Composer
+                    isStreaming={chat.isStreaming}
+                    disabled={chat.isLoadingHistory}
+                    onSend={(question) => {
+                      void chat.send(question)
+                    }}
+                    onStop={chat.stop}
+                  />
+                </div>
+              )}
+            </main>
+            {isWide && collage === 'off' && <SourcesColumn messages={chat.messages} />}
+          </div>
+          {/* Telón de cerros al cambiar de conversación: solo cubre este panel. */}
+          <div ref={curtainRef} className="panel-curtain" aria-hidden="true">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="panel-curtain-ridge">
+              <path
+                className="panel-curtain-back"
+                d="M0 120V70L110 40 230 78 360 22 470 64 600 30 720 74 850 18 980 60 1100 26 1230 70 1340 38 1440 62V120Z"
+              />
+              <path
+                className="panel-curtain-front"
+                d="M0 120V92L140 60 260 96 400 52 540 98 660 66 800 104 930 58 1060 94 1190 62 1320 100 1440 76V120Z"
+              />
+            </svg>
+          </div>
         </div>
       </div>
     </div>

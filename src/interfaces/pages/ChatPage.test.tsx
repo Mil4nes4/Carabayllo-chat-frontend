@@ -137,6 +137,12 @@ describe('ChatPage', () => {
     await userEvent.click(item)
 
     expect(await screen.findByText('Requisitos guardados')).toBeInTheDocument()
+    // Tras el cambio, el foco queda en el último mensaje de la conversación abierta.
+    const log = screen.getByRole('log', { name: 'Conversación' })
+    await waitFor(() => {
+      expect(log.contains(document.activeElement)).toBe(true)
+    })
+    expect(document.activeElement).toHaveTextContent('Requisitos guardados')
   })
 
   it('shows the numbered sources of a conversation reopened from the history', async () => {

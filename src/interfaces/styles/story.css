@@ -1962,3 +1962,43 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
     transform: scaleX(0);
   }
 }
+
+/* ---------- Asistente: telón de cerros al cambiar de conversación ---------- */
+.panel-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  visibility: hidden;
+  pointer-events: none;
+  background: #173a3d;
+  transform: translateY(100%);
+}
+.panel-curtain[data-on] {
+  visibility: visible;
+}
+/* Cresta con dos siluetas en el borde que avanza. */
+.panel-curtain-ridge {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 4.5rem;
+  bottom: 100%;
+  margin-bottom: -1px;
+}
+.panel-curtain[data-rise='false'] .panel-curtain-ridge {
+  top: 100%;
+  bottom: auto;
+  margin-top: -1px;
+  transform: scaleY(-1);
+}
+.panel-curtain-back {
+  fill: #2b8077;
+}
+.panel-curtain-front {
+  fill: #173a3d;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-curtain {
+    display: none;
+  }
+}
