@@ -12,6 +12,7 @@
 @import './r9-comousar.css';
 @import './r9-404.css';
 @import './r9-portada.css';
+@import './r9-pie.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 /* Pantallas bajas en horizontal (celulares acostados, ventanas muy bajas): menos aire vertical. */

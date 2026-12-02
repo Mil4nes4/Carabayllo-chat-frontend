@@ -1,0 +1,162 @@
+/*
+ * Pie de página (ronda 9): horizonte de línea que se dibuja, bandera que ondea unas pocas veces,
+ * enlaces con subrayado que se dibuja (scaleX) y flecha, créditos que se despliegan y «Volver
+ * arriba» con anillo de avance (stroke-dashoffset). Solo se anima transform, opacity y el trazo.
+ */
+
+/* ---------- Horizonte ---------- */
+.footer-skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 3.5rem;
+  pointer-events: none;
+}
+.footer-skyline svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* La bandera ondea tres veces, ya dibujada, cada vez que el pie entra en pantalla (data-wave). */
+.footer-flag {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-footer[data-wave] .line-art:not([data-waiting]) .footer-flag {
+    animation: footer-flag 1.1s ease-in-out 2.2s 3;
+  }
+}
+@keyframes footer-flag {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: skewY(-8deg) scaleX(0.88);
+  }
+}
+
+/* ---------- Enlaces ---------- */
+.footer-link-text {
+  position: relative;
+}
+.footer-link-text::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s var(--fx-ease-out);
+}
+.footer-link:hover .footer-link-text::after,
+.footer-link:focus-visible .footer-link-text::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.footer-link-arrow {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.2s,
+    transform 0.3s var(--fx-ease-out);
+}
+.footer-link:hover .footer-link-arrow,
+.footer-link:focus-visible .footer-link-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Créditos ---------- */
+.photo-credits-chevron {
+  flex: none;
+  transition: transform 0.3s var(--fx-ease-out);
+}
+.photo-credits[open] .photo-credits-chevron {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-credits[open] .photo-credits-list {
+    animation: footer-credits-in 0.3s var(--fx-ease-out);
+  }
+}
+@keyframes footer-credits-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* ---------- Volver arriba ---------- */
+.back-to-top {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0.3rem 0.4rem 0.3rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  transition: border-color 0.2s;
+}
+.back-to-top:hover {
+  border-color: var(--line-strong);
+}
+.back-to-top-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+}
+.back-to-top-circle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.back-to-top-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.back-to-top-track {
+  stroke: var(--line);
+}
+.back-to-top-value {
+  stroke: var(--brand);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--sp, 0));
+}
+.back-to-top-arrow {
+  transition: transform 0.3s var(--fx-ease-out);
+}
+.back-to-top:hover .back-to-top-arrow {
+  transform: translateY(-2px);
+}
+/* Donde existe, el anillo lo llena el propio scroll de la página (sin script). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .back-to-top-value {
+      animation: back-to-top-fill linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes back-to-top-fill {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
