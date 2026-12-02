@@ -15,6 +15,7 @@ import {
   directionsUrl,
   OFFICES,
   PHONE,
+  OFFICES_ADDRESS_SOURCE,
   VIRTUAL_DESK_URL,
   type Office,
 } from '@/interfaces/site/offices'
@@ -94,6 +95,7 @@ export function OfficesPage() {
                   </div>
                 )}
                 <h2 className="text-2xl font-bold tracking-tight">{office.name}</h2>
+                {office.address && <p className="office-address">{office.address}</p>}
                 <dl className="mt-2 divide-y divide-white/20 text-[0.9375rem]">
                   {office.schedule.map(({ label, hours, days }) => {
                     const today = days.includes(now.getDay())
@@ -144,12 +146,15 @@ export function OfficesPage() {
               <span className="min-w-0">
                 <span className="office-action-label">Mesa de partes virtual</span>
                 <span className="office-action-value text-brand underline underline-offset-4">
-                  municarabayllo.gob.pe/
+                  web.municarabayllo.gob.pe/
                   <wbr />
-                  mesaparte
+                  servicios/
+                  <wbr />
+                  mesadepartesvirtual
                 </span>
                 <span className="office-action-hint">
-                  Presenta documentos en línea, a cualquier hora
+                  Documentos en PDF, de 00:00 a 23:59. Lo presentado en un día no laborable cuenta
+                  desde el primer día hábil siguiente
                   <span className="sr-only"> (se abre en una pestaña nueva)</span>
                 </span>
               </span>
@@ -196,8 +201,18 @@ export function OfficesPage() {
         </ul>
         <p className="text-ink-muted mt-6 text-xs leading-relaxed">
           Fuente: fichas del TUPA 2024 (Ordenanza 505-2024/MDC), sección «Sedes y horarios de
-          atención». Los horarios pueden cambiar; confirma antes de ir. «Abierto ahora» usa la hora
-          de tu dispositivo y no contempla feriados.
+          atención». Direcciones y mesa de partes virtual:{' '}
+          <a
+            href={OFFICES_ADDRESS_SOURCE}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="underline underline-offset-2"
+          >
+            portal de la Municipalidad
+            <span className="sr-only"> (se abre en una pestaña nueva)</span>
+          </a>
+          . Los horarios pueden cambiar; confirma antes de ir. «Abierto ahora» usa la hora de tu
+          dispositivo y no contempla feriados.
         </p>
       </div>
     </SiteLayout>

@@ -77,10 +77,13 @@ describe('day bar', () => {
   })
 
   it('offers directions only for offices with a known address', () => {
-    expect(directionsUrl(palace)).toBeUndefined()
-    expect(directionsUrl({ ...palace, address: 'Av. Ejemplo 123, Lima' })).toBe(
+    const bare = { id: palace.id, name: palace.name, schedule: [], openingMinutes: {} }
+    expect(directionsUrl(bare)).toBeUndefined()
+    expect(directionsUrl({ ...bare, address: 'Av. Ejemplo 123, Lima' })).toBe(
       'https://www.google.com/maps/dir/?api=1&destination=Av.%20Ejemplo%20123%2C%20Lima',
     )
+    expect(directionsUrl(palace)).toContain('T%C3%BApac+Amaru+1733')
+    expect(directionsUrl(stadium)).toContain('Estadio+Ricardo+Palma')
   })
 })
 
@@ -98,7 +101,14 @@ describe('offices page extras', () => {
     expect(
       screen.getAllByRole('img', { name: /^Hoy, martes, atiende de 08:00 a 17:30/ }),
     ).toHaveLength(2)
-    expect(screen.queryByRole('link', { name: /Cómo llegar/ })).toBeNull()
+    const directions = screen.getAllByRole('link', { name: /Cómo llegar/ })
+    expect(directions).toHaveLength(2)
+    expect(directions[0]).toHaveAccessibleName(/Palacio Municipal/)
+    expect(screen.getByText('Av. Túpac Amaru 1733, Carabayllo, Lima')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Mesa de partes virtual/ })).toHaveAttribute(
+      'href',
+      'https://web.municarabayllo.gob.pe/servicios/mesadepartesvirtual',
+    )
 
     expect(screen.getByRole('link', { name: /717-0500/ })).toHaveAttribute(
       'href',
@@ -110,7 +120,7 @@ describe('offices page extras', () => {
     expect(writeText).toHaveBeenCalledWith('mesadepartesvirtual@municarabayllo.gob.pe')
     expect(await screen.findByText('Correo copiado')).toHaveAttribute('aria-live', 'polite')
     // El correo solo se corta antes de la arroba o del dominio.
-    const mail = screen.getByRole('link', { name: /mesadepartesvirtual/ })
+    const mail = screen.getByRole('link', { name: /correo de mesa de partes/ })
     expect(mail.querySelectorAll('wbr')).toHaveLength(2)
   })
 })

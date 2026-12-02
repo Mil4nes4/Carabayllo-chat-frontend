@@ -1016,8 +1016,15 @@
   );
 }
 .office-card h2,
-.office-card dl {
+.office-card dl,
+.office-address {
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+/* Dirección de la sede (portal oficial), bajo el nombre. */
+.office-address {
+  margin-top: 0.15rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 0.9375rem;
 }
 /* La fila del día de hoy, resaltada. */
 .office-row[data-today] {
