@@ -118,6 +118,15 @@ describe('reference pages', () => {
     expect(screen.getByRole('navigation', { name: 'Sitio' })).toBeInTheDocument()
   })
 
+  it('links the sources page from the menu and marks it as current', () => {
+    renderAt('/fuentes')
+    const link = within(screen.getByRole('navigation', { name: 'Sitio' })).getByRole('link', {
+      name: 'Fuentes',
+    })
+    expect(link).toHaveAttribute('href', '/fuentes')
+    expect(link).toHaveAttribute('aria-current', 'page')
+  })
+
   it('marks the current section in the menu', () => {
     renderAt('/sedes')
     expect(

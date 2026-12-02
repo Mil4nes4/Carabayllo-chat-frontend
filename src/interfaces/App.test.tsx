@@ -24,6 +24,10 @@ describe('App', () => {
       'href',
       '/tramites?tema=Construcci%C3%B3n',
     )
+    expect(screen.getByRole('link', { name: 'Ver las fuentes oficiales' })).toHaveAttribute(
+      'href',
+      '/fuentes',
+    )
   })
 
   it('shows the municipality header and the history sidebar on /chat', async () => {

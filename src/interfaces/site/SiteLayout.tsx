@@ -25,6 +25,9 @@ const NAV: readonly {
   { section: 'catalog', label: 'Trámites', route: { name: 'catalog' } },
   { section: 'offices', label: 'Sedes y horarios', route: { name: 'offices' }, secondary: true },
   { section: 'how-to', label: 'Cómo usar', route: { name: 'how-to' }, secondary: true },
+  // Desde lg, como los demás secundarios: en pantallas angostas no cabe sin volver a encimar la
+  // cabecera; ahí se llega desde la portada («Ver las fuentes oficiales») y el pie de página.
+  { section: 'sources', label: 'Fuentes', route: { name: 'sources' }, secondary: true },
 ]
 
 function SiteHeader({ current }: { current: SiteSection | undefined }) {
@@ -33,7 +36,7 @@ function SiteHeader({ current }: { current: SiteSection | undefined }) {
       <div className={cx(CONTAINER, 'flex h-16 items-center gap-1 sm:gap-2')}>
         <Link
           to={{ name: 'home' }}
-          className="rounded-control mr-1 flex shrink-0 items-center gap-2.5 py-1 pr-2 sm:mr-3"
+          className="rounded-control mr-1 flex shrink-0 items-center gap-2.5 py-1 pr-0 min-[400px]:pr-2 sm:mr-3"
           aria-label="Carabayllo, trámites municipales: ir al inicio"
         >
           <Isotype className="size-8" />
@@ -49,7 +52,7 @@ function SiteHeader({ current }: { current: SiteSection | undefined }) {
               to={route}
               aria-current={current === section ? 'page' : undefined}
               className={cx(
-                'rounded-control text-ink-muted hover:bg-sunken hover:text-ink px-3 py-2 text-sm whitespace-nowrap transition-colors',
+                'rounded-control text-ink-muted hover:bg-sunken hover:text-ink px-2 py-2 text-sm whitespace-nowrap transition-colors min-[400px]:px-3',
                 'aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand aria-[current=page]:font-medium',
                 secondary && 'hidden lg:inline-block',
                 wide && 'hidden sm:inline-block',
@@ -64,11 +67,12 @@ function SiteHeader({ current }: { current: SiteSection | undefined }) {
           <ThemeToggle />
           <Link
             to={{ name: 'chat' }}
-            className="bg-action text-on-action hover:bg-action-hover rounded-control ml-1 inline-flex h-10 items-center gap-2 px-3 text-sm font-medium transition-colors sm:px-4"
+            className="bg-action text-on-action hover:bg-action-hover rounded-control inline-flex h-10 items-center gap-2 px-3 text-sm font-medium transition-colors min-[400px]:ml-1 sm:px-4"
           >
             <MessageSquareText size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span className="hidden md:inline">Preguntar al asistente</span>
-            <span className="md:hidden">Preguntar</span>
+            {/* Entre lg y xl el menú suma «Fuentes»: el botón usa la etiqueta corta para no partirse. */}
+            <span className="hidden md:inline lg:hidden xl:inline">Preguntar al asistente</span>
+            <span className="md:hidden lg:inline xl:hidden">Preguntar</span>
           </Link>
         </div>
       </div>

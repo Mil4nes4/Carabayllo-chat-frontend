@@ -236,6 +236,12 @@ function Highlights({ total }: { total: number | undefined }) {
           title="Respuestas con fuente"
         >
           Cada dato indica la norma y la página de donde sale.
+          <Link
+            to={{ name: 'sources' }}
+            className="text-brand hover:text-brand-hover mt-1 flex items-center gap-1.5 font-medium"
+          >
+            Ver las fuentes oficiales <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </Highlight>
         <Highlight
           icon={<ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />}
