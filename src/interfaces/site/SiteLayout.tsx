@@ -29,7 +29,7 @@ const NAV: readonly {
 
 function SiteHeader({ current }: { current: SiteSection | undefined }) {
   return (
-    <header className="border-line bg-paper sticky top-0 z-30 border-b">
+    <header className="site-header border-line bg-paper sticky top-0 z-30 border-b">
       <div className={cx(CONTAINER, 'flex h-16 items-center gap-1 sm:gap-2')}>
         <Link
           to={{ name: 'home' }}
@@ -168,7 +168,7 @@ function SiteFooter() {
 /** Estructura de las páginas públicas: cabecera con menú, aviso sin conexión, contenido y pie. */
 export function SiteLayout({ current, children }: { current?: SiteSection; children: ReactNode }) {
   return (
-    <div className="bg-paper flex min-h-dvh flex-col">
+    <div data-screen className="bg-paper flex min-h-dvh flex-col">
       <a
         href="#contenido"
         className="bg-action text-on-action rounded-control sr-only z-50 px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -195,7 +195,7 @@ export function PageHeading({ title, lead }: { title: ReactNode; lead?: ReactNod
   )
 }
 
-/** Encabezado de sección con subtítulo y un enlace opcional a la derecha. */
+/** Encabezado de sección con subtítulo y un enlace opcional a la derecha. Sube al entrar en pantalla. */
 export function SectionHeading({
   id,
   title,
@@ -208,7 +208,7 @@ export function SectionHeading({
   action?: ReactNode
 }) {
   return (
-    <div className="mt-16 mb-6 flex flex-col gap-3 md:mt-20 md:flex-row md:items-end md:justify-between md:gap-6">
+    <div className="reveal mt-16 mb-6 flex flex-col gap-3 md:mt-20 md:flex-row md:items-end md:justify-between md:gap-6">
       <div>
         <h2 id={id} className="text-2xl font-semibold tracking-tight">
           {title}

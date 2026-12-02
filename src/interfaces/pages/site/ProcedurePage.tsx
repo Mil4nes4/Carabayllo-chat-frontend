@@ -155,7 +155,10 @@ function ProcedureDetail({ procedure }: { procedure: Procedure }) {
           {procedure.topic}
         </Link>
       </nav>
-      <h1 className="mt-3 text-2xl leading-tight font-semibold tracking-tight text-balance md:text-3xl">
+      <h1
+        data-vt-share-target="tram-titulo"
+        className="mt-3 w-fit max-w-full text-2xl leading-tight font-semibold tracking-tight text-balance md:text-3xl"
+      >
         {procedure.name}
       </h1>
       <p className="mt-3 flex flex-wrap gap-1.5 text-xs">

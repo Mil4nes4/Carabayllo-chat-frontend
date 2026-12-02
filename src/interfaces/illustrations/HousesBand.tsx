@@ -142,10 +142,25 @@ function buildBand(): ReactNode[] {
 
 const BAND = buildBand()
 
-/** Banda de casitas y árboles con el palacio municipal al centro. */
-export function HousesBand({ className }: { className?: string }) {
+/**
+ * Banda de casitas y árboles con el palacio municipal al centro. Con `draw={false}` no se dibuja
+ * sola: la dibuja quien la usa (el telón de marca).
+ */
+export function HousesBand({
+  className,
+  draw = true,
+}: {
+  className?: string | undefined
+  draw?: boolean | undefined
+}) {
   return (
-    <LineArt draw step={0.035} delay={0.2} viewBox={svg`0 0 ${WIDTH} 96`} className={className}>
+    <LineArt
+      draw={draw}
+      step={0.035}
+      delay={0.2}
+      viewBox={svg`0 0 ${WIDTH} 96`}
+      className={className}
+    >
       {BAND}
     </LineArt>
   )

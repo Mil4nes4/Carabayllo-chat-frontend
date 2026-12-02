@@ -8,6 +8,10 @@ export type ProceduresState =
   | { readonly status: 'ready'; readonly procedures: readonly Procedure[] }
   | { readonly status: 'error' }
 
+// Catálogo ya cargado por cada servicio: al volver a una pantalla se pinta en el acto (sin el
+// esqueleto de carga), así la transición captura la pantalla completa.
+const loaded = new WeakMap<object, readonly Procedure[]>()
+
 /** Carga el catálogo del TUPA (una sola vez por sesión) y permite reintentar si falla. */
 export function useProcedures(): { state: ProceduresState; retry: () => void } {
   const { browseProcedures } = useServices()
@@ -18,6 +22,7 @@ export function useProcedures(): { state: ProceduresState; retry: () => void } {
     let active = true
     browseProcedures.all().then(
       (procedures) => {
+        loaded.set(browseProcedures, procedures)
         if (active) setResult({ attempt, state: { status: 'ready', procedures } })
       },
       () => {
@@ -33,6 +38,12 @@ export function useProcedures(): { state: ProceduresState; retry: () => void } {
     setAttempt((n) => n + 1)
   }, [])
 
-  const state: ProceduresState = result?.attempt === attempt ? result.state : { status: 'loading' }
+  const cached = loaded.get(browseProcedures)
+  const state: ProceduresState =
+    result?.attempt === attempt
+      ? result.state
+      : cached
+        ? { status: 'ready', procedures: cached }
+        : { status: 'loading' }
   return { state, retry }
 }

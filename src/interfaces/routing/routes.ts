@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
+import { changeScreen } from '@/interfaces/motion/change-screen'
+
 /** Pantallas de la aplicación. La URL es la única fuente de verdad de la pantalla activa. */
 export type Route =
   | { readonly name: 'home' }
@@ -77,27 +79,113 @@ export function routeHref(route: Route): string {
 
 const NAVIGATION_EVENT = 'carabayllo:navigate'
 
-function subscribe(callback: () => void) {
-  window.addEventListener('popstate', callback)
-  window.addEventListener(NAVIGATION_EVENT, callback)
-  return () => {
-    window.removeEventListener('popstate', callback)
-    window.removeEventListener(NAVIGATION_EVENT, callback)
-  }
-}
-
 function currentLocation() {
   return window.location.pathname + window.location.search
 }
 
-/** Cambia de pantalla sin recargar. `replace` evita dejar la URL actual en el historial. */
-export function navigate(to: Route | string, { replace = false } = {}) {
-  const href = typeof to === 'string' ? to : routeHref(to)
-  if (href === currentLocation()) return
-  if (replace) window.history.replaceState(null, '', href)
-  else window.history.pushState(null, '', href)
+function routeOf(href: string): Route {
+  const url = new URL(href, window.location.origin)
+  return parseRoute(url.pathname, url.search)
+}
+
+// Última ubicación que se mostró: al pulsar Atrás, la URL ya cambió y hace falta saber de dónde se
+// viene para elegir la transición.
+let shownLocation: string | undefined
+
+function announce(href: string) {
+  shownLocation = href
   window.dispatchEvent(new Event(NAVIGATION_EVENT))
-  if (!replace) window.scrollTo({ top: 0 })
+}
+
+/* ---------- Posición de lectura ---------- */
+
+function scrollOf(state: unknown): number | undefined {
+  if (typeof state !== 'object' || state === null || !('scrollY' in state)) return undefined
+  return typeof state.scrollY === 'number' ? state.scrollY : undefined
+}
+
+/** Guarda en la entrada actual del historial hasta dónde se había leído. */
+function rememberScroll() {
+  const state: unknown = window.history.state
+  const base = typeof state === 'object' && state !== null ? state : {}
+  window.history.replaceState({ ...base, scrollY: window.scrollY }, '')
+}
+
+/* ---------- Botones Atrás y Adelante del navegador ---------- */
+
+function handlePopState(event: PopStateEvent) {
+  const toHref = currentLocation()
+  const fromHref = shownLocation ?? toHref
+  const scrollY = scrollOf(event.state)
+  changeScreen({ from: routeOf(fromHref), to: routeOf(toHref), fromHref, toHref }, () => {
+    announce(toHref)
+    // Al volver se recupera la posición de lectura (por ejemplo, de la ficha al catálogo).
+    window.scrollTo({ top: scrollY ?? 0 })
+  })
+}
+
+let subscribers = 0
+
+function subscribe(callback: () => void) {
+  if (subscribers++ === 0) {
+    shownLocation = currentLocation()
+    // La posición de lectura la recupera el propio sitio, dentro de la transición.
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+    window.addEventListener('popstate', handlePopState)
+  }
+  window.addEventListener(NAVIGATION_EVENT, callback)
+  return () => {
+    window.removeEventListener(NAVIGATION_EVENT, callback)
+    if (--subscribers === 0) window.removeEventListener('popstate', handlePopState)
+  }
+}
+
+export interface NavigateOptions {
+  /** No deja la URL actual en el historial. */
+  readonly replace?: boolean | undefined
+  /** Elemento pulsado (enlace, tarjeta, fila o formulario): de él sale la animación. */
+  readonly origin?: Element | null | undefined
+  /** Cambio dentro de una lista (filtro del catálogo): las filas viajan a su nuevo lugar. */
+  readonly list?: boolean | undefined
+  /** Pregunta escrita en la portada: se muestra en el telón al pasar al asistente. */
+  readonly quote?: string | undefined
+}
+
+/**
+ * Cambia de pantalla sin recargar, con la transición que corresponda (ver `change-screen.ts`).
+ * `replace` sin otra opción solo corrige la URL: no anima ni deja la URL actual en el historial.
+ */
+export function navigate(to: Route | string, options: NavigateOptions = {}) {
+  const href = typeof to === 'string' ? to : routeHref(to)
+  const fromHref = currentLocation()
+  if (href === fromHref) return
+  const { replace = false } = options
+  const commit = () => {
+    if (replace) {
+      window.history.replaceState(window.history.state, '', href)
+    } else {
+      rememberScroll()
+      window.history.pushState(null, '', href)
+    }
+    announce(href)
+    if (!replace) window.scrollTo({ top: 0 })
+  }
+  if (replace && !options.list) {
+    commit()
+    return
+  }
+  changeScreen(
+    {
+      from: routeOf(fromHref),
+      to: routeOf(href),
+      fromHref,
+      toHref: href,
+      origin: options.origin,
+      list: options.list,
+      quote: options.quote,
+    },
+    commit,
+  )
 }
 
 /** Ruta activa; se actualiza con `navigate` y con los botones atrás/adelante del navegador. */

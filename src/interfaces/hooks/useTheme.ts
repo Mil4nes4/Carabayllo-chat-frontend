@@ -47,6 +47,8 @@ export function useTheme(): { theme: Theme; toggleTheme: () => void } {
     } catch {
       // Sin almacenamiento disponible: el cambio vale solo para esta sesión.
     }
+    // Se aplica en el acto (no solo en el efecto) para que la transición capture el tema nuevo.
+    document.documentElement.dataset.theme = next
     setChosen(next)
   }, [theme])
 

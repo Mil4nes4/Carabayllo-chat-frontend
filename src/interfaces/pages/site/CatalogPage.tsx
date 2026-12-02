@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import {
   searchProcedures,
@@ -11,6 +12,7 @@ import { Button } from '@/interfaces/components/ui/Button'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
 import { EmptyDrawerArt } from '@/interfaces/illustrations/StateArt'
+import { changeList } from '@/interfaces/motion/change-screen'
 import { AMENDMENT_LABEL, formatFee, formatTerm } from '@/interfaces/procedures/format'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
@@ -30,6 +32,8 @@ function ProcedureCard({ procedure }: { procedure: Procedure }) {
   return (
     <Link
       to={{ name: 'procedure', code: procedure.code }}
+      data-vt-expand="dossier"
+      data-vt-item={procedure.code}
       className="border-line bg-surface rounded-panel hover:border-line-strong flex h-full flex-col gap-2.5 p-4 transition-colors"
     >
       <span className="flex flex-wrap gap-1.5">
@@ -54,7 +58,9 @@ function ProcedureCard({ procedure }: { procedure: Procedure }) {
           </span>
         )}
       </span>
-      <span className="line-clamp-3 leading-snug font-medium">{procedure.name}</span>
+      <span className="line-clamp-3 leading-snug font-medium">
+        <span data-vt-share="tram-titulo">{procedure.name}</span>
+      </span>
       <span className="text-ink-muted mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums">
         <span>
           Costo <b className="text-ink font-semibold">{formatFee(procedure)}</b>
@@ -84,9 +90,19 @@ function Catalog({
   const removedCount = procedures.filter((p) => p.amendment === 'removed').length
   const results = searchProcedures(procedures, { text: query, topic, hideRemoved, order })
 
+  // Al cambiar el tema, el orden o «Ocultar eliminados», cada fila viaja a su nuevo lugar.
   function chooseTopic(next: string | undefined) {
     setVisible(PAGE_SIZE)
-    navigate(next ? { name: 'catalog', topic: next } : { name: 'catalog' }, { replace: true })
+    navigate(next ? { name: 'catalog', topic: next } : { name: 'catalog' }, {
+      replace: true,
+      list: true,
+    })
+  }
+
+  function rearrange(update: () => void) {
+    changeList(() => {
+      flushSync(update)
+    })
   }
 
   const summary = [
@@ -121,7 +137,10 @@ function Catalog({
           id="orden"
           value={order}
           onChange={(event) => {
-            setOrder(event.target.value as ProcedureOrder)
+            const next = event.target.value as ProcedureOrder
+            rearrange(() => {
+              setOrder(next)
+            })
           }}
           className="border-line-strong bg-surface rounded-control border px-3 py-2 text-sm"
         >
@@ -158,7 +177,10 @@ function Catalog({
           type="checkbox"
           checked={hideRemoved}
           onChange={(event) => {
-            setHideRemoved(event.target.checked)
+            const next = event.target.checked
+            rearrange(() => {
+              setHideRemoved(next)
+            })
           }}
           className="accent-brand size-4"
         />

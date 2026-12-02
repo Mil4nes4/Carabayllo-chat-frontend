@@ -1,3 +1,9 @@
+import { useEffect, useLayoutEffect, useRef } from 'react'
+
+import { trackPointer } from '@/interfaces/motion/change-screen'
+import { Curtain } from '@/interfaces/motion/Curtain'
+import { focusScreenTitle } from '@/interfaces/motion/focus'
+import { screenLayer } from '@/interfaces/motion/screen-transition'
 import { ChatPage } from '@/interfaces/pages/ChatPage'
 import { CatalogPage } from '@/interfaces/pages/site/CatalogPage'
 import { HomePage } from '@/interfaces/pages/site/HomePage'
@@ -36,11 +42,40 @@ function Screen({ route }: { route: Route }) {
   }
 }
 
+/**
+ * Al cambiar de pantalla, si el foco quedó en un elemento que ya no existe (el enlace pulsado),
+ * pasa al título de la pantalla nueva: así lo anuncian los lectores de pantalla y el teclado sigue
+ * desde ahí. Se mira solo la ruta, no los parámetros (un filtro del catálogo no mueve el foco).
+ */
+function useFocusOnScreenChange(screen: string) {
+  const first = useRef(true)
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    if (focusScreenTitle()) return
+    // La pantalla aún carga (sin título): se reintenta unos cuadros más.
+    let tries = 0
+    let frame = requestAnimationFrame(function retry() {
+      if (!focusScreenTitle() && ++tries < 30 && !document.querySelector('h1')) {
+        frame = requestAnimationFrame(retry)
+      }
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
+  }, [screen])
+}
+
 export function App({ services }: { services: Services }) {
   const route = useRoute()
+  useFocusOnScreenChange(route.name === 'procedure' ? `procedure:${route.code}` : route.name)
+  useEffect(trackPointer, [])
   return (
     <ServicesProvider services={services}>
       <Screen route={route} />
+      <Curtain assistant={screenLayer(route) === 'assistant'} />
     </ServicesProvider>
   )
 }

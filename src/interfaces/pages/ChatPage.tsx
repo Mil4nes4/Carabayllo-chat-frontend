@@ -59,7 +59,7 @@ export function ChatPage({ initialQuestion }: { initialQuestion?: string | undef
   const showWelcome = chat.messages.length === 0 && !chat.isLoadingHistory
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div data-screen className="flex h-dvh overflow-hidden">
       <a
         href="#question"
         className="bg-action text-on-action rounded-control sr-only z-50 px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
