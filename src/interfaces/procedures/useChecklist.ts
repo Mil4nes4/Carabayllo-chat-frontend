@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
 
+import { checklistProgress } from './detail-effects'
+
 const KEY_PREFIX = 'carabayllo-chat:checklist:'
 
 function read(code: string, size: number): boolean[] {
@@ -30,6 +32,5 @@ export function useChecklist(code: string, size: number) {
     [checked, code],
   )
 
-  const done = checked.filter(Boolean).length
-  return { checked, toggle, done, total: size }
+  return { checked, toggle, ...checklistProgress(checked) }
 }

@@ -99,6 +99,11 @@ export function nextChange(office: Office, now: Date): string | undefined {
   return undefined
 }
 
+/** Estado de una sede ahora mismo y su próximo cambio («Cierra en…», «Abre…»). */
+export function officeStatus(office: Office, now: Date): { open: boolean; next: string } {
+  return { open: isOpen(office, now), next: nextChange(office, now) ?? '' }
+}
+
 /** Enlace de Google Maps para llegar a una sede, solo si tiene dirección. */
 export function directionsUrl(office: Office): string | undefined {
   if (!office.address) return undefined
