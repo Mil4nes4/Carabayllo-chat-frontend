@@ -6,6 +6,7 @@
 @import './story.css';
 @import './fx.css';
 @import './r9-ficha.css';
+@import './r9-catalogo.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 /* Pantallas bajas en horizontal (celulares acostados, ventanas muy bajas): menos aire vertical. */

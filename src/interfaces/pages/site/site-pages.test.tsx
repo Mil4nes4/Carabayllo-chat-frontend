@@ -57,10 +57,9 @@ describe('catalog page', () => {
     await userEvent.type(screen.getByRole('searchbox'), 'licencia de pesca')
 
     expect(await screen.findByRole('heading', { name: 'No encontramos trámites' })).toBeVisible()
-    const links = screen.getAllByRole('link', { name: /^Preguntar al asistente$/ })
-    expect(links.map((link) => link.getAttribute('href'))).toContain(
-      '/chat?pregunta=licencia+de+pesca',
-    )
+    expect(
+      screen.getByRole('link', { name: 'Preguntar al asistente por «licencia de pesca»' }),
+    ).toHaveAttribute('href', '/chat?pregunta=licencia+de+pesca')
   })
 
   it('lets the person retry when the data fails to load', async () => {

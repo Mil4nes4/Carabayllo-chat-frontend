@@ -1,4 +1,7 @@
 // Generado a partir del prototipo de interfaz (ilustraciones de estados y páginas de ayuda).
+import { cx } from '@/interfaces/components/ui/cx'
+
+import { useDrawerOpening } from './drawer'
 import { LineArt } from './LineArt'
 
 /** Espera: la lupa recorre los documentos. */
@@ -19,13 +22,39 @@ export function SearchingDocumentsArt({ className }: { className?: string }) {
   )
 }
 
-/** Búsqueda sin resultados: un archivador vacío. */
+/**
+ * Búsqueda sin resultados: un archivador cuyo cajón de arriba se abre al acercar el cursor
+ * (con táctil, al verse) y del que sale una polilla. Decorativo.
+ */
 export function EmptyDrawerArt({ className }: { className?: string }) {
+  const drawer = useDrawerOpening()
   return (
-    <LineArt draw viewBox="0 0 24 24" className={className}>
-      <circle cx="11" cy="11" r="6" />
-      <path d="m20 20-4.5-4.5" />
-    </LineArt>
+    <div ref={drawer} aria-hidden="true" className={cx('la-cabinet', className)}>
+      <LineArt draw viewBox="0 0 220 140" className="block h-auto w-full">
+        <path className="t" d="M30 134 H190" />
+        <path className="t f" d="M70 30 H150 V134 H70 Z" />
+        <path className="t suave" d="M78 38 H142 V66 H78 Z" />
+        <path className="t" d="M78 72 H142 V100 H78 Z M78 106 H142 V128 H78 Z" />
+        <path className="d" d="M102 86 H118 M102 117 H118" />
+        <g className="la-cabinet-drawer">
+          <path className="t la-cabinet-front" d="M78 38 H142 V66 H78 Z" />
+          <path className="d" d="M102 52 H118" />
+        </g>
+        <g className="la-cabinet-moth">
+          <g transform="translate(150 34)">
+            {/* El aleteo va en un grupo: en el trazo pisaría la animación que lo dibuja. */}
+            <g className="la-cabinet-wing">
+              <path className="t" d="M0 0 C-5 -7 -11 -3 -7 2 Z" strokeWidth="1.2" />
+            </g>
+            <g className="la-cabinet-wing">
+              <path className="t" d="M0 0 C5 -7 11 -3 7 2 Z" strokeWidth="1.2" />
+            </g>
+            <path className="a" d="M0 -2 V3" strokeWidth="1.4" />
+          </g>
+        </g>
+        <path className="a la-cabinet-dust" d="M162 22 l3 -5 M168 26 l5 -2" strokeWidth="1.4" />
+      </LineArt>
+    </div>
   )
 }
 

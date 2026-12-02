@@ -1,0 +1,294 @@
+/*
+ * Catálogo de trámites (ronda 9): indicador que se desliza bajo la píldora activa, filas con luz
+ * de borde compartida y «Ver ficha →», resaltado de lo buscado, filas que entran escalonadas y
+ * estados con carácter (cargando, sin resultados con archivador y polilla, error con cable que
+ * se sacude). Solo se animan transform, opacity y trazos SVG; los bucles son finitos o van en
+ * elementos HTML (los resuelve el compositor).
+ */
+
+/* ---------- Píldoras de tema ---------- */
+.r9-pill-indicator {
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .r9-pill[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Buscador: la lupa se inclina al enfocar ---------- */
+.r9-search svg {
+  transition:
+    rotate 0.4s var(--fx-ease-out),
+    color 0.2s;
+}
+.r9-search:focus-within svg {
+  color: var(--brand);
+  rotate: -12deg;
+}
+
+/* ---------- Filas ---------- */
+.r9-row {
+  transition:
+    border-color 0.2s,
+    translate 0.35s var(--fx-ease-out),
+    box-shadow 0.35s;
+}
+.r9-row-name {
+  transition: color 0.2s;
+}
+.r9-row:hover .r9-row-name {
+  color: var(--brand);
+}
+.r9-row-see {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--brand);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.r9-row-arrow {
+  display: inline-block;
+  transition: translate 0.35s var(--fx-ease-out);
+}
+.r9-row:hover .r9-row-arrow {
+  translate: 3px 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .r9-row:hover {
+    translate: 0 -2px;
+    box-shadow: var(--elevation);
+  }
+  .r9-row-see {
+    opacity: 0;
+    translate: -6px 0;
+    transition:
+      opacity 0.25s,
+      translate 0.35s var(--fx-ease-out);
+  }
+  .r9-row:hover .r9-row-see,
+  .r9-row:focus-visible .r9-row-see {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Lo que coincide con la búsqueda: subrayado ámbar que se extiende de izquierda a derecha. */
+.r9-mark {
+  position: relative;
+  background: transparent;
+  color: inherit;
+  padding-inline: 1px;
+}
+.r9-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .r9-mark::before {
+    animation: r9-mark-in 0.5s var(--fx-ease-out) both;
+  }
+}
+@keyframes r9-mark-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (forced-colors: active) {
+  .r9-mark {
+    background: Mark;
+    color: MarkText;
+  }
+}
+
+/* Al buscar, las filas que llegan entran escalonadas (solo las 12 primeras). */
+@media (prefers-reduced-motion: no-preference) {
+  .r9-rows-enter > li:nth-child(-n + 12) {
+    animation: r9-row-in 0.5s var(--fx-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+}
+@keyframes r9-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---------- Cargando ---------- */
+.r9-dots i {
+  display: inline-block;
+  width: 0.3rem;
+  height: 0.3rem;
+  margin-left: 0.15rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .r9-dots i {
+    animation: r9-dot 1.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.15s);
+  }
+}
+@keyframes r9-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.r9-skeleton {
+  position: relative;
+  overflow: hidden;
+  height: 8.5rem;
+  border-radius: var(--radius-panel, 1rem);
+  background: var(--sunken);
+}
+.r9-skeleton i {
+  position: absolute;
+  left: 1rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line-strong) 25%, transparent);
+}
+.r9-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--surface) 70%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .r9-skeleton::after {
+    animation: r9-shine 1.5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+}
+@keyframes r9-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- Sin resultados: archivador ---------- */
+.la-cabinet .la-cabinet-front {
+  fill: var(--surface);
+}
+.la-cabinet-drawer {
+  transform: translateX(calc(var(--open, 0) * 26px));
+  transition: transform 0.5s var(--fx-ease-out);
+}
+.la-cabinet.is-moving .la-cabinet-drawer {
+  transition: transform 0.15s linear;
+}
+.la-cabinet-moth {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.la-cabinet.is-open .la-cabinet-moth {
+  opacity: 1;
+}
+/* La polilla da tres vueltas y se posa (un bucle infinito en SVG costaría en el hilo principal). */
+@media (prefers-reduced-motion: no-preference) {
+  .la-cabinet.is-open .la-cabinet-moth {
+    animation: la-cabinet-moth 2.8s ease-in-out 3;
+  }
+  .la-cabinet.is-open .la-cabinet-wing {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: la-cabinet-flap 0.18s ease-in-out 46 alternate;
+  }
+}
+@keyframes la-cabinet-moth {
+  25% {
+    transform: translate(10px, -14px);
+  }
+  50% {
+    transform: translate(22px, -8px);
+  }
+  75% {
+    transform: translate(30px, -22px);
+  }
+}
+@keyframes la-cabinet-flap {
+  to {
+    transform: scaleY(0.3);
+  }
+}
+
+.r9-suggestion {
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    translate 0.3s var(--fx-ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .r9-suggestion:hover {
+    translate: 0 -2px;
+  }
+}
+
+/* ---------- Error: el cable se sacude unas veces y se queda quieto ---------- */
+.r9-failure-art .la-cable-a,
+.r9-failure-art .la-cable-b {
+  animation-iteration-count: 4;
+}
+.r9-failure-art .la-spark {
+  animation-iteration-count: 6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .r9-failure-art {
+    animation: r9-shake 0.5s 1.2s ease-in-out;
+  }
+}
+@keyframes r9-shake {
+  25% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+  75% {
+    transform: rotate(-1deg);
+  }
+}
+.r9-retry-icon {
+  transition: transform 0.4s var(--fx-ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  button:hover > .r9-retry-icon {
+    transform: rotate(-60deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .r9-retrying .r9-retry-icon {
+    animation: r9-spin 0.7s linear infinite;
+  }
+}
+@keyframes r9-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.r9-retrying {
+  cursor: progress;
+}
