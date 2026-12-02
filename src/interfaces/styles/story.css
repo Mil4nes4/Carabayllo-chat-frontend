@@ -2901,20 +2901,35 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
       transform: scaleX(0);
     }
   }
-  /* El pueblo se dibuja de izquierda a derecha, se queda un momento y se borra, en bucle. */
+  /*
+   * El pueblo se descubre de izquierda a derecha, se queda un momento y se vuelve a cubrir, en
+   * bucle. Lo hace una cortina del color de la tarjeta que se desliza con `transform` (se anima en
+   * el compositor, sin repintar el dibujo en cada cuadro).
+   */
   .route-town {
+    position: relative;
+    overflow: hidden;
+  }
+  .route-town::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
     animation: town-loop 7s var(--ease-story) infinite;
   }
   @keyframes town-loop {
     0% {
-      clip-path: inset(0 100% 0 0);
+      transform: translateX(0);
     }
     45%,
     80% {
-      clip-path: inset(0 0 0 0);
+      transform: translateX(101%);
+    }
+    80.01% {
+      transform: translateX(-101%);
     }
     100% {
-      clip-path: inset(0 0 0 100%);
+      transform: translateX(0);
     }
   }
   @supports (animation-timeline: view()) {
