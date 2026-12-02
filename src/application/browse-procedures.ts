@@ -32,6 +32,22 @@ export function normalizeText(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es').trim()
 }
 
+// Un solo comparador para todo el catálogo: localeCompare con idioma crea uno nuevo en cada
+// comparación, y ordenar los 268 trámites hacía miles (se notaba al abrir el catálogo).
+const collator = new Intl.Collator('es')
+
+// Texto de búsqueda de cada trámite, normalizado una sola vez.
+const haystacks = new WeakMap<Procedure, string>()
+
+function haystackOf(procedure: Procedure): string {
+  let text = haystacks.get(procedure)
+  if (text === undefined) {
+    text = normalizeText(procedure.name + ' ' + procedure.code + ' ' + procedure.topic)
+    haystacks.set(procedure, text)
+  }
+  return text
+}
+
 function feeValue(procedure: Procedure): number {
   return procedure.fee.kind === 'amount' ? procedure.fee.soles : 0
 }
@@ -43,7 +59,7 @@ function termValue(procedure: Procedure): number {
 }
 
 const COMPARATORS: Record<ProcedureOrder, (a: Procedure, b: Procedure) => number> = {
-  name: (a, b) => a.name.localeCompare(b.name, 'es'),
+  name: (a, b) => collator.compare(a.name, b.name),
   cheapest: (a, b) => feeValue(a) - feeValue(b),
   priciest: (a, b) => feeValue(b) - feeValue(a),
   fastest: (a, b) => termValue(a) - termValue(b),
@@ -62,7 +78,7 @@ export function searchProcedures(
     if (topic && procedure.topic !== topic) return false
     if (hideRemoved && procedure.amendment === 'removed') return false
     if (words.length === 0) return true
-    const haystack = normalizeText(`${procedure.name} ${procedure.code} ${procedure.topic}`)
+    const haystack = haystackOf(procedure)
     return words.every((word) => haystack.includes(word))
   })
 
@@ -84,7 +100,7 @@ export function summarizeTopics(procedures: readonly Procedure[]): TopicSummary[
   }
   return [...counts]
     .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, 'es'))
+    .sort((a, b) => rank(a.name) - rank(b.name) || collator.compare(a.name, b.name))
 }
 
 /** Primer trámite vigente que coincide con cada búsqueda, sin repetir. */
