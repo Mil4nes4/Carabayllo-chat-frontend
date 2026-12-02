@@ -10,11 +10,24 @@ import { MessageList } from '@/interfaces/components/MessageList'
 import { Sidebar } from '@/interfaces/components/Sidebar'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
 import { Welcome } from '@/interfaces/components/Welcome'
+import { navigate } from '@/interfaces/routing/routes'
+import { OfflineBanner } from '@/interfaces/site/SiteLayout'
 
-export function ChatPage() {
+export function ChatPage({ initialQuestion }: { initialQuestion?: string | undefined } = {}) {
   const [isSidebarOpen, setSidebarOpen] = useState(false)
   const { conversations, refresh, remove } = useConversations()
   const chat = useChat({ onConversationSaved: refresh })
+
+  // Pregunta escrita en la portada o en una ficha: se envía una sola vez y la URL vuelve a /chat
+  // para que recargar la página no la repita.
+  const sentInitial = useRef(false)
+  const { send } = chat
+  useEffect(() => {
+    if (!initialQuestion || sentInitial.current) return
+    sentInitial.current = true
+    navigate({ name: 'chat' }, { replace: true })
+    void send(initialQuestion)
+  }, [initialQuestion, send])
 
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
@@ -74,6 +87,7 @@ export function ChatPage() {
           }}
         />
 
+        <OfflineBanner />
         <main className="flex min-h-0 flex-1 flex-col">
           {chat.isLoadingHistory ? (
             <div role="status" aria-label="Cargando conversación" className="flex-1 px-4 py-6">

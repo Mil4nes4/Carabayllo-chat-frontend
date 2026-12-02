@@ -76,6 +76,7 @@ it('reopens citations from saved conversation access with or without provenance'
     expect(within(section).getByText(/reconocimiento óptico/)).toBeVisible()
   }
 
+  window.history.replaceState(null, '', '/chat')
   const first = render(<App services={createContainer({ VITE_API_URL: API })} />)
   await user.type(screen.getByLabelText('Escribe tu consulta'), QUESTION + '{Enter}')
   await expectCitations()

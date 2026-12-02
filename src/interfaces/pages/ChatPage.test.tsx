@@ -7,6 +7,7 @@ import { App } from '@/interfaces/App'
 import { createTestEnvironment } from '@/interfaces/testing/render-app'
 
 function setup(environment = createTestEnvironment()) {
+  window.history.replaceState(null, '', '/chat')
   render(<App services={environment.services} />)
   return environment
 }

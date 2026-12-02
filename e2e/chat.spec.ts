@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('asks a question and shows the answer with its source', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/chat')
 
   await page.getByLabel('Escribe tu consulta').fill('¿Qué documentos necesito?')
   await page.getByRole('button', { name: 'Enviar consulta' }).click()
@@ -45,7 +45,7 @@ test('shows a clear error when the service is unavailable', async ({ page }) => 
   await page.route(`${API}/query/stream`, (route) =>
     route.fulfill({ status: 503, json: { detail: 'no disponible' } }),
   )
-  await page.goto('/')
+  await page.goto('/chat')
 
   await page.getByLabel('Escribe tu consulta').fill('Hola')
   await page.keyboard.press('Enter')
@@ -80,7 +80,7 @@ test('keeps long code and links inside the message on a phone', async ({ page })
         }),
     }),
   )
-  await page.goto('/')
+  await page.goto('/chat')
 
   await page.getByLabel('Escribe tu consulta').fill('Muéstrame un ejemplo')
   await page.keyboard.press('Enter')
@@ -103,7 +103,7 @@ test('keeps long code and links inside the message on a phone', async ({ page })
 
 test('moves focus into the history drawer on a phone and returns it on close', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
+  await page.goto('/chat')
 
   const menu = page.getByRole('button', { name: 'Abrir historial' })
   await menu.click()

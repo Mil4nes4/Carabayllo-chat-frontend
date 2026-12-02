@@ -4,9 +4,11 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { Stars } from '@/domain'
 import type { ChatMessageView } from '@/interfaces/chat/useChat'
 
+import { SearchingDocumentsArt } from '@/interfaces/illustrations/StateArt'
+
+import { ReadAloudButton } from './ReadAloudButton'
 import { SourceList } from './SourceList'
 import { StarRating } from './StarRating'
-import { Skeleton } from './ui/Skeleton'
 import { IconButton } from './ui/IconButton'
 
 // El renderizador de Markdown es la dependencia más pesada: se descarga al mostrar la primera respuesta.
@@ -38,10 +40,12 @@ export function AssistantMessage({ message, onRate }: AssistantMessageProps) {
           </MarkdownContent>
         </Suspense>
       ) : (
-        <div role="status" className="space-y-2">
-          <p className="text-ink-muted text-sm">Buscando en los documentos de la Municipalidad…</p>
-          <Skeleton className="h-3 w-3/4" />
-          <Skeleton className="h-3 w-1/2" />
+        <div role="status" className="flex items-center gap-4 py-1">
+          <SearchingDocumentsArt className="h-16 w-[7.4rem] shrink-0" />
+          <p className="text-ink-muted text-sm">
+            Buscando en los documentos de la Municipalidad…
+            <span className="block text-xs opacity-85">Suele tardar unos segundos.</span>
+          </p>
         </div>
       )}
 
@@ -56,6 +60,7 @@ export function AssistantMessage({ message, onRate }: AssistantMessageProps) {
           <SourceList sources={message.sources} />
           <div className="mt-2 -ml-2 flex flex-wrap items-center gap-1">
             <CopyButton text={message.content} />
+            <ReadAloudButton text={message.content} />
             {message.messageId !== undefined && (
               <StarRating value={message.rating} onRate={onRate} />
             )}
