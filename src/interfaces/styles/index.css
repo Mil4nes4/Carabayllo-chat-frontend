@@ -16,6 +16,12 @@
  * Contrastes (WCAG AA): texto sobre --action >= 4,5:1, --brand sobre las superficies >= 4,5:1
  * y bordes de controles (--line-strong) >= 3:1, en ambos temas. El ámbar se usa solo en
  * texto grande o en adornos.
+ *
+ * Paleta de apoyo (ronda 8), tomada del paisaje del distrito: ladrillo de las casas (--clay),
+ * cielo de Lima (--sky) y buganvilla de los parques (--bloom). Acompañan al verde en iconos,
+ * etiquetas e ilustraciones; nunca en botones, enlaces ni navegación (eso sigue siendo marca).
+ * Cada tono tiene su fondo suave (--*-soft) y cumple >= 4,5:1 como texto sobre las superficies,
+ * sobre --sunken y sobre su propio fondo suave, en ambos temas.
  */
 :root {
   color-scheme: light;
@@ -42,6 +48,13 @@
 
   --accent: #d97706;
   --accent-soft: #fef3e2;
+
+  --clay: #b0472a;
+  --clay-soft: #fbece6;
+  --sky: #2b6a99;
+  --sky-soft: #e7f0f8;
+  --bloom: #a33a6b;
+  --bloom-soft: #faeaf2;
 
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -83,6 +96,13 @@
   --accent: #e0a845;
   --accent-soft: #30260f;
 
+  --clay: #e89377;
+  --clay-soft: #35211b;
+  --sky: #8ebde3;
+  --sky-soft: #172836;
+  --bloom: #e39ac0;
+  --bloom-soft: #331d29;
+
   --danger: #f0a197;
   --danger-soft: #38201c;
   --ok: #86cf9f;
@@ -112,6 +132,12 @@
   --color-on-action: var(--on-action);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-clay: var(--clay);
+  --color-clay-soft: var(--clay-soft);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-bloom: var(--bloom);
+  --color-bloom-soft: var(--bloom-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-ok: var(--ok);

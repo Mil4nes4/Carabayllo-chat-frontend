@@ -18,6 +18,7 @@ import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
 import { navigate } from '@/interfaces/routing/routes'
 import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
+import { TONE_SOFT, topicTone } from '@/interfaces/site/tones'
 
 const PAGE_SIZE = 24
 
@@ -37,7 +38,12 @@ function ProcedureCard({ procedure }: { procedure: Procedure }) {
       className="border-line bg-surface rounded-panel hover:border-line-strong flex h-full flex-col gap-2.5 p-4 transition-colors"
     >
       <span className="flex flex-wrap gap-1.5">
-        <span className="bg-brand-soft text-brand rounded-full px-2.5 py-0.5 text-xs">
+        <span
+          className={cx(
+            TONE_SOFT[topicTone(procedure.topic)],
+            'rounded-full px-2.5 py-0.5 text-xs',
+          )}
+        >
           {procedure.topic}
         </span>
         {procedure.kind === 'Servicio' && (
@@ -49,9 +55,7 @@ function ProcedureCard({ procedure }: { procedure: Procedure }) {
           <span
             className={cx(
               'rounded-full px-2.5 py-0.5 text-xs font-medium',
-              procedure.amendment === 'removed'
-                ? 'bg-warn-soft text-warn'
-                : 'bg-brand-soft text-brand',
+              procedure.amendment === 'removed' ? 'bg-warn-soft text-warn' : 'bg-sky-soft text-sky',
             )}
           >
             {AMENDMENT_LABEL[procedure.amendment]}

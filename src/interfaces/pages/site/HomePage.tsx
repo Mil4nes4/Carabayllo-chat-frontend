@@ -33,6 +33,7 @@ import { HeroCarousel } from '@/interfaces/site/HeroCarousel'
 import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
 import { Photo } from '@/interfaces/site/Photo'
+import { TONE_SCOPE, TONE_SOFT, topicTone, type Tone } from '@/interfaces/site/tones'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 
 const POPULAR_SEARCHES = [
@@ -191,16 +192,23 @@ function Hero() {
 
 function Highlight({
   icon,
+  tone,
   title,
   children,
 }: {
   icon: ReactNode
+  tone: Tone
   title: ReactNode
   children: ReactNode
 }) {
   return (
     <div className="flex items-start gap-3.5">
-      <span className="bg-brand-soft text-brand grid size-9 shrink-0 place-items-center rounded-[0.5625rem]">
+      <span
+        className={cx(
+          TONE_SOFT[tone],
+          'grid size-9 shrink-0 place-items-center rounded-[0.5625rem]',
+        )}
+      >
         {icon}
       </span>
       <div>
@@ -224,18 +232,21 @@ function Highlights({ total }: { total: number | undefined }) {
       >
         <Highlight
           icon={<FileText size={18} strokeWidth={1.8} aria-hidden="true" />}
+          tone="sky"
           title="Respuestas con fuente"
         >
           Cada dato indica la norma y la página de donde sale.
         </Highlight>
         <Highlight
           icon={<ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />}
+          tone="clay"
           title="Avisa los cambios"
         >
           Te indica si una norma fue modificada o ya no está vigente.
         </Highlight>
         <Highlight
           icon={<List size={18} strokeWidth={1.8} aria-hidden="true" />}
+          tone="bloom"
           title={
             <>
               {total !== undefined && (
@@ -296,7 +307,10 @@ function Topics() {
           <Link
             to={{ name: 'catalog', topic: topic.name }}
             data-vt-expand="expand"
-            className="topic-card group border-line bg-surface rounded-panel hover:border-line-strong relative flex h-full flex-col p-5 transition-colors"
+            className={cx(
+              'topic-card group border-line bg-surface rounded-panel hover:border-line-strong relative flex h-full flex-col p-5 transition-colors',
+              TONE_SCOPE[topicTone(topic.name)],
+            )}
           >
             <TopicIllustration topic={topic.name} className="mb-3 -ml-1 h-[5.8rem] w-[7.75rem]" />
             <span className="font-semibold tracking-tight">{topic.name}</span>
@@ -348,12 +362,14 @@ function Popular() {
 function InfoCard({
   to,
   icon,
+  tone,
   title,
   extra,
   children,
 }: {
   to: Parameters<typeof Link>[0]['to']
   icon: ReactNode
+  tone: Tone
   title: string
   extra?: ReactNode
   children: ReactNode
@@ -363,7 +379,9 @@ function InfoCard({
       to={to}
       className="reveal border-line bg-surface rounded-panel hover:border-line-strong block h-full p-5 transition-colors"
     >
-      <span className="bg-brand-soft text-brand mb-4 grid size-9 place-items-center rounded-[0.5625rem]">
+      <span
+        className={cx(TONE_SOFT[tone], 'mb-4 grid size-9 place-items-center rounded-[0.5625rem]')}
+      >
         {icon}
       </span>
       <span className="flex flex-wrap items-center gap-2 font-semibold">
@@ -458,6 +476,7 @@ export function HomePage() {
               <InfoCard
                 to={{ name: 'offices' }}
                 icon={<MapPin size={18} strokeWidth={1.8} aria-hidden="true" />}
+                tone="clay"
                 title="Sedes y horarios"
                 extra={<OpenStatus officeId="palacio" />}
               >
@@ -469,6 +488,7 @@ export function HomePage() {
               <InfoCard
                 to={{ name: 'how-to' }}
                 icon={<CircleHelp size={18} strokeWidth={1.8} aria-hidden="true" />}
+                tone="sky"
                 title="Cómo usar el asistente"
               >
                 Tres pasos para obtener una respuesta que puedas comprobar.
@@ -478,6 +498,7 @@ export function HomePage() {
               <InfoCard
                 to={{ name: 'validity' }}
                 icon={<ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />}
+                tone="bloom"
                 title="Vigencia de las normas"
               >
                 Qué significa que una norma esté vigente, desplazada o derogada.

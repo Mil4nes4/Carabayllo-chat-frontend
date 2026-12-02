@@ -163,7 +163,7 @@ const VALIDITY: readonly { label: string; icon: ReactNode; tone: string; text: s
   {
     label: 'Desplazada por una norma posterior',
     icon: <MoveRight size={14} strokeWidth={2} />,
-    tone: 'bg-brand-soft text-brand',
+    tone: 'bg-sky-soft text-sky',
     text: 'Una norma más reciente cambió parte de su contenido. El asistente prioriza la más reciente.',
   },
   {

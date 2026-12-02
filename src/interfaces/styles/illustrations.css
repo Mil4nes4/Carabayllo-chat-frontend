@@ -545,3 +545,19 @@
   fill: var(--paper);
   stroke: none;
 }
+
+/*
+ * Toques de la paleta de apoyo en los paisajes: tejados de ladrillo, el río Chillón y las aves en
+ * azul cielo. El resto del trazo sigue en el verde de marca (o el color de quien lo usa).
+ */
+.line-art .la-roof {
+  stroke: var(--clay);
+  stroke-opacity: 0.9;
+}
+.line-art :is(.la-river, .la-river-band),
+.line-art .la-bird .t {
+  stroke: var(--sky);
+}
+.curtain-art.line-art .la-roof {
+  stroke: #e89377;
+}

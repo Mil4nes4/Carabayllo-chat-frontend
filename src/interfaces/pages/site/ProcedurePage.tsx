@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 
 import type { Procedure } from '@/domain'
 import { Button } from '@/interfaces/components/ui/Button'
+import { cx } from '@/interfaces/components/ui/cx'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
 import { checklistText, formatFee, formatTerm, summarize } from '@/interfaces/procedures/format'
 import { useChecklist } from '@/interfaces/procedures/useChecklist'
@@ -11,6 +12,7 @@ import { Link } from '@/interfaces/routing/Link'
 import { VIRTUAL_DESK_URL } from '@/interfaces/site/offices'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
 import { CONTAINER, SiteLayout } from '@/interfaces/site/SiteLayout'
+import { TONE_SOFT, topicTone } from '@/interfaces/site/tones'
 
 import { NotFoundContent } from './NotFoundPage'
 
@@ -162,7 +164,7 @@ function ProcedureDetail({ procedure }: { procedure: Procedure }) {
         {procedure.name}
       </h1>
       <p className="mt-3 flex flex-wrap gap-1.5 text-xs">
-        <span className="bg-brand-soft text-brand rounded-full px-2.5 py-0.5">
+        <span className={cx(TONE_SOFT[topicTone(procedure.topic)], 'rounded-full px-2.5 py-0.5')}>
           {procedure.topic}
         </span>
         <span className="bg-sunken text-ink-muted rounded-full px-2.5 py-0.5">

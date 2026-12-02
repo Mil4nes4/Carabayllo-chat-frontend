@@ -27,7 +27,7 @@ function house(x: number, k: number, parts: ReactNode[]): number {
       <path className="t" d={svg`M${x} ${GROUND} V${top} H${x + w} V${GROUND}`} />
       {kind === 'gable' && (
         <path
-          className="t"
+          className="t la-roof"
           d={svg`M${x - 3} ${top} L${x + w / 2} ${top - 11} L${x + w + 3} ${top}`}
         />
       )}

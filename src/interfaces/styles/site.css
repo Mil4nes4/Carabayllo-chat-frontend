@@ -399,6 +399,52 @@
   overflow: hidden;
   background: var(--line);
 }
+/* La barra se llena con los tonos de la paleta: del verde de marca al cielo y al ladrillo. */
+.next-bar span {
+  background: linear-gradient(90deg, var(--brand), var(--sky) 55%, var(--clay));
+}
+.next-link .eyebrow::before {
+  background: var(--clay);
+}
+
+/* ---------- Tonos de apoyo (ladrillo, cielo, buganvilla) ---------- */
+/* Cada bloque elige un tono; sus piezas leen --tone y --tone-soft. */
+.tone-brand {
+  --tone: var(--brand);
+  --tone-soft: var(--brand-soft);
+}
+.tone-clay {
+  --tone: var(--clay);
+  --tone-soft: var(--clay-soft);
+}
+.tone-sky {
+  --tone: var(--sky);
+  --tone-soft: var(--sky-soft);
+}
+.tone-bloom {
+  --tone: var(--bloom);
+  --tone-soft: var(--bloom-soft);
+}
+/*
+ * Tarjetas de tema: la ilustración toma el tono de su tema (los toques verdes y ámbar se quedan)
+ * y una pestañita del mismo tono asoma arriba; al pasar el cursor, el borde se tiñe un poco.
+ */
+.topic-card .line-art {
+  color: var(--tone, var(--brand));
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 20px;
+  width: 30px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--tone, var(--brand));
+}
+.topic-card:hover {
+  border-color: color-mix(in srgb, var(--tone, var(--brand)) 45%, var(--line));
+}
 
 @keyframes la-draw-in {
   from {

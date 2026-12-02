@@ -33,7 +33,7 @@ function house([x, w, h, kind]: (typeof HOUSES)[number], key: number): ReactNode
     parts.push(
       <path
         key="roof"
-        className="t"
+        className="t la-roof"
         d={svg`M${x - 3} ${top} L${x + w / 2} ${top - 14} L${x + w + 3} ${top}`}
       />,
     )
