@@ -10,6 +10,7 @@ export type Route =
   | { readonly name: 'how-to' }
   | { readonly name: 'validity' }
   | { readonly name: 'sources' }
+  | { readonly name: 'quality' }
   | { readonly name: 'not-found' }
 
 const STATIC_PATHS = {
@@ -20,6 +21,7 @@ const STATIC_PATHS = {
   '/como-usar': 'how-to',
   '/vigencia': 'validity',
   '/fuentes': 'sources',
+  '/calidad': 'quality',
 } as const
 
 export function parseRoute(pathname: string, search = ''): Route {
@@ -66,6 +68,8 @@ export function routeHref(route: Route): string {
       return '/vigencia'
     case 'sources':
       return '/fuentes'
+    case 'quality':
+      return '/calidad'
     case 'not-found':
       return '/404'
   }
