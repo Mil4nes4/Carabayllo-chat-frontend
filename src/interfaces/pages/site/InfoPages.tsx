@@ -1,14 +1,15 @@
 import { Ban, Check, CircleAlert, Globe, Mail, MoveRight, Navigation, Phone } from 'lucide-react'
+import { m, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
+import { useInViewport } from '@/interfaces/hooks/useInViewport'
 import { useMinuteClock } from '@/interfaces/hooks/useMinuteClock'
 import {
   AskStepArt,
   PresentStepArt,
   SourcesStepArt,
   StadiumArt,
-  ValidityTimelineArt,
 } from '@/interfaces/illustrations/StateArt'
 import {
   DESK_EMAIL,
@@ -25,7 +26,9 @@ import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
 import { OfficeLive } from '@/interfaces/site/OfficeClock'
 import { PageBanner } from '@/interfaces/site/PageBanner'
 import { Photo } from '@/interfaces/site/Photo'
+import { RiseWords } from '@/interfaces/site/RiseWords'
 import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
+import { ValidityTimeline } from '@/interfaces/site/ValidityTimeline'
 
 const CARD = 'border-line bg-surface rounded-panel border'
 
@@ -316,16 +319,38 @@ const VALIDITY: readonly { label: string; icon: ReactNode; tone: string; text: s
   },
 ]
 
+/** Icono del estado: salta una vez (escala y giro) cuando la lista entra en pantalla. */
+function StatusIcon({ icon, index, shown }: { icon: ReactNode; index: number; shown: boolean }) {
+  const reduce = useReducedMotion()
+  if (reduce) return <span aria-hidden="true">{icon}</span>
+  return (
+    <m.span
+      aria-hidden="true"
+      className="inline-flex"
+      initial={{ scale: 0, rotate: -90 }}
+      animate={shown ? { scale: 1, rotate: 0 } : { scale: 0, rotate: -90 }}
+      transition={{
+        delay: 0.3 + index * 0.07,
+        scale: { type: 'spring', stiffness: 420, damping: 13 },
+        rotate: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+      }}
+    >
+      {icon}
+    </m.span>
+  )
+}
+
 export function ValidityPage() {
+  const { ref: listRef, inView: listShown } = useInViewport<HTMLDListElement>({ once: true })
   return (
     <SiteLayout current="validity">
       <div className={cx(CONTAINER, '[--site-max:56rem]')}>
         <PageHeading
-          title="¿Qué significa la vigencia de una fuente?"
+          title={<RiseWords text="¿Qué significa la vigencia de una fuente?" />}
           lead="Las normas municipales cambian. Cada fuente muestra su estado para que sepas cuánto confiar en ella."
         />
-        <dl className="grid gap-2.5">
-          {VALIDITY.map(({ label, icon, tone, text }) => (
+        <dl ref={listRef} className="grid gap-2.5">
+          {VALIDITY.map(({ label, icon, tone, text }, index) => (
             <div
               key={label}
               className={cx(CARD, 'grid gap-2 px-4 py-3.5 sm:grid-cols-[15rem_1fr] sm:gap-4')}
@@ -337,7 +362,7 @@ export function ValidityPage() {
                     tone,
                   )}
                 >
-                  <span aria-hidden="true">{icon}</span>
+                  <StatusIcon icon={icon} index={index} shown={listShown} />
                   {label}
                 </span>
               </dt>
@@ -345,14 +370,7 @@ export function ValidityPage() {
             </div>
           ))}
         </dl>
-        <figure className={cx(CARD, 'mt-5 p-5')}>
-          <ValidityTimelineArt className="h-auto w-full" />
-          <figcaption className="text-ink-muted mt-2 text-sm leading-relaxed">
-            Ejemplo: la Ordenanza 535 modifica el TUPA y deja sin efecto la 530, pero su vigencia
-            depende de la ratificación y publicación. Mientras eso no se compruebe, ambas aparecen
-            como «Vigencia no verificada»; cuando se confirme, la 530 pasará a «Derogada».
-          </figcaption>
-        </figure>
+        <ValidityTimeline />
       </div>
     </SiteLayout>
   )
