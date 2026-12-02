@@ -1,9 +1,11 @@
-import { Search } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import { MessageSquareText, RotateCw, Search } from 'lucide-react'
+import { m } from 'motion/react'
+import { useDeferredValue, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
 import {
   catalogFigures,
+  normalizeText,
   searchProcedures,
   summarizeTopics,
   type ProcedureOrder,
@@ -11,11 +13,17 @@ import {
 import type { Procedure } from '@/domain'
 import { Button } from '@/interfaces/components/ui/Button'
 import { cx } from '@/interfaces/components/ui/cx'
-import { Skeleton } from '@/interfaces/components/ui/Skeleton'
-import { EmptyDrawerArt } from '@/interfaces/illustrations/StateArt'
+import { useCardLight, useMagnetic } from '@/interfaces/fx/cursor-effects'
+import { useCountUp } from '@/interfaces/hooks/useCountUp'
+import {
+  DisconnectedArt,
+  EmptyDrawerArt,
+  SearchingDocumentsArt,
+} from '@/interfaces/illustrations/StateArt'
 import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
 import { changeList } from '@/interfaces/motion/change-screen'
 import { AMENDMENT_LABEL, formatFee, formatSoles, formatTerm } from '@/interfaces/procedures/format'
+import { highlightParts } from '@/interfaces/procedures/highlight'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
 import { navigate } from '@/interfaces/routing/routes'
@@ -25,6 +33,10 @@ import { TONE_SOFT, topicTone } from '@/interfaces/site/tones'
 import { topicLook } from '@/interfaces/site/topic-look'
 
 const PAGE_SIZE = 24
+/** Filas que entran escalonadas al filtrar (las demás aparecen sin animación, para no costar). */
+const STAGGERED_ROWS = 12
+/** Palabras que se ofrecen cuando la búsqueda no encuentra nada (solo las que sí tienen trámites). */
+const SUGGESTIONS = ['licencia', 'divorcio', 'publicidad'] as const
 
 const ORDERS: readonly (readonly [ProcedureOrder, string])[] = [
   ['name', 'Ordenar por nombre'],
@@ -33,13 +45,32 @@ const ORDERS: readonly (readonly [ProcedureOrder, string])[] = [
   ['fastest', 'Menor plazo primero'],
 ]
 
-function ProcedureCard({ procedure }: { procedure: Procedure }) {
+/** Nombre del trámite con lo buscado resaltado (sin importar tildes ni mayúsculas). */
+function HighlightedName({ name, query }: { name: string; query: string }) {
+  const parts = highlightParts(name, query)
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.match ? (
+          <mark key={String(index)} className="r9-mark">
+            {part.text}
+          </mark>
+        ) : (
+          part.text
+        ),
+      )}
+    </>
+  )
+}
+
+function ProcedureCard({ procedure, query }: { procedure: Procedure; query: string }) {
   return (
     <Link
       to={{ name: 'procedure', code: procedure.code }}
       data-vt-expand="dossier"
       data-vt-item={procedure.code}
-      className="border-line bg-surface rounded-panel hover:border-line-strong flex h-full flex-col gap-2.5 p-4 transition-colors"
+      data-cursor="Abrir ficha"
+      className="r9-row fx-light border-line bg-surface rounded-panel hover:border-line-strong flex h-full flex-col gap-2.5 p-4"
     >
       <span className="flex flex-wrap gap-1.5">
         <span
@@ -66,40 +97,111 @@ function ProcedureCard({ procedure }: { procedure: Procedure }) {
           </span>
         )}
       </span>
-      <span className="line-clamp-3 leading-snug font-medium">
-        <span data-vt-share="tram-titulo">{procedure.name}</span>
+      <span className="r9-row-name line-clamp-3 leading-snug font-medium">
+        <span data-vt-share="tram-titulo">
+          <HighlightedName name={procedure.name} query={query} />
+        </span>
       </span>
-      <span className="text-ink-muted mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums">
+      <span className="text-ink-muted mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-sm tabular-nums">
         <span>
           Costo <b className="text-ink font-semibold">{formatFee(procedure)}</b>
         </span>
         <span>
           Plazo <b className="text-ink font-semibold">{formatTerm(procedure)}</b>
         </span>
+        <span className="r9-row-see" aria-hidden="true">
+          Ver ficha <span className="r9-row-arrow">→</span>
+        </span>
       </span>
     </Link>
+  )
+}
+
+/** Sin resultados: archivador con polilla, palabras para probar y la pregunta al asistente. */
+function NoResults({
+  query,
+  suggestions,
+  onSuggest,
+}: {
+  query: string
+  suggestions: readonly string[]
+  onSuggest: (word: string) => void
+}) {
+  const magnet = useMagnetic(5)
+  return (
+    <div className="r9-empty py-10 text-center">
+      <EmptyDrawerArt className="mx-auto w-52" />
+      <h2 className="mt-2 text-xl font-semibold">No encontramos trámites</h2>
+      <p className="text-ink-muted mt-1">Prueba con otra palabra o pregúntale al asistente.</p>
+      {suggestions.length > 0 && (
+        <div
+          role="group"
+          aria-label="Probar con"
+          className="mt-4 flex flex-wrap items-center justify-center gap-2"
+        >
+          <span className="text-ink-muted text-sm" aria-hidden="true">
+            Prueba con:
+          </span>
+          {suggestions.map((word) => (
+            <button
+              key={word}
+              type="button"
+              onClick={() => {
+                onSuggest(word)
+              }}
+              className="r9-suggestion border-line bg-surface hover:border-brand hover:bg-brand-soft min-h-9 rounded-full border px-3.5 text-sm pointer-coarse:min-h-11"
+            >
+              {word}
+            </button>
+          ))}
+        </div>
+      )}
+      <Link
+        ref={magnet}
+        to={{ name: 'chat', ...(query ? { question: query } : {}) }}
+        className="fx-magnet fx-shine bg-action text-on-action hover:bg-action-hover rounded-control mt-5 inline-flex min-h-11 max-w-full items-center px-4 py-2 text-sm font-medium"
+      >
+        <span className="fx-magnet-label">
+          <MessageSquareText size={18} aria-hidden="true" className="shrink-0" />
+          <span className="min-w-0 break-words">
+            {query ? `Preguntar al asistente por «${query}»` : 'Preguntar al asistente'}
+          </span>
+        </span>
+      </Link>
+    </div>
   )
 }
 
 function Catalog({
   procedures,
   topic,
+  enter,
 }: {
   procedures: readonly Procedure[]
   topic: string | undefined
+  /** Las filas entran escalonadas al aparecer (cuando vienen de la carga, no de la caché). */
+  enter: boolean
 }) {
   const [text, setText] = useState('')
   const [order, setOrder] = useState<ProcedureOrder>('name')
   const [hideRemoved, setHideRemoved] = useState(false)
   const [visible, setVisible] = useState(PAGE_SIZE)
+  // Solo la búsqueda escalona las filas que entran: el tema, el orden y «Ocultar eliminados» ya
+  // tienen su transición (cada fila viaja a su nuevo lugar) y no se mezclan las dos.
+  const [staggerRows, setStaggerRows] = useState(enter)
   const query = useDeferredValue(text)
+  const searchRef = useRef<HTMLInputElement>(null)
+  // Luz de borde compartida: sigue al cursor por toda la rejilla.
+  const gridLight = useCardLight({ shared: true })
 
   const topics = summarizeTopics(procedures)
   const results = searchProcedures(procedures, { text: query, topic, hideRemoved, order })
+  const trimmed = query.trim()
 
   // Al cambiar el tema, el orden o «Ocultar eliminados», cada fila viaja a su nuevo lugar.
   function chooseTopic(next: string | undefined) {
     setVisible(PAGE_SIZE)
+    setStaggerRows(false)
     navigate(next ? { name: 'catalog', topic: next } : { name: 'catalog' }, {
       replace: true,
       list: true,
@@ -107,15 +209,38 @@ function Catalog({
   }
 
   function rearrange(update: () => void) {
+    setStaggerRows(false)
     changeList(() => {
       flushSync(update)
     })
   }
 
+  function search(value: string) {
+    setText(value)
+    setVisible(PAGE_SIZE)
+    setStaggerRows(true)
+  }
+
+  // Una sugerencia busca en todos los temas y devuelve el foco al buscador.
+  function suggest(word: string) {
+    search(word)
+    if (topic !== undefined) navigate({ name: 'catalog' }, { replace: true })
+    searchRef.current?.focus()
+  }
+
+  const suggestions =
+    results.length === 0
+      ? SUGGESTIONS.filter(
+          (word) =>
+            normalizeText(word) !== normalizeText(trimmed) &&
+            searchProcedures(procedures, { text: word, hideRemoved }).length > 0,
+        )
+      : []
+
   const summary = [
     `${String(results.length)} ${results.length === 1 ? 'trámite' : 'trámites'}`,
     topic && `en «${topic}»`,
-    query.trim() && `para «${query.trim()}»`,
+    trimmed && `para «${trimmed}»`,
   ]
     .filter(Boolean)
     .join(' ')
@@ -134,24 +259,37 @@ function Catalog({
             onClick={() => {
               chooseTopic(name)
             }}
-            className="border-line bg-surface hover:border-line-strong aria-pressed:bg-ink aria-pressed:border-ink aria-pressed:text-paper inline-flex shrink-0 items-center rounded-full border px-4 py-2 text-[0.93rem] transition-colors pointer-coarse:min-h-11"
+            className="r9-pill border-line bg-surface hover:border-line-strong aria-pressed:text-paper relative inline-flex shrink-0 items-center rounded-full border px-4 py-2 text-[0.93rem] transition-colors aria-pressed:border-transparent aria-pressed:bg-transparent pointer-coarse:min-h-11"
           >
-            {label}
-            <small className="ml-1.5 text-[0.78em] opacity-70">{count}</small>
+            {topic === name && (
+              // Indicador que se desliza de la píldora anterior a la elegida.
+              <m.span
+                layoutId="catalog-topic-indicator"
+                aria-hidden="true"
+                className="r9-pill-indicator bg-ink absolute -inset-px"
+                // El radio en estilo deja que Motion lo corrija mientras la píldora se estira.
+                style={{ borderRadius: 999 }}
+                transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
+              />
+            )}
+            <span className="relative">
+              {label}
+              <small className="ml-1.5 text-[0.78em] opacity-70">{count}</small>
+            </span>
           </button>
         ))}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3" role="search">
-        <label className="border-line bg-surface focus-within:border-brand flex min-w-60 flex-[1_1_18rem] items-center gap-2.5 rounded-full border px-4 py-2.5 transition-[border-color,box-shadow] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)] pointer-coarse:min-h-11">
+        <label className="r9-search border-line bg-surface focus-within:border-brand flex min-w-60 flex-[1_1_18rem] items-center gap-2.5 rounded-full border px-4 py-2.5 transition-[border-color,box-shadow] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)] pointer-coarse:min-h-11">
           <Search size={18} strokeWidth={1.75} aria-hidden="true" className="text-ink-muted" />
           <span className="sr-only">Buscar trámite</span>
           <input
+            ref={searchRef}
             type="search"
             value={text}
             onChange={(event) => {
-              setText(event.target.value)
-              setVisible(PAGE_SIZE)
+              search(event.target.value)
             }}
             placeholder="Busca un trámite, por ejemplo «matrimonio»"
             className="min-w-0 flex-1 bg-transparent outline-none"
@@ -198,23 +336,22 @@ function Catalog({
       </p>
 
       {results.length === 0 ? (
-        <div className="py-10 text-center">
-          <EmptyDrawerArt className="mx-auto h-auto w-52" />
-          <h2 className="mt-4 text-xl font-semibold">No encontramos trámites</h2>
-          <p className="text-ink-muted mt-1">Prueba con otra palabra o pregúntale al asistente.</p>
-          <Link
-            to={{ name: 'chat', ...(query.trim() ? { question: query.trim() } : {}) }}
-            className="bg-action text-on-action hover:bg-action-hover rounded-control mt-5 inline-flex h-10 items-center px-4 text-sm font-medium"
-          >
-            Preguntar al asistente
-          </Link>
-        </div>
+        <NoResults query={trimmed} suggestions={suggestions} onSuggest={suggest} />
       ) : (
         <>
-          <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-            {results.slice(0, visible).map((procedure) => (
-              <li key={procedure.code}>
-                <ProcedureCard procedure={procedure} />
+          <ul
+            ref={gridLight}
+            className={cx(
+              'grid gap-3 md:grid-cols-2 2xl:grid-cols-3',
+              staggerRows && 'r9-rows-enter',
+            )}
+          >
+            {results.slice(0, visible).map((procedure, index) => (
+              <li
+                key={procedure.code}
+                style={index < STAGGERED_ROWS ? ({ '--i': index } as CSSProperties) : undefined}
+              >
+                <ProcedureCard procedure={procedure} query={trimmed} />
               </li>
             ))}
           </ul>
@@ -236,6 +373,28 @@ function Catalog({
   )
 }
 
+/** Número de la cabecera que cuenta desde 0 hasta su valor real (el lector oye solo el final). */
+function CountingFigure({
+  value,
+  format = String,
+  scale = 1,
+}: {
+  value: number
+  format?: (value: number) => string
+  /** Se cuenta en unidades más finas (céntimos) para no perder decimales. */
+  scale?: number
+}) {
+  const shown = useCountUp(Math.round(value * scale), true)
+  const final = format(value)
+  if (shown === undefined || shown === Math.round(value * scale)) return final
+  return (
+    <>
+      <span className="sr-only">{final}</span>
+      <span aria-hidden="true">{format(shown / scale)}</span>
+    </>
+  )
+}
+
 /** Cabecera del catálogo: todo el TUPA o el tema elegido, con sus cifras calculadas de los datos. */
 function CatalogBanner({
   procedures,
@@ -247,19 +406,33 @@ function CatalogBanner({
   const look = topic === undefined ? undefined : topicLook(topic)
   const subset = topic === undefined ? procedures : procedures?.filter((p) => p.topic === topic)
   const figures = subset && catalogFigures(subset)
-  const rows: (readonly [string, string])[] = []
+  const rows: (readonly [ReactNode, string])[] = []
   if (figures) {
-    rows.push([String(figures.total), figures.total === 1 ? 'trámite' : 'trámites'])
-    rows.push([String(figures.free), figures.free === 1 ? 'gratuito' : 'gratuitos'])
+    rows.push([
+      <CountingFigure value={figures.total} />,
+      figures.total === 1 ? 'trámite' : 'trámites',
+    ])
+    rows.push([
+      <CountingFigure value={figures.free} />,
+      figures.free === 1 ? 'gratuito' : 'gratuitos',
+    ])
     if (figures.minFee !== undefined && figures.maxFee !== undefined) {
       rows.push([
-        figures.minFee === figures.maxFee
-          ? formatSoles(figures.minFee)
-          : `${formatSoles(figures.minFee)} – ${formatSoles(figures.maxFee)}`,
+        figures.minFee === figures.maxFee ? (
+          <CountingFigure value={figures.minFee} scale={100} format={formatSoles} />
+        ) : (
+          <>
+            <CountingFigure value={figures.minFee} scale={100} format={formatSoles} />
+            {' – '}
+            <CountingFigure value={figures.maxFee} scale={100} format={formatSoles} />
+          </>
+        ),
         'rango de costos',
       ])
     }
-    if (figures.removed > 0) rows.push([String(figures.removed), 'eliminados por la Ord. 535'])
+    if (figures.removed > 0) {
+      rows.push([<CountingFigure value={figures.removed} />, 'eliminados por la Ord. 535'])
+    }
   }
   const total = procedures?.length
   const intro = total === undefined ? 'Los' : `Los ${String(total)}`
@@ -287,8 +460,88 @@ function CatalogBanner({
   )
 }
 
+/** Cargando: la lupa recorre los documentos y los esqueletos de las filas brillan. */
+function CatalogLoading() {
+  return (
+    <div role="status" aria-label="Cargando trámites">
+      <p className="text-ink-muted mb-4 flex items-center gap-4 text-sm">
+        <SearchingDocumentsArt className="h-16 w-[7.4rem] shrink-0" />
+        <span>
+          Buscando los trámites del TUPA
+          <span className="r9-dots" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <i key={i} style={{ '--i': i } as CSSProperties} />
+            ))}
+          </span>
+        </span>
+      </p>
+      <div aria-hidden="true" className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="r9-skeleton" style={{ '--i': i } as CSSProperties}>
+            <i className="top-4 w-24" />
+            <i className="top-10 h-3.5 w-3/4" />
+            <i className="top-[3.6rem] h-3.5 w-[55%]" />
+            <i className="bottom-4 w-2/5" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Error: el cable entre los edificios se corta y se sacude; «Reintentar» vuelve a cargar. */
+function CatalogError({
+  retrying,
+  failures,
+  onRetry,
+}: {
+  retrying: boolean
+  /** Fallos hasta ahora: con cada uno nuevo, el cable se vuelve a sacudir. */
+  failures: number
+  onRetry: () => void
+}) {
+  return (
+    <div role="alert" className="r9-failure py-8 text-center">
+      <DisconnectedArt key={String(failures)} className="r9-failure-art mx-auto h-auto w-52" />
+      <h2 className="mt-3 text-xl font-semibold">No se pudieron cargar los trámites</h2>
+      <p className="text-ink-muted mt-1">Revisa tu conexión y vuelve a intentarlo.</p>
+      <Button
+        variant="secondary"
+        aria-disabled={retrying || undefined}
+        aria-busy={retrying || undefined}
+        className={cx('mt-4', retrying && 'r9-retrying')}
+        onClick={() => {
+          if (!retrying) onRetry()
+        }}
+      >
+        <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" className="r9-retry-icon" />
+        {retrying ? 'Reintentando…' : 'Reintentar'}
+      </Button>
+    </div>
+  )
+}
+
 export function CatalogPage({ topic }: { topic?: string | undefined }) {
   const { state, retry } = useProcedures()
+  // Recuerda si hubo una carga de verdad (y si la pidió «Reintentar»): así las filas entran
+  // escalonadas al llegar, y el error sigue a la vista con «Reintentando…» mientras se carga.
+  const [sawLoading, setSawLoading] = useState(false)
+  const [retried, setRetried] = useState(false)
+  const [failures, setFailures] = useState(0)
+  const [lastStatus, setLastStatus] = useState(state.status)
+  if (state.status === 'loading' && !sawLoading) setSawLoading(true)
+  if (state.status !== lastStatus) {
+    setLastStatus(state.status)
+    if (state.status === 'error') setFailures((n) => n + 1)
+  }
+  const retrying = retried && state.status === 'loading'
+
+  const announcement =
+    state.status === 'ready' && retried
+      ? 'Trámites cargados.'
+      : retrying
+        ? 'Reintentando cargar los trámites…'
+        : ''
 
   return (
     <SiteLayout current="catalog">
@@ -297,25 +550,22 @@ export function CatalogPage({ topic }: { topic?: string | undefined }) {
         topic={topic}
       />
       <div className={cx(CONTAINER, 'pt-6')}>
-        {state.status === 'ready' && <Catalog procedures={state.procedures} topic={topic} />}
-        {state.status === 'loading' && (
-          <div
-            role="status"
-            aria-label="Cargando trámites"
-            className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3"
-          >
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} className="rounded-panel h-32" />
-            ))}
-          </div>
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+        {state.status === 'ready' && (
+          <Catalog procedures={state.procedures} topic={topic} enter={sawLoading} />
         )}
-        {state.status === 'error' && (
-          <div role="alert" className="py-10 text-center">
-            <p>No se pudieron cargar los trámites. Revisa tu conexión.</p>
-            <Button variant="secondary" className="mt-4" onClick={retry}>
-              Reintentar
-            </Button>
-          </div>
+        {state.status === 'loading' && !retrying && <CatalogLoading />}
+        {(state.status === 'error' || retrying) && (
+          <CatalogError
+            retrying={retrying}
+            failures={failures}
+            onRetry={() => {
+              setRetried(true)
+              retry()
+            }}
+          />
         )}
       </div>
     </SiteLayout>

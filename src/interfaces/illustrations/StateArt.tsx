@@ -1,4 +1,7 @@
 // Generado a partir del prototipo de interfaz (ilustraciones de estados y páginas de ayuda).
+import { cx } from '@/interfaces/components/ui/cx'
+
+import { useDrawerOpening } from './drawer'
 import { LineArt } from './LineArt'
 
 /** Espera: la lupa recorre los documentos. */
@@ -19,13 +22,39 @@ export function SearchingDocumentsArt({ className }: { className?: string }) {
   )
 }
 
-/** Búsqueda sin resultados: una lupa. */
+/**
+ * Búsqueda sin resultados: un archivador cuyo cajón de arriba se abre al acercar el cursor
+ * (con táctil, al verse) y del que sale una polilla. Decorativo.
+ */
 export function EmptyDrawerArt({ className }: { className?: string }) {
+  const drawer = useDrawerOpening()
   return (
-    <LineArt draw viewBox="0 0 120 120" className={className}>
-      <circle className="t" cx="55" cy="55" r="30" />
-      <path className="t" d="m100 100-22.5-22.5" />
-    </LineArt>
+    <div ref={drawer} aria-hidden="true" className={cx('la-cabinet', className)}>
+      <LineArt draw viewBox="0 0 220 140" className="block h-auto w-full">
+        <path className="t" d="M30 134 H190" />
+        <path className="t f" d="M70 30 H150 V134 H70 Z" />
+        <path className="t suave" d="M78 38 H142 V66 H78 Z" />
+        <path className="t" d="M78 72 H142 V100 H78 Z M78 106 H142 V128 H78 Z" />
+        <path className="d" d="M102 86 H118 M102 117 H118" />
+        <g className="la-cabinet-drawer">
+          <path className="t la-cabinet-front" d="M78 38 H142 V66 H78 Z" />
+          <path className="d" d="M102 52 H118" />
+        </g>
+        <g className="la-cabinet-moth">
+          <g transform="translate(150 34)">
+            {/* El aleteo va en un grupo: en el trazo pisaría la animación que lo dibuja. */}
+            <g className="la-cabinet-wing">
+              <path className="t" d="M0 0 C-5 -7 -11 -3 -7 2 Z" strokeWidth="1.2" />
+            </g>
+            <g className="la-cabinet-wing">
+              <path className="t" d="M0 0 C5 -7 11 -3 7 2 Z" strokeWidth="1.2" />
+            </g>
+            <path className="a" d="M0 -2 V3" strokeWidth="1.4" />
+          </g>
+        </g>
+        <path className="a la-cabinet-dust" d="M162 22 l3 -5 M168 26 l5 -2" strokeWidth="1.4" />
+      </LineArt>
+    </div>
   )
 }
 
@@ -166,51 +195,6 @@ export function PresentStepArt({ className }: { className?: string }) {
       <path className="t" d="M50 76 V56 H70 V76" />
       <path className="t" d="M32 46 h8 v8 h-8z M80 46 h8 v8 h-8z" />
       <path className="d la-flag" d="M60 10 V2 M60 2 h9 v5 h-9" />
-    </LineArt>
-  )
-}
-
-/** Línea de tiempo: el TUPA, la Ordenanza 530 y la 535. */
-export function ValidityTimelineArt({ className }: { className?: string }) {
-  return (
-    <LineArt viewBox="0 0 640 120" className={className}>
-      <path className="t" d="M30 92 H610" />
-      <path className="t" d="M120 86 V98 M330 86 V98 M540 86 V98" />
-      <text x="120" y="114" textAnchor="middle" fontSize="12" fill="var(--ink-muted)">
-        2024
-      </text>
-      <text x="330" y="114" textAnchor="middle" fontSize="12" fill="var(--ink-muted)">
-        abril 2026
-      </text>
-      <text x="540" y="114" textAnchor="middle" fontSize="12" fill="var(--ink-muted)">
-        julio 2026
-      </text>
-      <g>
-        <path className="t f" d="M96 18 H138 L146 26 V76 H96 Z" />
-        <text x="121" y="54" textAnchor="middle" fontSize="12" fill="currentColor">
-          TUPA
-        </text>
-      </g>
-      <g>
-        <path className="t f" d="M306 18 H348 L356 26 V76 H306 Z" />
-        <text x="331" y="54" textAnchor="middle" fontSize="12" fill="currentColor">
-          530
-        </text>
-      </g>
-      <g className="la-doc-later" data-static="">
-        <path className="d f" d="M516 18 H558 L566 26 V76 H516 Z" />
-        <text x="541" y="54" textAnchor="middle" fontSize="12" fill="var(--brand-glow)">
-          535
-        </text>
-      </g>
-      <path className="t suave" d="M150 48 H296" strokeDasharray="4 5" />
-      <g className="la-doc-later" data-static="">
-        <path className="d" d="M512 44 C470 26 410 26 362 44" strokeDasharray="5 5" />
-        <path className="d" d="M370 36 L362 44 L373 47" />
-        <text x="437" y="14" textAnchor="middle" fontSize="11.5" fill="var(--brand-glow)">
-          deja sin efecto (por verificar)
-        </text>
-      </g>
     </LineArt>
   )
 }

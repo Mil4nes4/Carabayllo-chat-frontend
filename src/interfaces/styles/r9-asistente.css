@@ -1,0 +1,434 @@
+/*
+ * Asistente (ronda 9): hilo de la cita a su fuente, burbuja que vuela, tarjeta «pensando» con
+ * borde que gira, palabras que entran al llegar, copiar que cambia de forma, ecualizador de la
+ * voz, estrellas con vista previa y chispas, «¿Qué faltó?» con checks dibujados y anillo, y avisos
+ * de error con cuenta regresiva. Solo se animan transform, opacity y trazos SVG; el despliegue de
+ * «¿Qué faltó?» usa grid-template-rows (0fr → 1fr).
+ */
+
+/* ---------- Texto que cambia deslizándose (frases de espera, etiqueta de las estrellas) ---------- */
+.swap-text {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.swap-text > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+/* ---------- Hilo de la cita a su fuente ---------- */
+.citation-thread {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.citation-thread path {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  opacity: 0.85;
+  animation: thread-draw 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.citation-thread circle {
+  fill: var(--brand);
+  animation: thread-dot 0.2s 0.36s ease-out both;
+}
+@keyframes thread-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes thread-dot {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+.citation-thread circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/*
+ * El botón de la cita hereda line-height: 0 del <sup> (base de Tailwind) y quedaba con alto 0, así
+ * que su fondo nunca se veía. Con un alto propio se ve el encendido (y el fondo al pasar el cursor).
+ */
+button[data-citation] {
+  line-height: 1.35;
+}
+/* La cita bajo el cursor o con el foco se enciende. */
+button[data-citation][data-thread-on] {
+  background: var(--brand);
+  color: var(--on-brand);
+  text-decoration: none;
+}
+/* La fuente enlazada queda resaltada mientras dura el hilo (mismo anillo que al pulsar la cita). */
+.source-box[data-thread]::after {
+  opacity: 1;
+}
+.source-box[data-thread] {
+  border-color: var(--brand);
+}
+
+/* ---------- Burbuja que vuela desde la caja de texto ---------- */
+.bubble-flying {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  max-width: none !important;
+  pointer-events: none;
+  transform-origin: right bottom;
+}
+
+/* ---------- Tarjeta «pensando»: borde con un destello que gira ---------- */
+.thinking-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 34rem;
+  padding: 0.9rem 1.1rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-panel);
+  background: var(--line);
+}
+/* Un cuadrado con degradado cónico, mayor que la tarjeta, que gira con transform. */
+.thinking-card::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -2;
+  width: max(150%, 12rem);
+  aspect-ratio: 1;
+  background: conic-gradient(
+    transparent 0 68%,
+    var(--brand-glow) 80%,
+    var(--accent) 87%,
+    transparent 94%
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: thinking-spin 2.6s linear infinite;
+}
+/* El interior tapa el centro: solo queda a la vista un borde de 1,5 px. */
+.thinking-card::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  border-radius: calc(var(--radius-panel) - 1.5px);
+  background: var(--surface);
+}
+@keyframes thinking-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+/* Espera larga: el destello se atenúa (la velocidad se baja desde el script, sin saltos). */
+.thinking-card[data-slow]::before {
+  opacity: 0.55;
+  transition: opacity 0.6s;
+}
+.thinking-phrase {
+  min-height: 1.5rem;
+  line-height: 1.5rem;
+}
+.thinking-phrase > span {
+  white-space: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .thinking-card::before {
+    animation: none;
+    transform: translate(-50%, -50%) rotate(200deg);
+  }
+}
+
+/* ---------- Palabras que entran al llegar del stream ---------- */
+/* El texto ya está en el DOM: solo se funde y sube un poco, sin retenerlo. */
+.word-in {
+  display: inline-block;
+  animation: word-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+}
+
+/* ---------- Copiar que cambia de forma ---------- */
+.copy-morph-icon {
+  display: inline-grid;
+}
+.copy-morph-icon > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+}
+.copy-morph[data-copied] {
+  color: var(--brand);
+}
+
+/* ---------- Ecualizador de «Leer en voz alta» ---------- */
+.voice-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.9rem;
+}
+.voice-eq i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleY(0.4);
+  transform-origin: bottom;
+  animation: voice-eq 0.9s ease-in-out infinite;
+}
+.voice-eq i:nth-child(2) {
+  animation-delay: -0.23s;
+}
+.voice-eq i:nth-child(3) {
+  animation-delay: -0.46s;
+}
+@keyframes voice-eq {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* ---------- Estrellas ---------- */
+.star-btn svg {
+  transition: transform 0.25s var(--fx-ease-out);
+}
+.star-btn[data-preview] svg {
+  transform: scale(1.12);
+}
+.star-btn[data-pop] svg {
+  animation: star-pop 0.45s var(--fx-ease-out) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes star-pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+.star-rating[data-rated] .star-btn {
+  cursor: default;
+}
+.star-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.star-sparks i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 0.45rem;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0;
+  animation: star-spark 0.6s var(--fx-ease-out) 0.25s;
+}
+@keyframes star-spark {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateY(-0.5rem);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateY(-1.35rem) scaleY(0.4);
+  }
+}
+.star-label {
+  min-width: 9.5rem;
+  line-height: 1.5rem;
+}
+
+/* ---------- ¿Qué faltó? ---------- */
+.missing-open {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: missing-open 0.45s var(--fx-ease-out);
+}
+.missing-open > form {
+  min-height: 0;
+  overflow: hidden;
+}
+@keyframes missing-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+.missing-reason-check {
+  width: 0;
+  height: 0.9rem;
+  flex-shrink: 0;
+  transition:
+    width 0.25s var(--fx-ease-out),
+    margin 0.25s var(--fx-ease-out);
+}
+.missing-reason-check path,
+.missing-thanks-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.missing-reason-check path {
+  transition: stroke-dashoffset 0.3s 0.1s;
+}
+.missing-reason:has(input:checked) .missing-reason-check {
+  width: 0.9rem;
+  margin-right: 0.35rem;
+}
+.missing-reason:has(input:checked) .missing-reason-check path {
+  stroke-dashoffset: 0;
+}
+.missing-thanks-check {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  color: var(--brand);
+}
+.missing-thanks-check path {
+  stroke-width: 2;
+  animation: draw-check 0.6s 0.1s var(--fx-ease-out) forwards;
+}
+.missing-thanks {
+  animation: thanks-in 0.38s var(--fx-ease-out) both;
+}
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes thanks-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Anillo de caracteres del comentario. */
+.char-ring {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+.char-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+.char-ring-track {
+  stroke: var(--line);
+}
+.char-ring-value {
+  stroke: var(--brand);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--progress, 0));
+  transition: stroke-dashoffset 0.2s;
+}
+.char-ring[data-warn] .char-ring-value {
+  stroke: var(--warn);
+}
+/* Giro del botón Enviar mientras se envía. */
+.send-spin {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: send-spin 0.7s linear infinite;
+}
+@keyframes send-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Avisos de error ---------- */
+.chat-error {
+  animation: chat-error-in 0.5s var(--fx-ease-out) both;
+}
+.chat-error-icon {
+  animation: chat-error-shake 0.5s 0.35s ease-in-out;
+}
+@keyframes chat-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes chat-error-shake {
+  25% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+/* Anillo de cuenta regresiva del límite de consultas. */
+.wait-ring {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+.wait-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.wait-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+.wait-ring-track {
+  stroke: color-mix(in srgb, var(--danger) 25%, transparent);
+}
+.wait-ring-value {
+  stroke: var(--danger);
+  stroke-dasharray: 1;
+  animation: wait-ring var(--wait, 8s) linear both;
+}
+@keyframes wait-ring {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+.wait-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Sin movimiento, el anillo avanza a saltos, una vez por segundo, junto con el número. */
+  .wait-ring-value {
+    animation: none;
+    stroke-dashoffset: var(--progress, 0);
+  }
+}

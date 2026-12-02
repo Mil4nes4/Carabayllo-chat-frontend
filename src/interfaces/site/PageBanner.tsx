@@ -92,7 +92,7 @@ export function PageBanner({
 export function BannerFigures({
   figures,
 }: {
-  figures: readonly (readonly [value: string, label: string])[]
+  figures: readonly (readonly [value: ReactNode, label: string])[]
 }) {
   return (
     <dl className="page-banner-figures">

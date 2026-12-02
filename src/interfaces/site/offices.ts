@@ -10,10 +10,12 @@ export interface Office {
   readonly id: 'palacio' | 'estadio'
   readonly name: string
   /**
-   * Dirección para «Cómo llegar» (Google Maps). Las fichas del TUPA solo nombran las sedes, sin
-   * dirección: queda vacía hasta tener una fuente oficial, y sin ella no se muestra el botón.
+   * Dirección para mostrar y para «Cómo llegar». Las fichas del TUPA solo nombran las sedes; la
+   * dirección viene del portal oficial (ver OFFICES_ADDRESS_SOURCE). Sin ella no hay botón.
    */
   readonly address?: string
+  /** Búsqueda de Google Maps que ubica bien la sede, si la dirección sola no basta. */
+  readonly mapsUrl?: string
   readonly schedule: readonly OfficeHours[]
   /** Minutos desde medianoche [apertura, cierre) por día (0 = domingo); sin entrada = cerrado. */
   readonly openingMinutes: Partial<Record<number, readonly [number, number]>>
@@ -31,6 +33,9 @@ export const OFFICES: readonly Office[] = [
   {
     id: 'palacio',
     name: 'Palacio Municipal',
+    address: 'Av. Túpac Amaru 1733, Carabayllo, Lima',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Av.+T%C3%BApac+Amaru+1733%2C+Carabayllo%2C+Lima',
     schedule: [
       { label: 'Lunes a viernes', hours: '08:00 – 17:30', days: [1, 2, 3, 4, 5] },
       { label: 'Sábados', hours: '09:00 – 12:00', days: [6] },
@@ -41,6 +46,11 @@ export const OFFICES: readonly Office[] = [
   {
     id: 'estadio',
     name: 'Estadio Ricardo Palma',
+    address: 'Av. San Martín 940, Carabayllo',
+    // El número 940 ubica mal en Google Maps; la búsqueda por el nombre del estadio apunta al
+    // mismo lugar que el mapa del portal municipal.
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Estadio+Ricardo+Palma%2C+Av.+San+Mart%C3%ADn%2C+Carabayllo+15313',
     schedule: [
       { label: 'Lunes a viernes', hours: '08:00 – 17:30', days: [1, 2, 3, 4, 5] },
       { label: 'Sábados', hours: 'Cerrado', days: [6] },
@@ -50,7 +60,13 @@ export const OFFICES: readonly Office[] = [
   },
 ]
 
-export const VIRTUAL_DESK_URL = 'https://www.municarabayllo.gob.pe/mesaparte/registro.php'
+/** Página oficial con las direcciones de las sedes de atención. */
+export const OFFICES_ADDRESS_SOURCE = 'https://web.municarabayllo.gob.pe/areas/tramite'
+/**
+ * Mesa de partes virtual del portal oficial: recibe documentos en PDF de 00:00 a 23:59; lo
+ * presentado en un día no laborable cuenta desde el primer día hábil siguiente.
+ */
+export const VIRTUAL_DESK_URL = 'https://web.municarabayllo.gob.pe/servicios/mesadepartesvirtual'
 export const PHONE = '(01) 717-0500'
 export const DESK_EMAIL = 'mesadepartesvirtual@municarabayllo.gob.pe'
 
@@ -99,9 +115,18 @@ export function nextChange(office: Office, now: Date): string | undefined {
   return undefined
 }
 
-/** Enlace de Google Maps para llegar a una sede, solo si tiene dirección. */
+/** Estado de una sede ahora mismo y su próximo cambio («Cierra en…», «Abre…»). */
+export function officeStatus(office: Office, now: Date): { open: boolean; next: string } {
+  return { open: isOpen(office, now), next: nextChange(office, now) ?? '' }
+}
+
+/**
+ * Enlace de Google Maps para llegar a una sede, solo si tiene dirección: la búsqueda propia de la
+ * sede si la tiene y, si no, la ruta hasta la dirección.
+ */
 export function directionsUrl(office: Office): string | undefined {
   if (!office.address) return undefined
+  if (office.mapsUrl) return office.mapsUrl
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(office.address)}`
 }
 

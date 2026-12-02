@@ -1,15 +1,18 @@
-import { Menu, MessageSquareText, WifiOff, X } from 'lucide-react'
+import { ChevronRight, Menu, MessageSquareText, WifiOff, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { FontSizeButton } from '@/interfaces/components/FontSizeButton'
 import { ThemeToggle } from '@/interfaces/components/ThemeToggle'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Isotype } from '@/interfaces/components/ui/Isotype'
+import { useInViewport } from '@/interfaces/hooks/useInViewport'
 import { useOnlineStatus } from '@/interfaces/hooks/useOnlineStatus'
 import { useOverHero } from '@/interfaces/hooks/useOverHero'
 import { Link } from '@/interfaces/routing/Link'
 import type { Route } from '@/interfaces/routing/routes'
 
+import { BackToTop } from './BackToTop'
+import { FooterSkyline } from './FooterSkyline'
 import { PHOTO_CREDITS } from './photo-credits'
 
 /**
@@ -210,7 +213,13 @@ export function OfflineBanner() {
   )
 }
 
+/**
+ * Pie del sitio: horizonte de línea que se dibuja al verse (la bandera ondea unas veces cada vez
+ * que el pie aparece), enlaces con subrayado que se dibuja y flecha, créditos de todas las fotos
+ * en un desplegable y «Volver arriba» con el anillo de avance.
+ */
 function SiteFooter() {
+  const { ref, inView } = useInViewport<HTMLElement>({ amount: 0.2 })
   const links: readonly (readonly [string, Route])[] = [
     ['Preguntar al asistente', { name: 'chat' }],
     ['Catálogo de trámites', { name: 'catalog' }],
@@ -222,7 +231,12 @@ function SiteFooter() {
     ['Fuentes documentales', { name: 'sources' }],
   ]
   return (
-    <footer className="border-line text-ink-muted mt-24 border-t text-sm">
+    <footer
+      ref={ref}
+      data-wave={inView || undefined}
+      className="site-footer border-line text-ink-muted relative mt-24 border-t text-sm"
+    >
+      <FooterSkyline />
       <div className={cx(CONTAINER, 'grid gap-10 py-12 md:grid-cols-[1.6fr_1fr_1fr]')}>
         <div>
           <p className="text-ink mb-3 flex items-center gap-2.5 font-semibold">
@@ -250,9 +264,12 @@ function SiteFooter() {
                 <li key={label}>
                   <Link
                     to={route}
-                    className="hover:text-brand inline-flex items-center transition-colors pointer-coarse:min-h-11"
+                    className="footer-link hover:text-brand focus-visible:text-brand inline-flex items-center gap-1.5 transition-colors pointer-coarse:min-h-11"
                   >
-                    {label}
+                    <span className="footer-link-text">{label}</span>
+                    <span className="footer-link-arrow" aria-hidden="true">
+                      →
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -263,11 +280,12 @@ function SiteFooter() {
       <div
         className={cx(
           CONTAINER,
-          'border-line border-t pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed',
+          'border-line flex flex-wrap items-start justify-between gap-4 border-t pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed',
         )}
       >
-        <details className="photo-credits">
+        <details className="photo-credits min-w-0 flex-[1_1_18rem]">
           <summary className="cursor-pointer pointer-coarse:min-h-11">
+            <ChevronRight size={14} aria-hidden="true" className="photo-credits-chevron" />
             Fotos de{' '}
             <a
               className="underline underline-offset-2"
@@ -309,6 +327,7 @@ function SiteFooter() {
             ))}
           </ul>
         </details>
+        <BackToTop />
       </div>
     </footer>
   )

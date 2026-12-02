@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
+import { CursorLabel } from '@/interfaces/fx/CursorLabel'
+import { MotionProvider } from '@/interfaces/fx/MotionProvider'
+import { usePauseHiddenLoops } from '@/interfaces/fx/usePauseHiddenLoops'
 import { trackPointer } from '@/interfaces/motion/change-screen'
 import { Curtain } from '@/interfaces/motion/Curtain'
 import { focusScreenTitle } from '@/interfaces/motion/focus'
@@ -72,10 +75,14 @@ export function App({ services }: { services: Services }) {
   const route = useRoute()
   useFocusOnScreenChange(route.name === 'procedure' ? `procedure:${route.code}` : route.name)
   useEffect(trackPointer, [])
+  usePauseHiddenLoops()
   return (
     <ServicesProvider services={services}>
-      <Screen route={route} />
-      <Curtain assistant={screenLayer(route) === 'assistant'} />
+      <MotionProvider>
+        <Screen route={route} />
+        <Curtain assistant={screenLayer(route) === 'assistant'} />
+        <CursorLabel />
+      </MotionProvider>
     </ServicesProvider>
   )
 }

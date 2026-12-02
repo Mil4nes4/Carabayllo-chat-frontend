@@ -1,0 +1,171 @@
+/*
+ * Vigencia de las normas (ronda 9): título que sube palabra por palabra y línea de tiempo que se
+ * recorre (documentos que llegan, flecha y tachado que se dibujan, avance de la línea). Solo se
+ * animan opacity, translate y stroke-dashoffset; con movimiento reducido los cambios son al
+ * instante (index.css acorta todas las transiciones).
+ */
+
+/* ---------- Título palabra por palabra ---------- */
+.rise-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* ---------- Dibujo ---------- */
+.vt-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.75rem;
+}
+.vt-art text {
+  font-size: 12px;
+}
+.vt-art .vt-statuses text {
+  font-size: 11px;
+}
+.vt-art .vt-arrow-text {
+  font-size: 11.5px;
+}
+.vt-progress {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--vt-p, 1);
+  transition: stroke-dashoffset 0.6s var(--fx-ease-out);
+}
+.vt-doc {
+  transition:
+    opacity 0.5s var(--fx-ease-out),
+    translate 0.6s var(--fx-ease-out);
+}
+.vt-doc:not([data-on]) {
+  opacity: 0;
+  translate: 0 10px;
+}
+.vt-doc[data-struck] {
+  opacity: 0.38;
+}
+.vt-link {
+  stroke-dasharray: 4 5;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.vt-link[data-on] {
+  opacity: 1;
+}
+.vt-strike,
+.vt-arrow {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.vt-strike {
+  stroke: var(--danger);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s var(--fx-ease-io);
+}
+.vt-arrow {
+  transition: stroke-dashoffset 0.9s var(--fx-ease-io);
+}
+.vt-strike[data-on],
+.vt-arrow[data-on] {
+  stroke-dashoffset: 0;
+}
+.vt-arrow-text,
+.vt-status {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.vt-arrow-text[data-on],
+.vt-status[data-on] {
+  opacity: 1;
+}
+
+/*
+ * En pantallas angostas el dibujo se reduce a menos de la mitad: sus textos se agrandan y la
+ * frase de la flecha queda solo en la leyenda de abajo, que ya la dice.
+ */
+@media (max-width: 40rem) {
+  .vt-art text {
+    font-size: 21px;
+  }
+  .vt-art .vt-doc text {
+    font-size: 15px;
+  }
+  .vt-art .vt-statuses text {
+    font-size: 19px;
+  }
+  .vt-art .vt-arrow-text {
+    display: none;
+  }
+}
+
+/* ---------- Controles ---------- */
+.vt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+}
+.vt-range {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.vt-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-control, 0.5rem);
+  color: var(--brand);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.vt-play:hover {
+  background: var(--brand-soft);
+}
+.vt-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.vt-step {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.vt-step:hover {
+  border-color: var(--line-strong);
+  background: var(--sunken);
+}
+.vt-step[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.vt-legend {
+  margin-top: 0.75rem;
+  min-height: 4.5em;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}

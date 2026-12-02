@@ -48,6 +48,44 @@ function remarkCitations() {
   }
 }
 
+// Nodos cuyo texto no se parte en palabras al animar la llegada (código y citas).
+const SKIP_WORDS = new Set(['code', 'inlineCode', 'citation', 'html'])
+
+function wrapWords(node: MdNode): void {
+  if (!node.children || SKIP_WORDS.has(node.type)) return
+  node.children = node.children.flatMap((child) => {
+    if (child.type !== 'text' || child.value === undefined) {
+      wrapWords(child)
+      return [child]
+    }
+    return child.value
+      .split(/(\s+)/)
+      .filter((part) => part !== '')
+      .map((part) =>
+        /^\s+$/.test(part)
+          ? { type: 'text', value: part }
+          : {
+              type: 'freshWord',
+              data: { hName: 'span', hProperties: { className: ['word-in'] } },
+              children: [{ type: 'text', value: part }],
+            },
+      )
+  })
+}
+
+/**
+ * Mientras llega la respuesta, cada palabra del último bloque va en su propio `span.word-in`, que
+ * entra con un fundido corto al montarse. Como el texto solo crece al final, las palabras ya
+ * montadas conservan su lugar (y su clave) y no se repiten: solo se anima lo que acaba de llegar,
+ * en el mismo cuadro en que llega. Los bloques anteriores quedan como texto normal.
+ */
+function remarkFreshWords() {
+  return (tree: object) => {
+    const last = (tree as MdNode).children?.at(-1)
+    if (last) wrapWords(last)
+  }
+}
+
 const components: Components = {
   sup: (props) => {
     const rest = omitNode(props)
@@ -137,13 +175,25 @@ function omitNode<T extends { node?: unknown }>(props: T): Omit<T, 'node'> {
 
 export type MarkdownContentProps = Pick<ComponentProps<'div'>, 'className'> & {
   children: string
+  /** La respuesta está llegando: las palabras nuevas del último bloque entran con un fundido. */
+  animateTail?: boolean | undefined
 }
 
+const PLUGINS = [remarkGfm, remarkCitations]
+const STREAMING_PLUGINS = [remarkGfm, remarkCitations, remarkFreshWords]
+
 /** Muestra Markdown (listas, tablas, enlaces). El HTML crudo no se interpreta. */
-export function MarkdownContent({ children, className }: MarkdownContentProps) {
+export function MarkdownContent({
+  children,
+  className,
+  animateTail = false,
+}: MarkdownContentProps) {
   return (
     <div className={`min-w-0 [overflow-wrap:anywhere] ${className ?? ''}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkCitations]} components={components}>
+      <ReactMarkdown
+        remarkPlugins={animateTail ? STREAMING_PLUGINS : PLUGINS}
+        components={components}
+      >
         {children}
       </ReactMarkdown>
     </div>

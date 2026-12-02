@@ -374,22 +374,6 @@
     stroke-dashoffset: 0;
   }
 }
-.la-doc-later {
-  animation: la-fade 6s ease-in-out infinite 1.2s;
-}
-@keyframes la-fade {
-  0%,
-  8% {
-    opacity: 0;
-  }
-  20%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
 
 /* Temas: solo se mueven en bucle al pasar el cursor por la tarjeta */
 .topic-card .line-art g {

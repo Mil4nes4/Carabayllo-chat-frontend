@@ -1,9 +1,10 @@
-import type { AnchorHTMLAttributes, MouseEvent } from 'react'
+import type { AnchorHTMLAttributes, MouseEvent, Ref } from 'react'
 
 import { navigate, routeHref, type Route } from './routes'
 
 export interface LinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
   to: Route
+  ref?: Ref<HTMLAnchorElement>
 }
 
 /**
