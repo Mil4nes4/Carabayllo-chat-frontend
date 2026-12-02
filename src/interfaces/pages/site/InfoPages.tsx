@@ -7,39 +7,71 @@ import {
   PresentStepArt,
   SourcesStepArt,
   StadiumArt,
-  TownHallArt,
   ValidityTimelineArt,
 } from '@/interfaces/illustrations/StateArt'
-import { DESK_EMAIL, OFFICES, PHONE, VIRTUAL_DESK_URL } from '@/interfaces/site/offices'
+import {
+  DESK_EMAIL,
+  OFFICES,
+  PHONE,
+  VIRTUAL_DESK_URL,
+  type Office,
+} from '@/interfaces/site/offices'
 import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
+import { PageBanner } from '@/interfaces/site/PageBanner'
+import { Photo } from '@/interfaces/site/Photo'
 import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 
 const CARD = 'border-line bg-surface rounded-panel border'
 
+// Foto de fondo de cada sede. No hay una foto libre del Estadio Ricardo Palma: su tarjeta usa un
+// degradado del mismo tono con su dibujo de línea.
+const OFFICE_PHOTOS: Partial<Record<Office['id'], { src: string; alt: string }>> = {
+  palacio: {
+    src: '/fotos/palacio-municipal.jpg',
+    alt: 'Edificio del Palacio Municipal de Carabayllo',
+  },
+}
+
 export function OfficesPage() {
-  const art = { palacio: TownHallArt, estadio: StadiumArt }
   return (
     <SiteLayout current="offices">
-      <div className={cx(CONTAINER, '[--site-max:56rem]')}>
-        <PageHeading
-          title="Sedes y horarios de atención"
-          lead="Dónde presentar documentos en persona y cómo hacerlo en línea."
-        />
+      <PageBanner
+        title="Sedes y horarios de atención"
+        lead={`Dónde presentar documentos en persona y cómo hacerlo en línea. Central telefónica ${PHONE}.`}
+        crumbs={[{ label: 'Sedes y horarios' }]}
+        photo="/fotos/palacio-municipal.jpg"
+        containerClassName="[--site-max:64rem]"
+      />
+      <div className={cx(CONTAINER, 'pt-8 [--site-max:64rem]')}>
         <div className="grid gap-4 md:grid-cols-2">
           {OFFICES.map((office) => {
-            const Art = art[office.id]
+            const photo = OFFICE_PHOTOS[office.id]
             return (
-              <article key={office.id} className={cx(CARD, 'p-5')}>
-                <Art className="h-24 w-full" />
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-semibold">{office.name}</h2>
+              <article key={office.id} className="office-card">
+                {photo ? (
+                  <div className="office-card-photo">
+                    <Photo
+                      src={photo.src}
+                      sizes="(min-width: 768px) 32rem, 100vw"
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                ) : (
+                  <div className="office-card-pattern" aria-hidden="true">
+                    <StadiumArt />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-2xl font-bold tracking-tight">{office.name}</h2>
                   <OpenStatus officeId={office.id} />
                 </div>
-                <dl className="divide-line mt-2 divide-y text-[0.9375rem]">
+                <dl className="mt-2 divide-y divide-white/20 text-[0.9375rem]">
                   {office.schedule.map(({ label, hours }) => (
                     <div key={label} className="flex justify-between gap-3 py-2">
-                      <dt>{label}</dt>
+                      <dt className="text-white/80">{label}</dt>
                       <dd className="font-medium tabular-nums">{hours}</dd>
                     </div>
                   ))}
@@ -109,12 +141,12 @@ const STEPS: readonly { title: string; text: string; Art: typeof AskStepArt }[] 
 export function HowToPage() {
   return (
     <SiteLayout current="how-to">
-      <div className={cx(CONTAINER, '[--site-max:56rem]')}>
-        <PageHeading
-          title="Cómo usar el asistente"
-          lead="Tres pasos para obtener una respuesta en la que puedas confiar."
-        />
-      </div>
+      <PageBanner
+        title="Cómo usar el asistente"
+        lead="Tres pasos para obtener una respuesta en la que puedas confiar. Sin cuenta y sin saber el nombre exacto del trámite."
+        crumbs={[{ label: 'Cómo usar' }]}
+        photo="/fotos/plaza-de-armas.jpg"
+      />
       {/* El recorrido de la portada vive aquí: la cámara viaja por el pueblo mientras se baja. */}
       <HowItWorksTour />
       <div className={cx(CONTAINER, '[--site-max:56rem]')}>

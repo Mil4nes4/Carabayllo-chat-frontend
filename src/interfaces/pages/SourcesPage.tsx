@@ -3,6 +3,7 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import type { DocumentPage } from '@/domain'
 import { formatProvenanceDate } from '@/interfaces/chat/provenance-format'
 import { SourcePortals } from '@/interfaces/components/SourcePortals'
+import { PageBanner } from '@/interfaces/site/PageBanner'
 import { CONTAINER, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { useServices } from '@/interfaces/services'
 
@@ -46,20 +47,19 @@ export function SourcesPage() {
 
   return (
     <SiteLayout current="sources">
+      <PageBanner
+        title="Fuentes documentales"
+        lead="Documentos oficiales que el asistente consulta, con su norma, fecha y vigencia. Cada uno muestra su estado para que sepas cuánto confiar en él."
+        crumbs={[{ label: 'Fuentes' }]}
+        photo="/fotos/municipalidad.jpg"
+        containerClassName="[--site-max:56rem] xl:[--site-max:80rem]"
+      />
       <div
         className={`${CONTAINER} pb-6 [--site-max:56rem] xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-12 xl:[--site-max:80rem]`}
       >
-        <div className="xl:col-start-1 xl:row-start-1">
-          <h1 className="pt-10 text-3xl font-semibold tracking-tight md:pt-14 md:text-4xl">
-            Fuentes documentales
-          </h1>
-          <p className="text-ink-muted mt-3 max-w-2xl text-lg">
-            Documentos oficiales que el asistente consulta, con su norma, fecha y vigencia.
-          </p>
-        </div>
         {/* En pantallas anchas va al costado de la lista; en las demás, entre el título y la búsqueda. */}
-        <SourcePortals className="mt-6 xl:sticky xl:top-24 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-14 xl:self-start" />
-        <div className="min-w-0 xl:col-start-1 xl:row-start-2">
+        <SourcePortals className="mt-6 xl:sticky xl:top-24 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-8 xl:self-start" />
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
           <form className="mt-6" onSubmit={search} role="search">
             <label className="block text-sm font-medium" htmlFor="document-search">
               Buscar una fuente

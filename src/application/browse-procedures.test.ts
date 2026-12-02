@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Procedure } from '@/domain'
 
 import {
+  catalogFigures,
   BrowseProcedures,
   normalizeText,
   pickProcedures,
@@ -105,6 +106,25 @@ describe('summarizeTopics', () => {
       { name: 'Otros', count: 1 },
       { name: 'Aaa tema nuevo', count: 1 },
     ])
+  })
+})
+
+describe('catalogFigures', () => {
+  it('counts free and removed procedures and the range of fees', () => {
+    const figures = catalogFigures([
+      procedure({ fee: { kind: 'free' } }),
+      procedure({ fee: { kind: 'amount', soles: 0.1 }, amendment: 'removed' }),
+      procedure({ fee: { kind: 'amount', soles: 1627.9 } }),
+      procedure({ fee: { kind: 'unspecified' }, amendment: 'modified' }),
+    ])
+    expect(figures).toEqual({ total: 4, free: 1, minFee: 0.1, maxFee: 1627.9, removed: 1 })
+  })
+
+  it('has no range when nothing has a fee', () => {
+    expect(catalogFigures([procedure({ fee: { kind: 'free' } })])).toMatchObject({
+      minFee: undefined,
+      maxFee: undefined,
+    })
   })
 })
 
