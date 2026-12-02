@@ -4,7 +4,7 @@ import { buildProcedure } from '@/application/testing/fakes'
 import { speakableText } from '@/interfaces/chat/speakable-text'
 import { checklistText, formatFee, formatTerm, summarize } from '@/interfaces/procedures/format'
 
-import { isOpen, OFFICES } from './offices'
+import { isOpen, nextChange, OFFICES } from './offices'
 import { cameraFrames } from './tour-camera'
 
 const [palace, stadium] = OFFICES
@@ -26,6 +26,18 @@ describe('isOpen', () => {
     expect(isOpen(palace, at(5, 12))).toBe(false)
     expect(isOpen(stadium, at(5, 10))).toBe(false)
     expect(isOpen(palace, at(6, 10))).toBe(false)
+  })
+})
+
+describe('nextChange', () => {
+  it('says how long until closing or when it opens next', () => {
+    expect(nextChange(palace, at(1, 15, 15))).toBe('Cierra en 2 h 15 min')
+    expect(nextChange(palace, at(1, 17, 0))).toBe('Cierra en 30 min')
+    expect(nextChange(palace, at(1, 7, 0))).toBe('Abre hoy a las 08:00')
+    expect(nextChange(palace, at(1, 18, 0))).toBe('Abre mañana a las 08:00')
+    expect(nextChange(palace, at(5, 13, 0))).toBe('Abre el lunes a las 08:00')
+    expect(nextChange(stadium, at(4, 18, 0))).toBe('Abre el lunes a las 08:00')
+    expect(nextChange(palace, at(4, 18, 0))).toBe('Abre mañana a las 09:00')
   })
 })
 

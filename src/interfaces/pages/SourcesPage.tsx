@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { useEffect, useState, type SubmitEvent } from 'react'
 
 import type { DocumentPage } from '@/domain'
@@ -6,6 +7,14 @@ import { SourcePortals } from '@/interfaces/components/SourcePortals'
 import { PageBanner } from '@/interfaces/site/PageBanner'
 import { CONTAINER, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { useServices } from '@/interfaces/services'
+
+// Sello de vigencia (decorativo: la vigencia también figura en texto en la ficha).
+const stamps = {
+  vigente: 'Vigente',
+  no_verificado: 'Sin verificar',
+  desplazada: 'Desplazada',
+  derogada: 'Derogada',
+}
 
 const labels = {
   vigente: 'Vigente',
@@ -60,24 +69,25 @@ export function SourcesPage() {
         {/* En pantallas anchas va al costado de la lista; en las demás, entre el título y la búsqueda. */}
         <SourcePortals className="mt-6 xl:sticky xl:top-24 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-8 xl:self-start" />
         <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-          <form className="mt-6" onSubmit={search} role="search">
-            <label className="block text-sm font-medium" htmlFor="document-search">
+          <form className="sources-search" onSubmit={search} role="search">
+            <label className="sources-search-label" htmlFor="document-search">
               Buscar una fuente
             </label>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="sources-search-box">
+              <Search size={22} strokeWidth={1.75} aria-hidden="true" className="text-ink-muted" />
               <input
                 id="document-search"
                 type="search"
                 maxLength={200}
-                className="bg-sunken border-line-strong min-w-0 flex-1 rounded-lg border px-3 py-2"
-                placeholder="Título, entidad o número de norma"
+                className="min-w-0 flex-1 bg-transparent py-2 text-[1.06rem] outline-none"
+                placeholder="Título, entidad o número de norma, por ejemplo «535»"
                 value={text}
                 onChange={(event) => {
                   setText(event.target.value)
                 }}
               />
               <button
-                className="bg-sunken rounded-lg px-4 py-2 font-medium pointer-coarse:min-h-11"
+                className="bg-action text-on-action hover:bg-action-hover min-h-11 shrink-0 rounded-full px-5 font-medium transition-colors"
                 type="submit"
               >
                 Buscar
@@ -113,7 +123,7 @@ export function SourcesPage() {
             <ol
               start={request.offset + 1}
               aria-label="Documentos del corpus"
-              className="divide-line mt-4 divide-y"
+              className="dossier-list"
             >
               {page.items.map(({ title, provenance }, index) => {
                 const norm = [provenance?.normType, provenance?.normNumber]
@@ -123,8 +133,14 @@ export function SourcesPage() {
                 const retrieved = formatProvenanceDate(provenance?.retrievedAt ?? null)
                 const validity = provenance?.validityStatus
                 return (
-                  <li className="py-4" key={String(request.offset + index)}>
-                    <h2 className="font-semibold wrap-anywhere">{title}</h2>
+                  <li className="dossier" key={String(request.offset + index)}>
+                    <span className="dossier-tab">{provenance?.normType ?? 'Documento'}</span>
+                    {validity && (
+                      <span className="dossier-stamp" data-status={validity} aria-hidden="true">
+                        {stamps[validity]}
+                      </span>
+                    )}
+                    <h2 className="dossier-title font-semibold wrap-anywhere">{title}</h2>
                     <dl className="text-ink-muted mt-2 grid gap-1 text-sm">
                       {provenance?.issuingEntity && (
                         <div>

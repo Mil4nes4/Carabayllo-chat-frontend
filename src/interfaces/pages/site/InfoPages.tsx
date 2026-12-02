@@ -1,4 +1,4 @@
-import { Ban, Check, CircleAlert, MoveRight } from 'lucide-react'
+import { Ban, Check, CircleAlert, Globe, Mail, MoveRight, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
@@ -17,7 +17,7 @@ import {
   type Office,
 } from '@/interfaces/site/offices'
 import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
-import { OpenStatus } from '@/interfaces/site/OpenStatus'
+import { OfficeLive } from '@/interfaces/site/OfficeClock'
 import { PageBanner } from '@/interfaces/site/PageBanner'
 import { Photo } from '@/interfaces/site/Photo'
 import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
@@ -64,10 +64,8 @@ export function OfficesPage() {
                     <StadiumArt />
                   </div>
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-2xl font-bold tracking-tight">{office.name}</h2>
-                  <OpenStatus officeId={office.id} />
-                </div>
+                <OfficeLive officeId={office.id} />
+                <h2 className="text-2xl font-bold tracking-tight">{office.name}</h2>
                 <dl className="mt-2 divide-y divide-white/20 text-[0.9375rem]">
                   {office.schedule.map(({ label, hours }) => (
                     <div key={label} className="flex justify-between gap-3 py-2">
@@ -80,36 +78,54 @@ export function OfficesPage() {
             )
           })}
         </div>
-        <dl className="mt-4 grid gap-3 text-sm md:grid-cols-3">
-          <div className={cx(CARD, 'px-4 py-3.5')}>
-            <dt className="text-ink-muted text-xs font-medium">Mesa de partes virtual</dt>
-            <dd>
-              <a
-                href={VIRTUAL_DESK_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="text-brand inline-flex items-center break-all underline underline-offset-4 pointer-coarse:min-h-11"
-              >
-                municarabayllo.gob.pe/mesaparte
-              </a>
-            </dd>
-          </div>
-          <div className={cx(CARD, 'px-4 py-3.5')}>
-            <dt className="text-ink-muted text-xs font-medium">Central telefónica</dt>
-            <dd>
-              <a
-                href="tel:+5117170500"
-                className="hover:text-brand inline-flex items-center pointer-coarse:min-h-11"
-              >
-                {PHONE}
-              </a>
-            </dd>
-          </div>
-          <div className={cx(CARD, 'px-4 py-3.5')}>
-            <dt className="text-ink-muted text-xs font-medium">Correo de mesa de partes</dt>
-            <dd className="break-words">{DESK_EMAIL}</dd>
-          </div>
-        </dl>
+        <ul aria-label="Otras formas de atención" className="office-actions">
+          <li>
+            <a
+              href={VIRTUAL_DESK_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="office-action"
+            >
+              <span className="office-action-icon" aria-hidden="true">
+                <Globe size={20} strokeWidth={1.7} />
+              </span>
+              <span className="min-w-0">
+                <span className="office-action-label">Mesa de partes virtual</span>
+                <span className="office-action-value text-brand underline underline-offset-4">
+                  municarabayllo.gob.pe/mesaparte
+                </span>
+                <span className="office-action-hint">
+                  Presenta documentos en línea, a cualquier hora
+                  <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                </span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="tel:+5117170500" className="office-action">
+              <span className="office-action-icon" aria-hidden="true">
+                <Phone size={20} strokeWidth={1.7} />
+              </span>
+              <span className="min-w-0">
+                <span className="office-action-label">Central telefónica</span>
+                <span className="office-action-value tabular-nums">{PHONE}</span>
+                <span className="office-action-hint">Llama en el horario de atención</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${DESK_EMAIL}`} className="office-action">
+              <span className="office-action-icon" aria-hidden="true">
+                <Mail size={20} strokeWidth={1.7} />
+              </span>
+              <span className="min-w-0">
+                <span className="office-action-label">Correo de mesa de partes</span>
+                <span className="office-action-value">{DESK_EMAIL}</span>
+                <span className="office-action-hint">Para consultas sobre un expediente</span>
+              </span>
+            </a>
+          </li>
+        </ul>
         <p className="text-ink-muted mt-6 text-xs leading-relaxed">
           Fuente: fichas del TUPA 2024 (Ordenanza 505-2024/MDC), sección «Sedes y horarios de
           atención». Los horarios pueden cambiar; confirma antes de ir. «Abierto ahora» usa la hora

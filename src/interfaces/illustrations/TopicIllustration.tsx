@@ -187,13 +187,16 @@ export function TopicIllustration({
   topic,
   className,
   loop = false,
+  draw = false,
 }: {
   topic: string
   className?: string
   loop?: boolean
+  /** Se dibuja una vez, trazo a trazo, al entrar en pantalla. */
+  draw?: boolean
 }) {
   return (
-    <LineArt viewBox="0 0 96 72" className={className} loop={loop} step={0.14}>
+    <LineArt viewBox="0 0 96 72" className={className} loop={loop} draw={draw} step={0.14}>
       {TOPIC_ART[topic] ?? TOPIC_ART.Otros}
     </LineArt>
   )

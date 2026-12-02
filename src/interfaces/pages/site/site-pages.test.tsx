@@ -137,6 +137,25 @@ describe('reference pages', () => {
     expect(screen.getByRole('navigation', { name: 'Ruta' })).toHaveTextContent('Inicio')
   })
 
+  it('shows a live clock, the next opening change and clear contact actions for the offices', () => {
+    renderAt('/sedes')
+    expect(screen.getAllByRole('img', { name: /^Hora actual: \d{2}:\d{2}$/ })).toHaveLength(2)
+    expect(screen.getAllByText(/^(Cierra en|Abre (hoy|mañana|el))/).length).toBeGreaterThan(0)
+    const actions = screen.getByRole('list', { name: 'Otras formas de atención' })
+    expect(within(actions).getByRole('link', { name: /Central telefónica/ })).toHaveAttribute(
+      'href',
+      'tel:+5117170500',
+    )
+    expect(within(actions).getByRole('link', { name: /Correo de mesa de partes/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^mailto:/),
+    )
+    expect(within(actions).getByRole('link', { name: /Mesa de partes virtual/ })).toHaveAttribute(
+      'target',
+      '_blank',
+    )
+  })
+
   it('links the sources page from the menu and marks it as current', () => {
     renderAt('/fuentes')
     const link = within(screen.getByRole('navigation', { name: 'Sitio' })).getByRole('link', {

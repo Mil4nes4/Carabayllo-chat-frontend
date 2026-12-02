@@ -1,21 +1,7 @@
-import { useEffect, useState } from 'react'
-
 import { cx } from '@/interfaces/components/ui/cx'
+import { useMinuteClock } from '@/interfaces/hooks/useMinuteClock'
 
 import { isOpen, OFFICES, type Office } from './offices'
-
-function useMinuteClock(): Date {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(new Date())
-    }, 60_000)
-    return () => {
-      window.clearInterval(timer)
-    }
-  }, [])
-  return now
-}
 
 /** «Abierto ahora» o «Cerrado ahora» según la hora del dispositivo (no contempla feriados). */
 export function OpenStatus({ officeId }: { officeId: Office['id'] }) {

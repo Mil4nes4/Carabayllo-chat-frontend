@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 
 import type { SourcePortalSummary } from '@/application/summarize-sources'
 import { useServices } from '@/interfaces/services'
@@ -55,7 +55,7 @@ export function SourcePortals({ className }: { className?: string }) {
       {summary ? (
         <>
           <ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-1">
-            {summary.portals.map(({ name, count, sites }) => (
+            {summary.portals.map(({ name, count, sites }, index) => (
               <li key={name} className="min-w-0">
                 <p className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="font-medium">{name}</span>
@@ -64,13 +64,15 @@ export function SourcePortals({ className }: { className?: string }) {
                     <span className="sr-only">{count === 1 ? ' documento' : ' documentos'}</span>
                   </span>
                 </p>
-                <span
-                  aria-hidden="true"
-                  className="bg-sunken mt-1.5 block h-1.5 overflow-hidden rounded-full"
-                >
+                {/* Cinta del portal: crece desde la izquierda al aparecer (solo transform). */}
+                <span aria-hidden="true" className="portal-ribbon">
                   <span
-                    className="bg-brand block h-full rounded-full"
-                    style={{ width: `${String((count / largest) * 100)}%` }}
+                    style={
+                      {
+                        width: `${String((count / largest) * 100)}%`,
+                        '--i': index,
+                      } as CSSProperties
+                    }
                   />
                 </span>
                 <ul aria-label={`Sitios de ${name}`} className="mt-1 flex flex-wrap gap-x-3">

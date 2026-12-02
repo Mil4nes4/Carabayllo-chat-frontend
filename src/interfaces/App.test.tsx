@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { App } from '@/interfaces/App'
@@ -19,7 +19,8 @@ describe('App', () => {
         name: 'Tus trámites, claros antes de salir de casa',
       }),
     ).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: /Construcción/ })).toHaveAttribute(
+    const topics = await screen.findByRole('list', { name: 'Temas del TUPA' })
+    expect(within(topics).getByRole('link', { name: /Construcción/ })).toHaveAttribute(
       'href',
       '/tramites?tema=Construcci%C3%B3n',
     )
@@ -27,6 +28,18 @@ describe('App', () => {
       'href',
       '/fuentes',
     )
+  })
+
+  it('ranks the most consulted procedures with their topic, cost and term', async () => {
+    window.history.replaceState(null, '', '/')
+    render(<App services={createTestEnvironment().services} />)
+
+    const ranking = await screen.findByRole('list', { name: 'Trámites más consultados' })
+    const [first] = within(ranking).getAllByRole('listitem')
+    expect(first).toHaveTextContent('01')
+    expect(first).toHaveTextContent(/Costo\s*Gratuito|Costo\s*S\//)
+    expect(first).toHaveTextContent('Plazo')
+    expect(first?.querySelector('svg')).not.toBeNull()
   })
 
   it('shows the municipality header and the history sidebar on /chat', async () => {

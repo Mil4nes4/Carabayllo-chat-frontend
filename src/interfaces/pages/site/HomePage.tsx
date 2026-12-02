@@ -1,13 +1,5 @@
-import {
-  ArrowRight,
-  ChevronRight,
-  CircleHelp,
-  FileText,
-  List,
-  MapPin,
-  ShieldCheck,
-} from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ArrowRight, ChevronRight, CircleHelp, FileText, List, ShieldCheck } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { pickProcedures, summarizeTopics } from '@/application/browse-procedures'
 import { cx } from '@/interfaces/components/ui/cx'
@@ -15,16 +7,19 @@ import { Skeleton } from '@/interfaces/components/ui/Skeleton'
 import { useCountUp } from '@/interfaces/hooks/useCountUp'
 import { HousesBand } from '@/interfaces/illustrations/HousesBand'
 import { useIntroDone } from '@/interfaces/motion/curtain-store'
-import { formatFee } from '@/interfaces/procedures/format'
+import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
+import { formatFee, formatTerm } from '@/interfaces/procedures/format'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
 import { LitParagraph } from '@/interfaces/site/LitParagraph'
+import { OfficeClock, OfficeNextChange } from '@/interfaces/site/OfficeClock'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
 import { Photo } from '@/interfaces/site/Photo'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { StoryChapters } from '@/interfaces/site/StoryChapters'
 import { StoryHero } from '@/interfaces/site/StoryHero'
 import { TONE_SOFT, type Tone } from '@/interfaces/site/tones'
+import { topicLook } from '@/interfaces/site/topic-look'
 import { TopicMarquee } from '@/interfaces/site/TopicMarquee'
 
 const POPULAR_SEARCHES = [
@@ -183,35 +178,50 @@ function Topics() {
   return <TopicMarquee topics={summarizeTopics(state.procedures)} />
 }
 
+/**
+ * Ranking de los trámites más consultados: numeral grande, el dibujo de línea de su tema (se traza
+ * al entrar en pantalla), el tema con su color y el costo y el plazo a la vista.
+ */
 function Popular() {
   const { state } = useProcedures()
   if (state.status !== 'ready') return null
   const popular = pickProcedures(state.procedures, POPULAR_SEARCHES).slice(0, 6)
   return (
-    <ul className="border-line grid border-t md:grid-cols-2 md:gap-x-10 2xl:grid-cols-3">
-      {popular.map((procedure) => (
-        <li key={procedure.code} className="reveal-line border-line border-b">
+    <ol aria-label="Trámites más consultados" className="popular-rank">
+      {popular.map((procedure, index) => (
+        <li
+          key={procedure.code}
+          className="popular-item reveal-line"
+          style={{ '--c': topicLook(procedure.topic).color } as CSSProperties}
+        >
           <Link
             to={{ name: 'procedure', code: procedure.code }}
             data-vt-expand="dossier"
-            className="group flex items-center gap-4 py-4"
+            className="popular-link group"
           >
-            <span className="min-w-0 flex-1">
-              <span
-                data-vt-share="tram-titulo"
-                className="group-hover:text-brand leading-snug transition-colors"
-              >
+            <span className="popular-num" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <TopicIllustration topic={procedure.topic} draw className="popular-art" />
+            <span className="min-w-0">
+              <span className="popular-topic">{procedure.topic}</span>
+              <span data-vt-share="tram-titulo" className="popular-name">
                 {procedure.name}
               </span>
+              <span className="popular-meta">
+                <span>
+                  Costo <b>{formatFee(procedure)}</b>
+                </span>
+                <span>
+                  Plazo <b>{formatTerm(procedure)}</b>
+                </span>
+              </span>
             </span>
-            <span className="text-ink-muted shrink-0 text-sm tabular-nums">
-              {formatFee(procedure)}
-            </span>
-            <ChevronRight size={16} aria-hidden="true" className="text-ink-muted shrink-0" />
+            <ChevronRight size={18} aria-hidden="true" className="popular-chevron" />
           </Link>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }
 
@@ -345,11 +355,12 @@ export function HomePage() {
             <li>
               <InfoCard
                 to={{ name: 'offices' }}
-                icon={<MapPin size={18} strokeWidth={1.8} aria-hidden="true" />}
+                icon={<OfficeClock className="office-clock-sm" />}
                 tone="clay"
                 title="Sedes y horarios"
                 extra={<OpenStatus officeId="palacio" />}
               >
+                <OfficeNextChange officeId="palacio" />
                 Palacio Municipal y Estadio Ricardo Palma, mesa de partes virtual y central
                 telefónica.
               </InfoCard>
