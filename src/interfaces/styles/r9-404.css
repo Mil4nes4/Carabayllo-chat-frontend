@@ -1,0 +1,70 @@
+/*
+ * Página 404 (ronda 9): letreros que se inclinan hacia el cursor, la dirección pedida, botones
+ * magnéticos y atajos con luz e inclinación. Solo se animan rotate y transform.
+ */
+
+/* Los letreros giran con `rotate` (lo escribe LeaningSignpost); su vaivén de siempre usa
+   `transform` y queda en pausa mientras se sigue al cursor. */
+.nf-signpost .la-sign {
+  rotate: var(--lean, 0deg);
+  transition: rotate 0.6s var(--fx-ease-out);
+}
+.nf-signpost.is-following .la-sign {
+  animation-play-state: paused;
+}
+
+/* Dirección pedida: monoespaciada y cortada en cualquier punto si es muy larga. */
+.nf-path {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.375rem;
+  background: var(--sunken);
+  color: var(--ink);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.nf-path code {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+
+/* ---------- Atajos ---------- */
+.nf-shortcuts {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 2rem;
+  text-align: left;
+}
+@media (min-width: 36rem) {
+  .nf-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.nf-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 3.5rem;
+  padding: 0.85rem 1rem;
+}
+.nf-shortcut:hover {
+  border-color: var(--line-strong);
+}
+.nf-shortcut-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.6rem;
+}
+.nf-shortcut-arrow {
+  margin-left: auto;
+  color: var(--brand);
+  transition: translate 0.3s var(--fx-ease-out);
+}
+.nf-shortcut:hover .nf-shortcut-arrow,
+.nf-shortcut:focus-visible .nf-shortcut-arrow {
+  translate: 4px 0;
+}
