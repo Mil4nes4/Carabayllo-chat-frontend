@@ -1,8 +1,9 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { ChatError } from '@/domain'
+import { buildAnswer } from '@/application/testing/fakes'
 import { App } from '@/interfaces/App'
 import { createTestEnvironment } from '@/interfaces/testing/render-app'
 
@@ -42,7 +43,9 @@ describe('ChatPage', () => {
     const log = screen.getByRole('log', { name: 'Conversación' })
     expect(await within(log).findByText('Respuesta completa')).toBeInTheDocument()
     expect(within(log).getByText('¿Horario de atención?')).toBeInTheDocument()
-    expect(within(log).getByText(/TUPA, pág\. 3/)).toBeInTheDocument()
+    expect(within(log).getByRole('list', { name: 'Citas por documento' })).toHaveTextContent(
+      'TUPA, pág. 3',
+    )
   })
 
   it('sends a suggested question when it is picked', async () => {
@@ -134,6 +137,12 @@ describe('ChatPage', () => {
     await userEvent.click(item)
 
     expect(await screen.findByText('Requisitos guardados')).toBeInTheDocument()
+    // Tras el cambio, el foco queda en el último mensaje de la conversación abierta.
+    const log = screen.getByRole('log', { name: 'Conversación' })
+    await waitFor(() => {
+      expect(log.contains(document.activeElement)).toBe(true)
+    })
+    expect(document.activeElement).toHaveTextContent('Requisitos guardados')
   })
 
   it('shows the numbered sources of a conversation reopened from the history', async () => {
@@ -167,7 +176,7 @@ describe('ChatPage', () => {
     await userEvent.click(item)
 
     await screen.findByText('Requisitos guardados')
-    const sources = await screen.findByRole('region', { name: 'Fuentes' })
+    const sources = await screen.findByRole('region', { name: 'Fuentes citadas' })
     expect(sources).toHaveTextContent('[1]')
     expect(sources).toHaveTextContent('pág. 3')
     expect(sources).toHaveTextContent('[2]')
@@ -290,5 +299,100 @@ describe('ChatPage', () => {
     await userEvent.keyboard('{Escape}')
     expect(menu).toHaveFocus()
     expect(menu).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('opens on the photo collage when it comes from the home page arrow', async () => {
+    const environment = createTestEnvironment()
+    window.history.replaceState(null, '', '/preguntar')
+    render(<App services={environment.services} />)
+
+    expect(
+      screen.getByRole('heading', { name: '¿Qué trámite necesitas hacer en la Municipalidad?' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: 'Muros de adobe de la huaca Con Con' }),
+    ).toBeInTheDocument()
+    const examples = screen.getByRole('list', { name: 'Preguntas de ejemplo' })
+    expect(within(examples).getAllByRole('button')).toHaveLength(4)
+    // Antes de preguntar no hay barra de consulta abajo: el campo es el del collage.
+    expect(screen.getAllByLabelText('Escribe tu consulta')).toHaveLength(1)
+
+    await userEvent.type(screen.getByLabelText('Escribe tu consulta'), 'Licencia{Enter}')
+
+    expect(await screen.findByText('Respuesta completa')).toBeInTheDocument()
+    expect(environment.gateway.requests[0]?.question).toBe('Licencia')
+    expect(window.location.pathname).toBe('/chat')
+    expect(
+      screen.queryByRole('heading', { name: '¿Qué trámite necesitas hacer en la Municipalidad?' }),
+    ).toBeNull()
+    expect(screen.getByLabelText('Escribe tu consulta')).toHaveValue('')
+  })
+
+  it('keeps the plain greeting when the chat is opened directly', () => {
+    setup()
+
+    expect(screen.queryByRole('list', { name: 'Preguntas de ejemplo' })).toBeNull()
+  })
+
+  it('highlights the cited source when its citation is pressed', async () => {
+    const environment = createTestEnvironment()
+    environment.gateway.chunks = ['El costo es S/ 20 [2].']
+    environment.gateway.answer = buildAnswer({
+      text: 'El costo es S/ 20 [2].',
+      sources: [
+        { document: 'TUPA.pdf', page: 3 },
+        { document: 'Ordenanza_535.pdf', page: 7 },
+      ],
+    })
+    setup(environment)
+    await ask('¿Costo?')
+
+    const citation = await screen.findByRole('button', { name: 'Fuente 2' }, { timeout: 4000 })
+    const sources = screen.getByRole('region', { name: 'Fuentes citadas' })
+    const box = within(sources).getAllByRole('listitem')[1]
+    expect(box).toHaveTextContent('Ordenanza 535')
+    await userEvent.click(citation)
+
+    expect(box).toHaveFocus()
+    expect(box).toHaveAttribute('data-lit', 'true')
+  })
+
+  it('lists the sources of the visible answer in a side column on very wide screens', async () => {
+    const media = vi.spyOn(window, 'matchMedia')
+    const fallback = media.getMockImplementation()
+    media.mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === '(min-width: 96rem)',
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    )
+    try {
+      setup()
+      expect(screen.queryByRole('complementary', { name: /Fuentes de la respuesta/ })).toBeNull()
+
+      await ask('¿Horario de atención?')
+
+      const column = await screen.findByRole('complementary', {
+        name: 'Fuentes de la respuesta en pantalla',
+      })
+      expect(column).toHaveTextContent('En la respuesta a «¿Horario de atención?»')
+      expect(column).toHaveTextContent('TUPA')
+    } finally {
+      if (fallback) media.mockImplementation(fallback)
+    }
+  })
+
+  it('hides and shows the history column on desktop', async () => {
+    setup()
+    const history = screen.getByRole('complementary', { name: 'Historial de consultas' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ocultar historial' }))
+    expect(history).toHaveClass('md:hidden')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar historial' }))
+    expect(history).not.toHaveClass('md:hidden')
   })
 })

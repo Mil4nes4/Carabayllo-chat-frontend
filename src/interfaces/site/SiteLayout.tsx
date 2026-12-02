@@ -6,8 +6,11 @@ import { ThemeToggle } from '@/interfaces/components/ThemeToggle'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Isotype } from '@/interfaces/components/ui/Isotype'
 import { useOnlineStatus } from '@/interfaces/hooks/useOnlineStatus'
+import { useOverHero } from '@/interfaces/hooks/useOverHero'
 import { Link } from '@/interfaces/routing/Link'
 import type { Route } from '@/interfaces/routing/routes'
+
+import { PHOTO_CREDITS } from './photo-credits'
 
 /**
  * Ancho y márgenes comunes del sitio público: todas las secciones se alinean al mismo borde.
@@ -129,9 +132,20 @@ function MobileMenu({ current }: { current: SiteSection | undefined }) {
  * los enlaces y ya no hay menú. Si ni así cabe, «Preguntar» queda solo con su icono (el texto
  * sigue para los lectores de pantalla). Los botones miden al menos 44 px para el dedo.
  */
-function SiteHeader({ current }: { current: SiteSection | undefined }) {
+function SiteHeader({
+  current,
+  overHero = false,
+}: {
+  current: SiteSection | undefined
+  overHero?: boolean
+}) {
+  const over = useOverHero(overHero)
   return (
-    <header className="site-header border-line bg-paper sticky top-0 z-30 border-b">
+    <header
+      data-home={overHero || undefined}
+      data-over={over || undefined}
+      className="site-header border-line bg-paper sticky top-0 z-30 border-b"
+    >
       <div className={cx(CONTAINER, '@container flex h-16 items-center gap-1 sm:gap-2')}>
         <Link
           to={{ name: 'home' }}
@@ -246,39 +260,65 @@ function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p
+      <div
         className={cx(
           CONTAINER,
           'border-line border-t pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed',
         )}
       >
-        Fotos de{' '}
-        <a
-          className="underline underline-offset-2"
-          href="https://commons.wikimedia.org/wiki/Category:Carabayllo_District"
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          Wikimedia Commons
-        </a>
-        : C. Santana (dominio público); Joseperuano, Percy Patrick Yamo Cruz, Yhhue91 y Edin Romero
-        (
-        <a
-          className="underline underline-offset-2"
-          href="https://creativecommons.org/licenses/by-sa/4.0/deed.es"
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          CC BY-SA 4.0
-        </a>
-        ).
-      </p>
+        <details className="photo-credits">
+          <summary className="cursor-pointer pointer-coarse:min-h-11">
+            Fotos de{' '}
+            <a
+              className="underline underline-offset-2"
+              href="https://commons.wikimedia.org/wiki/Category:Carabayllo_District"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Wikimedia Commons
+            </a>{' '}
+            ({PHOTO_CREDITS.length}): ver autores y licencias
+          </summary>
+          <ul className="photo-credits-list" aria-label="Créditos de las fotos">
+            {PHOTO_CREDITS.map((credit) => (
+              <li key={credit.src}>
+                <a
+                  className="font-medium underline underline-offset-2"
+                  href={credit.page}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {credit.place}
+                </a>
+                {' · '}
+                {credit.author}
+                {' · '}
+                {credit.licenseUrl ? (
+                  <a
+                    className="underline underline-offset-2"
+                    href={credit.licenseUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    {credit.license}
+                  </a>
+                ) : (
+                  credit.license
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </div>
     </footer>
   )
 }
 
 /** Estructura de las páginas públicas: cabecera con menú, aviso sin conexión, contenido y pie. */
 export function SiteLayout({ current, children }: { current?: SiteSection; children: ReactNode }) {
+  // En la portada la cabecera va transparente sobre las fotos (sin conexión, el aviso va debajo
+  // de la cabecera y la portada no puede subir bajo ella: se queda con su fondo normal).
+  const online = useOnlineStatus()
   return (
     <div data-screen className="bg-paper flex min-h-dvh flex-col">
       <a
@@ -287,7 +327,7 @@ export function SiteLayout({ current, children }: { current?: SiteSection; child
       >
         Ir al contenido
       </a>
-      <SiteHeader current={current} />
+      <SiteHeader current={current} overHero={current === 'home' && online} />
       <OfflineBanner />
       <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
         {children}

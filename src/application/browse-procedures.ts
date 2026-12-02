@@ -103,6 +103,34 @@ export function summarizeTopics(procedures: readonly Procedure[]): TopicSummary[
     .sort((a, b) => rank(a.name) - rank(b.name) || collator.compare(a.name, b.name))
 }
 
+/** Cifras de un conjunto de trámites (todo el TUPA o un tema), para la cabecera del catálogo. */
+export interface CatalogFigures {
+  readonly total: number
+  readonly free: number
+  /** Costo más bajo y más alto entre los que tienen monto; sin montos, `undefined`. */
+  readonly minFee: number | undefined
+  readonly maxFee: number | undefined
+  /** Trámites que la Ordenanza 535 dispone eliminar. */
+  readonly removed: number
+}
+
+export function catalogFigures(procedures: readonly Procedure[]): CatalogFigures {
+  let free = 0
+  let removed = 0
+  let minFee: number | undefined
+  let maxFee: number | undefined
+  for (const procedure of procedures) {
+    if (procedure.fee.kind === 'free') free++
+    if (procedure.amendment === 'removed') removed++
+    if (procedure.fee.kind === 'amount' && procedure.fee.soles > 0) {
+      const { soles } = procedure.fee
+      minFee = minFee === undefined ? soles : Math.min(minFee, soles)
+      maxFee = maxFee === undefined ? soles : Math.max(maxFee, soles)
+    }
+  }
+  return { total: procedures.length, free, minFee, maxFee, removed }
+}
+
 /** Primer trámite vigente que coincide con cada búsqueda, sin repetir. */
 export function pickProcedures(
   procedures: readonly Procedure[],

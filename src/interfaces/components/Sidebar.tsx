@@ -13,6 +13,8 @@ export interface SidebarProps {
   conversations: readonly ConversationSummary[]
   activeId: string | undefined
   isOpen: boolean
+  /** En escritorio, el historial se oculta para dar más ancho a la conversación. */
+  collapsed?: boolean | undefined
   onClose: () => void
   onNew: () => void
   onSelect: (conversation: ConversationSummary) => void
@@ -23,6 +25,7 @@ export function Sidebar({
   conversations,
   activeId,
   isOpen,
+  collapsed = false,
   onClose,
   onNew,
   onSelect,
@@ -66,6 +69,7 @@ export function Sidebar({
           'bg-sidebar fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col pb-[env(safe-area-inset-bottom)] max-md:pl-[env(safe-area-inset-left)] md:w-64',
           'transition-transform duration-200 md:static md:translate-x-0',
           isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full md:visible',
+          collapsed && !isOpen && 'md:hidden',
         )}
       >
         <div className="flex items-center gap-2.5 px-4 pt-4 pb-2">

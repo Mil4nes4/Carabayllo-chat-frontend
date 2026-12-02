@@ -58,7 +58,7 @@ it('reopens citations from saved conversation access with or without provenance'
   const user = userEvent.setup()
 
   async function expectCitations() {
-    const section = await screen.findByRole('region', { name: 'Fuentes' })
+    const section = await screen.findByRole('region', { name: 'Fuentes citadas' })
     const citations = within(section).getByRole('list', { name: 'Citas por documento' })
     expect(within(citations).getByRole('link', { name: /Fuentes 1, 2, 3/ })).toHaveAttribute(
       'href',

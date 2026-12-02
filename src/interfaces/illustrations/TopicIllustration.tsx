@@ -179,10 +179,24 @@ const TOPIC_ART: Record<string, ReactNode> = {
   ),
 }
 
-/** Ilustración de un tema del TUPA; se mueve en bucle al pasar el cursor por su tarjeta. */
-export function TopicIllustration({ topic, className }: { topic: string; className?: string }) {
+/**
+ * Ilustración de un tema del TUPA; se mueve en bucle al pasar el cursor por su tarjeta. Con `loop`
+ * se dibuja trazo a trazo, una y otra vez (cabecera del catálogo al elegir un tema).
+ */
+export function TopicIllustration({
+  topic,
+  className,
+  loop = false,
+  draw = false,
+}: {
+  topic: string
+  className?: string
+  loop?: boolean
+  /** Se dibuja una vez, trazo a trazo, al entrar en pantalla. */
+  draw?: boolean
+}) {
   return (
-    <LineArt viewBox="0 0 96 72" className={className}>
+    <LineArt viewBox="0 0 96 72" className={className} loop={loop} draw={draw} step={0.14}>
       {TOPIC_ART[topic] ?? TOPIC_ART.Otros}
     </LineArt>
   )

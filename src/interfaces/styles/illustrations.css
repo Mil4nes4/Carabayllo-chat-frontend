@@ -567,3 +567,44 @@
 .curtain-art.line-art .la-roof {
   stroke: #e89377;
 }
+
+/*
+ * Dibujo en bucle (cabecera del tema en el catálogo): cada trazo se dibuja, se queda un rato, se
+ * apaga y vuelve a empezar. Fuera de la pantalla se pausa; con movimiento reducido queda dibujado.
+ */
+.line-art.draw-loop .t,
+.line-art.draw-loop .d,
+.line-art.draw-loop .a {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: la-draw-loop 7s cubic-bezier(0.4, 0.1, 0.3, 1) infinite;
+  animation-delay: var(--dl, 0s);
+}
+.line-art.draw-loop[data-off] :is(.t, .d, .a) {
+  animation-play-state: paused;
+}
+@keyframes la-draw-loop {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  32%,
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line-art.draw-loop :is(.t, .d, .a) {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

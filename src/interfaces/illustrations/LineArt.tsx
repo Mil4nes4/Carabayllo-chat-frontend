@@ -16,6 +16,8 @@ export interface LineArtProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
    * del mismo dibujo avancen juntas.
    */
   sweep?: number | undefined
+  /** Dibuja los trazos uno tras otro, los borra y vuelve a empezar (en bucle). */
+  loop?: boolean
 }
 
 // Un solo observador para todas las ilustraciones: marca con `data-off` las que salen de la
@@ -64,13 +66,14 @@ export function LineArt({
   step = 0.06,
   delay = 0,
   sweep,
+  loop = false,
   ...props
 }: LineArtProps) {
   const ref = useRef<SVGSVGElement>(null)
 
   useLayoutEffect(() => {
     const svg = ref.current
-    if (!svg || !draw) return
+    if (!svg || (!draw && !loop)) return
     const width = svg.viewBox.baseVal.width || 1
     let index = 0
     svg.querySelectorAll<SVGGraphicsElement>('.t, .d, .a').forEach((node) => {
@@ -83,6 +86,8 @@ export function LineArt({
       }
       node.style.setProperty('--dl', `${wait.toFixed(2)}s`)
     })
+    // El bucle no espera a verse: lo pausa el observador de «fuera de la pantalla».
+    if (loop) return
     const watcher = revealObserver()
     if (!watcher) return
     svg.setAttribute('data-waiting', '')
@@ -90,7 +95,7 @@ export function LineArt({
     return () => {
       watcher.unobserve(svg)
     }
-  }, [draw, step, delay, sweep])
+  }, [draw, loop, step, delay, sweep])
 
   useEffect(() => {
     const svg = ref.current
@@ -107,7 +112,7 @@ export function LineArt({
       ref={ref}
       aria-hidden="true"
       focusable="false"
-      className={cx('line-art', draw && 'draw', className)}
+      className={cx('line-art', draw && 'draw', loop && 'draw-loop', className)}
       {...props}
     >
       {children}

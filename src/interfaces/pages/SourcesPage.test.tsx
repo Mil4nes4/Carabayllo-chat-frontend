@@ -49,6 +49,10 @@ it('opens the sources route, shows provenance and searches the catalog', async (
     'https://example.org/519',
   )
   expect(screen.getByRole('button', { name: 'Siguiente' })).toBeEnabled()
+  // Cada documento es un expediente con la pestaña del tipo de norma y un sello de vigencia.
+  const sheet = screen.getByRole('heading', { name: 'Arbitrios 2026' }).closest('li')
+  expect(sheet?.querySelector('.dossier-tab')).toHaveTextContent('Ordenanza')
+  expect(sheet?.querySelector('.dossier-stamp')).toHaveTextContent('Sin verificar')
 
   await user.type(screen.getByRole('searchbox', { name: 'Buscar una fuente' }), 'licencia')
   await user.click(screen.getByRole('button', { name: 'Buscar' }))

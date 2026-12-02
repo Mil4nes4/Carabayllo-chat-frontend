@@ -19,12 +19,12 @@ export function SearchingDocumentsArt({ className }: { className?: string }) {
   )
 }
 
-/** Búsqueda sin resultados: un archivador vacío. */
+/** Búsqueda sin resultados: una lupa. */
 export function EmptyDrawerArt({ className }: { className?: string }) {
   return (
-    <LineArt draw viewBox="0 0 24 24" className={className}>
-      <circle cx="11" cy="11" r="6" />
-      <path d="m20 20-4.5-4.5" />
+    <LineArt draw viewBox="0 0 120 120" className={className}>
+      <circle className="t" cx="55" cy="55" r="30" />
+      <path className="t" d="m100 100-22.5-22.5" />
     </LineArt>
   )
 }

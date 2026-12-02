@@ -1,82 +1,199 @@
-import { Ban, Check, CircleAlert, MoveRight } from 'lucide-react'
+import { Ban, Check, CircleAlert, Globe, Mail, MoveRight, Navigation, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
+import { useMinuteClock } from '@/interfaces/hooks/useMinuteClock'
 import {
   AskStepArt,
   PresentStepArt,
   SourcesStepArt,
   StadiumArt,
-  TownHallArt,
   ValidityTimelineArt,
 } from '@/interfaces/illustrations/StateArt'
-import { DESK_EMAIL, OFFICES, PHONE, VIRTUAL_DESK_URL } from '@/interfaces/site/offices'
-import { OpenStatus } from '@/interfaces/site/OpenStatus'
+import {
+  DESK_EMAIL,
+  directionsUrl,
+  OFFICES,
+  PHONE,
+  VIRTUAL_DESK_URL,
+  type Office,
+} from '@/interfaces/site/offices'
+import { CopyButton } from '@/interfaces/site/CopyButton'
+import { DayBar } from '@/interfaces/site/DayBar'
+import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
+import { OfficeLive } from '@/interfaces/site/OfficeClock'
+import { PageBanner } from '@/interfaces/site/PageBanner'
+import { Photo } from '@/interfaces/site/Photo'
 import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 
 const CARD = 'border-line bg-surface rounded-panel border'
 
+// Foto de fondo de cada sede. No hay una foto libre del Estadio Ricardo Palma: su tarjeta usa un
+// degradado del mismo tono con su dibujo de línea.
+const OFFICE_PHOTOS: Partial<Record<Office['id'], { src: string; alt: string }>> = {
+  palacio: {
+    src: '/fotos/palacio-municipal.jpg',
+    alt: 'Edificio del Palacio Municipal de Carabayllo',
+  },
+}
+
+/** Correo que solo se corta antes de la arroba o del dominio, nunca a mitad de palabra. */
+function EmailBreaks({ email }: { email: string }) {
+  const [user = '', domain = ''] = email.split('@')
+  const dot = domain.indexOf('.')
+  return (
+    <>
+      {user}
+      <wbr />@{dot > 0 ? domain.slice(0, dot) : domain}
+      {dot > 0 && (
+        <>
+          <wbr />
+          {domain.slice(dot)}
+        </>
+      )}
+    </>
+  )
+}
+
 export function OfficesPage() {
-  const art = { palacio: TownHallArt, estadio: StadiumArt }
+  const now = useMinuteClock()
   return (
     <SiteLayout current="offices">
-      <div className={cx(CONTAINER, '[--site-max:56rem]')}>
-        <PageHeading
-          title="Sedes y horarios de atención"
-          lead="Dónde presentar documentos en persona y cómo hacerlo en línea."
-        />
+      <PageBanner
+        title="Sedes y horarios de atención"
+        lead={`Dónde presentar documentos en persona y cómo hacerlo en línea. Central telefónica ${PHONE}.`}
+        crumbs={[{ label: 'Sedes y horarios' }]}
+        photo="/fotos/palacio-municipal.jpg"
+        containerClassName="[--site-max:64rem]"
+      />
+      <div className={cx(CONTAINER, 'pt-8 [--site-max:64rem]')}>
         <div className="grid gap-4 md:grid-cols-2">
           {OFFICES.map((office) => {
-            const Art = art[office.id]
+            const photo = OFFICE_PHOTOS[office.id]
+            const directions = directionsUrl(office)
             return (
-              <article key={office.id} className={cx(CARD, 'p-5')}>
-                <Art className="h-24 w-full" />
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-semibold">{office.name}</h2>
-                  <OpenStatus officeId={office.id} />
-                </div>
-                <dl className="divide-line mt-2 divide-y text-[0.9375rem]">
-                  {office.schedule.map(({ label, hours }) => (
-                    <div key={label} className="flex justify-between gap-3 py-2">
-                      <dt>{label}</dt>
-                      <dd className="font-medium tabular-nums">{hours}</dd>
-                    </div>
-                  ))}
+              <article key={office.id} className="office-card">
+                {photo ? (
+                  <div className="office-card-photo">
+                    <Photo
+                      src={photo.src}
+                      sizes="(min-width: 768px) 32rem, 100vw"
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                ) : (
+                  <div className="office-card-pattern" aria-hidden="true" />
+                )}
+                <OfficeLive officeId={office.id} />
+                {/* Sin foto, el dibujo del estadio va en su propio espacio, sin cruzar el título. */}
+                {!photo && (
+                  <div className="office-card-art" aria-hidden="true">
+                    <StadiumArt />
+                  </div>
+                )}
+                <h2 className="text-2xl font-bold tracking-tight">{office.name}</h2>
+                <dl className="mt-2 divide-y divide-white/20 text-[0.9375rem]">
+                  {office.schedule.map(({ label, hours, days }) => {
+                    const today = days.includes(now.getDay())
+                    return (
+                      <div
+                        key={label}
+                        data-today={today || undefined}
+                        className="office-row flex justify-between gap-3 py-2"
+                      >
+                        <dt className="text-white/85">
+                          {label}
+                          {today && <span className="office-today">Hoy</span>}
+                        </dt>
+                        <dd className="font-medium tabular-nums">{hours}</dd>
+                      </div>
+                    )
+                  })}
                 </dl>
+                <DayBar officeId={office.id} className="mt-1" />
+                {directions && (
+                  <a
+                    href={directions}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="office-directions"
+                  >
+                    <Navigation size={16} strokeWidth={1.8} aria-hidden="true" />
+                    Cómo llegar
+                    <span className="sr-only"> a {office.name} (Google Maps, pestaña nueva)</span>
+                  </a>
+                )}
               </article>
             )
           })}
         </div>
-        <dl className="mt-4 grid gap-3 text-sm md:grid-cols-3">
-          <div className={cx(CARD, 'px-4 py-3.5')}>
-            <dt className="text-ink-muted text-xs font-medium">Mesa de partes virtual</dt>
-            <dd>
-              <a
-                href={VIRTUAL_DESK_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="text-brand inline-flex items-center break-all underline underline-offset-4 pointer-coarse:min-h-11"
-              >
-                municarabayllo.gob.pe/mesaparte
-              </a>
-            </dd>
-          </div>
-          <div className={cx(CARD, 'px-4 py-3.5')}>
-            <dt className="text-ink-muted text-xs font-medium">Central telefónica</dt>
-            <dd>
-              <a
-                href="tel:+5117170500"
-                className="hover:text-brand inline-flex items-center pointer-coarse:min-h-11"
-              >
-                {PHONE}
-              </a>
-            </dd>
-          </div>
-          <div className={cx(CARD, 'px-4 py-3.5')}>
-            <dt className="text-ink-muted text-xs font-medium">Correo de mesa de partes</dt>
-            <dd className="break-words">{DESK_EMAIL}</dd>
-          </div>
-        </dl>
+        <ul aria-label="Otras formas de atención" className="office-actions">
+          <li>
+            <a
+              href={VIRTUAL_DESK_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="office-action"
+              data-icon="globe"
+            >
+              <span className="office-action-icon" aria-hidden="true">
+                <Globe size={20} strokeWidth={1.7} />
+              </span>
+              <span className="min-w-0">
+                <span className="office-action-label">Mesa de partes virtual</span>
+                <span className="office-action-value text-brand underline underline-offset-4">
+                  municarabayllo.gob.pe/
+                  <wbr />
+                  mesaparte
+                </span>
+                <span className="office-action-hint">
+                  Presenta documentos en línea, a cualquier hora
+                  <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                </span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <div className="office-action" data-icon="phone">
+              <span className="office-action-icon" aria-hidden="true">
+                <Phone size={20} strokeWidth={1.7} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="office-action-label">Central telefónica</span>
+                <a
+                  href="tel:+5117170500"
+                  className="office-action-link tabular-nums"
+                  aria-label={`Llamar a la central telefónica, ${PHONE}`}
+                >
+                  {PHONE}
+                </a>
+                <span className="office-action-hint">Llama en el horario de atención</span>
+                <CopyButton value={PHONE} label="Teléfono" />
+              </span>
+            </div>
+          </li>
+          <li>
+            <div className="office-action" data-icon="mail">
+              <span className="office-action-icon" aria-hidden="true">
+                <Mail size={20} strokeWidth={1.7} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="office-action-label">Correo de mesa de partes</span>
+                <a
+                  href={`mailto:${DESK_EMAIL}`}
+                  className="office-action-link"
+                  aria-label={`Escribir al correo de mesa de partes, ${DESK_EMAIL}`}
+                >
+                  <EmailBreaks email={DESK_EMAIL} />
+                </a>
+                <span className="office-action-hint">Para consultas sobre un expediente</span>
+                <CopyButton value={DESK_EMAIL} label="Correo" />
+              </span>
+            </div>
+          </li>
+        </ul>
         <p className="text-ink-muted mt-6 text-xs leading-relaxed">
           Fuente: fichas del TUPA 2024 (Ordenanza 505-2024/MDC), sección «Sedes y horarios de
           atención». Los horarios pueden cambiar; confirma antes de ir. «Abierto ahora» usa la hora
@@ -108,11 +225,18 @@ const STEPS: readonly { title: string; text: string; Art: typeof AskStepArt }[] 
 export function HowToPage() {
   return (
     <SiteLayout current="how-to">
+      <PageBanner
+        title="Cómo usar el asistente"
+        lead="Tres pasos para obtener una respuesta en la que puedas confiar. Sin cuenta y sin saber el nombre exacto del trámite."
+        crumbs={[{ label: 'Cómo usar' }]}
+        photo="/fotos/lomas-de-zapallal.jpg"
+      />
+      {/* El recorrido de la portada vive aquí: la cámara viaja por el pueblo mientras se baja. */}
+      <HowItWorksTour />
       <div className={cx(CONTAINER, '[--site-max:56rem]')}>
-        <PageHeading
-          title="Cómo usar el asistente"
-          lead="Tres pasos para obtener una respuesta en la que puedas confiar."
-        />
+        <h2 className="mt-14 mb-4 text-2xl font-semibold tracking-tight">
+          Los tres pasos, en detalle
+        </h2>
         <ol className="grid gap-3.5">
           {STEPS.map(({ title, text, Art }, index) => (
             <li

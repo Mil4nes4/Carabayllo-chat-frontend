@@ -3,6 +3,7 @@ import { useDeferredValue, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import {
+  catalogFigures,
   searchProcedures,
   summarizeTopics,
   type ProcedureOrder,
@@ -12,13 +13,16 @@ import { Button } from '@/interfaces/components/ui/Button'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
 import { EmptyDrawerArt } from '@/interfaces/illustrations/StateArt'
+import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
 import { changeList } from '@/interfaces/motion/change-screen'
-import { AMENDMENT_LABEL, formatFee, formatTerm } from '@/interfaces/procedures/format'
+import { AMENDMENT_LABEL, formatFee, formatSoles, formatTerm } from '@/interfaces/procedures/format'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
 import { navigate } from '@/interfaces/routing/routes'
-import { CONTAINER, PageHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
+import { BannerFigures, PageBanner } from '@/interfaces/site/PageBanner'
+import { CONTAINER, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { TONE_SOFT, topicTone } from '@/interfaces/site/tones'
+import { topicLook } from '@/interfaces/site/topic-look'
 
 const PAGE_SIZE = 24
 
@@ -91,7 +95,6 @@ function Catalog({
   const query = useDeferredValue(text)
 
   const topics = summarizeTopics(procedures)
-  const removedCount = procedures.filter((p) => p.amendment === 'removed').length
   const results = searchProcedures(procedures, { text: query, topic, hideRemoved, order })
 
   // Al cambiar el tema, el orden o «Ocultar eliminados», cada fila viaja a su nuevo lugar.
@@ -119,8 +122,28 @@ function Catalog({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3" role="search">
-        <label className="border-line-strong bg-surface rounded-control focus-within:border-brand flex min-w-60 flex-1 items-center gap-2.5 border px-3 py-2 pointer-coarse:min-h-11">
+      <div className="catalog-rail" role="group" aria-label="Filtrar por tema">
+        {[
+          { name: undefined, label: 'Todos', count: procedures.length },
+          ...topics.map((t) => ({ name: t.name, label: t.name, count: t.count })),
+        ].map(({ name, label, count }) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={topic === name}
+            onClick={() => {
+              chooseTopic(name)
+            }}
+            className="border-line bg-surface hover:border-line-strong aria-pressed:bg-ink aria-pressed:border-ink aria-pressed:text-paper inline-flex shrink-0 items-center rounded-full border px-4 py-2 text-[0.93rem] transition-colors pointer-coarse:min-h-11"
+          >
+            {label}
+            <small className="ml-1.5 text-[0.78em] opacity-70">{count}</small>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3" role="search">
+        <label className="border-line bg-surface focus-within:border-brand flex min-w-60 flex-[1_1_18rem] items-center gap-2.5 rounded-full border px-4 py-2.5 transition-[border-color,box-shadow] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)] pointer-coarse:min-h-11">
           <Search size={18} strokeWidth={1.75} aria-hidden="true" className="text-ink-muted" />
           <span className="sr-only">Buscar trámite</span>
           <input
@@ -130,7 +153,7 @@ function Catalog({
               setText(event.target.value)
               setVisible(PAGE_SIZE)
             }}
-            placeholder="Buscar por nombre o código"
+            placeholder="Busca un trámite, por ejemplo «matrimonio»"
             className="min-w-0 flex-1 bg-transparent outline-none"
           />
         </label>
@@ -146,7 +169,7 @@ function Catalog({
               setOrder(next)
             })
           }}
-          className="border-line-strong bg-surface rounded-control border px-3 py-2 text-sm pointer-coarse:min-h-11"
+          className="border-line bg-surface rounded-full border px-4 py-2.5 text-sm pointer-coarse:min-h-11"
         >
           {ORDERS.map(([value, label]) => (
             <option key={value} value={value}>
@@ -154,44 +177,23 @@ function Catalog({
             </option>
           ))}
         </select>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filtrar por tema">
-        {[
-          { name: undefined, label: 'Todos', count: procedures.length },
-          ...topics.map((t) => ({ name: t.name, label: t.name, count: t.count })),
-        ].map(({ name, label, count }) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={topic === name}
-            onClick={() => {
-              chooseTopic(name)
+        <label className="text-ink-muted inline-flex cursor-pointer items-center gap-2 text-sm pointer-coarse:min-h-11">
+          <input
+            type="checkbox"
+            checked={hideRemoved}
+            onChange={(event) => {
+              const next = event.target.checked
+              rearrange(() => {
+                setHideRemoved(next)
+              })
             }}
-            className="border-line bg-surface hover:border-line-strong aria-pressed:bg-action aria-pressed:border-action aria-pressed:text-on-action inline-flex items-center rounded-full border px-3 py-1 text-sm transition-colors pointer-coarse:min-h-11"
-          >
-            {label}
-            <span className="ml-1.5 opacity-70">{count}</span>
-          </button>
-        ))}
+            className="accent-brand size-[18px]"
+          />
+          Ocultar eliminados por la Ord. 535
+        </label>
       </div>
 
-      <label className="text-ink-muted mt-4 inline-flex cursor-pointer items-center gap-2 text-sm pointer-coarse:min-h-11">
-        <input
-          type="checkbox"
-          checked={hideRemoved}
-          onChange={(event) => {
-            const next = event.target.checked
-            rearrange(() => {
-              setHideRemoved(next)
-            })
-          }}
-          className="accent-brand size-4"
-        />
-        Ocultar los {removedCount} trámites que la Ordenanza 535 dispone eliminar
-      </label>
-
-      <p role="status" className="text-ink-muted mt-5 mb-3 text-sm">
+      <p role="status" className="text-ink-muted mt-4 mb-3 text-sm">
         {summary}
       </p>
 
@@ -234,16 +236,67 @@ function Catalog({
   )
 }
 
+/** Cabecera del catálogo: todo el TUPA o el tema elegido, con sus cifras calculadas de los datos. */
+function CatalogBanner({
+  procedures,
+  topic,
+}: {
+  procedures: readonly Procedure[] | undefined
+  topic: string | undefined
+}) {
+  const look = topic === undefined ? undefined : topicLook(topic)
+  const subset = topic === undefined ? procedures : procedures?.filter((p) => p.topic === topic)
+  const figures = subset && catalogFigures(subset)
+  const rows: (readonly [string, string])[] = []
+  if (figures) {
+    rows.push([String(figures.total), figures.total === 1 ? 'trámite' : 'trámites'])
+    rows.push([String(figures.free), figures.free === 1 ? 'gratuito' : 'gratuitos'])
+    if (figures.minFee !== undefined && figures.maxFee !== undefined) {
+      rows.push([
+        figures.minFee === figures.maxFee
+          ? formatSoles(figures.minFee)
+          : `${formatSoles(figures.minFee)} – ${formatSoles(figures.maxFee)}`,
+        'rango de costos',
+      ])
+    }
+    if (figures.removed > 0) rows.push([String(figures.removed), 'eliminados por la Ord. 535'])
+  }
+  const total = procedures?.length
+  const intro = total === undefined ? 'Los' : `Los ${String(total)}`
+  return (
+    <PageBanner
+      title={topic ?? 'Todos los trámites'}
+      lead={
+        look?.blurb ??
+        `${intro} procedimientos y servicios del TUPA 2024 (Ordenanza 505-2024/MDC), con su costo, su plazo y sus requisitos.`
+      }
+      crumbs={
+        topic === undefined
+          ? [{ label: 'Trámites' }]
+          : [{ label: 'Trámites', to: { name: 'catalog' } }, { label: topic }]
+      }
+      photo={look?.photo ?? '/fotos/laderas.jpg'}
+      {...(look && { color: look.color })}
+      {...(topic !== undefined && {
+        // El dibujo del tema se traza en grande, una y otra vez.
+        art: <TopicIllustration key={topic} topic={topic} loop />,
+      })}
+    >
+      {rows.length > 0 && <BannerFigures figures={rows} />}
+    </PageBanner>
+  )
+}
+
 export function CatalogPage({ topic }: { topic?: string | undefined }) {
   const { state, retry } = useProcedures()
 
   return (
     <SiteLayout current="catalog">
-      <div className={CONTAINER}>
-        <PageHeading
-          title="Trámites municipales"
-          lead="Procedimientos y servicios del TUPA 2024 con su costo, plazo y requisitos."
-        />
+      <CatalogBanner
+        procedures={state.status === 'ready' ? state.procedures : undefined}
+        topic={topic}
+      />
+      <div className={cx(CONTAINER, 'pt-6')}>
         {state.status === 'ready' && <Catalog procedures={state.procedures} topic={topic} />}
         {state.status === 'loading' && (
           <div

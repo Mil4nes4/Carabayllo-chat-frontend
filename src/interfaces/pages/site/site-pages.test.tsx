@@ -17,8 +17,15 @@ describe('catalog page', () => {
     renderAt('/tramites')
 
     expect(await screen.findByText('4 trámites')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Todos los trámites' })).toBeVisible()
+    const removed = screen.getByText('eliminados por la Ord. 535').closest('div')
+    if (!removed) throw new Error('falta la cifra de eliminados')
+    expect(within(removed).getByRole('definition')).toHaveTextContent(/^1$/)
 
     await userEvent.click(screen.getByRole('button', { name: /Construcción/ }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Construcción' })).toBeVisible()
+    // El dibujo del tema se traza en grande, en bucle, en la cabecera.
+    expect(document.querySelector('.page-banner-art svg.draw-loop')).not.toBeNull()
     expect(window.location.search).toBe('?tema=Construcci%C3%B3n')
     expect(screen.getByText('1 trámite en «Construcción»')).toBeInTheDocument()
     expect(screen.getByText('Modificado por la Ord. 535')).toBeInTheDocument()
@@ -36,7 +43,7 @@ describe('catalog page', () => {
     renderAt('/tramites')
     await screen.findByText('4 trámites')
 
-    await userEvent.click(screen.getByLabelText(/Ocultar los 1 trámites/))
+    await userEvent.click(screen.getByLabelText('Ocultar eliminados por la Ord. 535'))
     expect(screen.getByText('3 trámites')).toBeInTheDocument()
 
     await userEvent.selectOptions(screen.getByLabelText('Ordenar'), 'priciest')
@@ -116,6 +123,37 @@ describe('reference pages', () => {
     renderAt(path)
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Sitio' })).toBeInTheDocument()
+  })
+
+  it('shows each office over a photo, or over a drawn backdrop when there is none', () => {
+    renderAt('/sedes')
+    expect(
+      screen.getByRole('img', { name: 'Edificio del Palacio Municipal de Carabayllo' }),
+    ).toBeVisible()
+    const stadium = screen
+      .getByRole('heading', { name: 'Estadio Ricardo Palma' })
+      .closest('article')
+    expect(stadium?.querySelector('.office-card-art svg')).not.toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Ruta' })).toHaveTextContent('Inicio')
+  })
+
+  it('shows a live clock, the next opening change and clear contact actions for the offices', () => {
+    renderAt('/sedes')
+    expect(screen.getAllByRole('img', { name: /^Hora actual: \d{2}:\d{2}$/ })).toHaveLength(2)
+    expect(screen.getAllByText(/^(Cierra en|Abre (hoy|mañana|el))/).length).toBeGreaterThan(0)
+    const actions = screen.getByRole('list', { name: 'Otras formas de atención' })
+    expect(within(actions).getByRole('link', { name: /central telefónica/ })).toHaveAttribute(
+      'href',
+      'tel:+5117170500',
+    )
+    expect(within(actions).getByRole('link', { name: /correo de mesa de partes/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^mailto:/),
+    )
+    expect(within(actions).getByRole('link', { name: /Mesa de partes virtual/ })).toHaveAttribute(
+      'target',
+      '_blank',
+    )
   })
 
   it('links the sources page from the menu and marks it as current', () => {

@@ -2,6 +2,11 @@ import type { Procedure } from '@/domain'
 
 const soles = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
+/** Monto en soles con dos decimales, por ejemplo «S/ 1,627.90». */
+export function formatSoles(amount: number): string {
+  return `S/ ${soles.format(amount)}`
+}
+
 export function formatFee(procedure: Procedure): string {
   switch (procedure.fee.kind) {
     case 'amount':
