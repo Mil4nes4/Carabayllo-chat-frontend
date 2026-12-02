@@ -52,6 +52,14 @@ export function ReadAloudButton({ text }: { text: string }) {
       ) : (
         <Volume2 size={16} strokeWidth={1.5} aria-hidden="true" />
       )}
+      {/* Ecualizador mientras habla (decorativo). */}
+      {speaking && (
+        <span className="voice-eq" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
       {speaking ? 'Detener lectura' : 'Leer en voz alta'}
     </button>
   )

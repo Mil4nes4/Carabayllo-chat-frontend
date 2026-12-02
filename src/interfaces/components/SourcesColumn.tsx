@@ -84,7 +84,11 @@ export function SourcesColumn({ messages }: { messages: readonly ChatMessageView
   const groups = groupSources(shown.sources)
 
   return (
-    <aside aria-label="Fuentes de la respuesta en pantalla" className="sources-column">
+    <aside
+      aria-label="Fuentes de la respuesta en pantalla"
+      className="sources-column"
+      data-message-key={shown.key}
+    >
       <h2 className="text-ink-muted text-xs font-semibold tracking-[0.08em] uppercase">
         Fuentes citadas
       </h2>

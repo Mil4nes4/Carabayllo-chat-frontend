@@ -1,19 +1,19 @@
 import { Check, Copy } from 'lucide-react'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react'
 
 import { LOW_RATING_LIMIT, type RatingFeedback, type Stars } from '@/domain'
 import type { ChatMessageView } from '@/interfaces/chat/useChat'
 
-import { SearchingDocumentsArt } from '@/interfaces/illustrations/StateArt'
 import { CITATION_EVENT, lightUp } from '@/interfaces/chat/citations'
 import { motionAllowed } from '@/interfaces/motion/environment'
 
 import { ReadAloudButton } from './ReadAloudButton'
 import { SourceList } from './SourceList'
 import { StarRating } from './StarRating'
+import { ThinkingCard } from './ThinkingCard'
 import { WhatWasMissing } from './WhatWasMissing'
 import { useServices } from '@/interfaces/services'
-import { IconButton } from './ui/IconButton'
 
 // El renderizador de Markdown es la dependencia más pesada: se descarga al mostrar la primera respuesta.
 const MarkdownContent = lazy(() =>
@@ -67,6 +67,7 @@ export function AssistantMessage({ message, onRate, onFeedback }: AssistantMessa
       {hasText ? (
         <Suspense fallback={<p className="whitespace-pre-wrap">{message.content}</p>}>
           <MarkdownContent
+            animateTail={isStreaming}
             className={
               isStreaming
                 ? "after:bg-brand max-w-[70ch] text-base leading-7 after:ml-1 after:inline-block after:h-4 after:w-0.5 after:animate-pulse after:align-middle after:content-['']"
@@ -77,13 +78,7 @@ export function AssistantMessage({ message, onRate, onFeedback }: AssistantMessa
           </MarkdownContent>
         </Suspense>
       ) : (
-        <div role="status" className="flex items-center gap-4 py-1">
-          <SearchingDocumentsArt className="h-16 w-[7.4rem] shrink-0" />
-          <p className="text-ink-muted text-sm">
-            Buscando en los documentos de la Municipalidad…
-            <span className="block text-xs opacity-85">Suele tardar unos segundos.</span>
-          </p>
-        </div>
+        <ThinkingCard />
       )}
 
       {message.interrupted && (
@@ -111,9 +106,11 @@ export function AssistantMessage({ message, onRate, onFeedback }: AssistantMessa
   )
 }
 
+/** Copiar: el icono se transforma en un check al copiar y se anuncia «Respuesta copiada». */
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
   const timer = useRef<number | undefined>(undefined)
+  const reduce = useReducedMotion()
 
   useEffect(
     () => () => {
@@ -135,14 +132,38 @@ function CopyButton({ text }: { text: string }) {
     }, 2000)
   }
 
+  const label = copied ? 'Respuesta copiada' : 'Copiar respuesta'
   return (
-    <IconButton
-      label={copied ? 'Respuesta copiada' : 'Copiar respuesta'}
-      icon={copied ? <Check size={16} strokeWidth={1.5} /> : <Copy size={16} strokeWidth={1.5} />}
-      onClick={() => {
-        void copy()
-      }}
-      className="size-8"
-    />
+    <>
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        data-copied={copied || undefined}
+        onClick={() => {
+          void copy()
+        }}
+        className="copy-morph text-ink-muted hover:bg-sunken hover:text-ink inline-flex size-8 items-center justify-center rounded-full transition-colors duration-150"
+      >
+        <span aria-hidden="true" className="copy-morph-icon">
+          <AnimatePresence initial={false}>
+            <m.span
+              key={copied ? 'check' : 'copy'}
+              initial={reduce ? false : { scale: 0.4, rotate: copied ? -60 : 60, opacity: 0 }}
+              animate={{ scale: 1, rotate: 0, opacity: 1 }}
+              exit={
+                reduce ? { opacity: 0, transition: { duration: 0 } } : { scale: 0.4, opacity: 0 }
+              }
+              transition={{ type: 'spring', stiffness: 520, damping: 26 }}
+            >
+              {copied ? <Check size={16} strokeWidth={2} /> : <Copy size={16} strokeWidth={1.5} />}
+            </m.span>
+          </AnimatePresence>
+        </span>
+      </button>
+      <span aria-live="polite" className="sr-only">
+        {copied ? 'Respuesta copiada' : ''}
+      </span>
+    </>
   )
 }

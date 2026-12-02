@@ -1,7 +1,9 @@
+import { animate } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { ConversationSummary } from '@/domain'
 import { useChat } from '@/interfaces/chat/useChat'
+import { CitationThread } from '@/interfaces/components/CitationThread'
 import { CollageStart } from '@/interfaces/components/CollageStart'
 import { useConversations } from '@/interfaces/chat/useConversations'
 import { Composer } from '@/interfaces/components/Composer'
@@ -88,6 +90,11 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
 
   function handleNew() {
     closeSidebar()
+    // La conversación se desvanece mientras baja el telón (sin esperar: el telón manda).
+    const log = document.querySelector<HTMLElement>('main [role="log"]')
+    if (log && motionAllowed()) {
+      void animate(log, { opacity: [1, 0], y: [0, -12] }, { duration: 0.2, ease: 'easeIn' })
+    }
     // La consulta nueva llega desde arriba, como el botón que la crea.
     switchPanel(false, () => {
       chat.reset()
@@ -221,6 +228,7 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
               )}
             </main>
             {isWide && collage === 'off' && <SourcesColumn messages={chat.messages} />}
+            <CitationThread />
           </div>
           {/* Telón de cerros al cambiar de conversación: solo cubre este panel. */}
           <div ref={curtainRef} className="panel-curtain" aria-hidden="true">
