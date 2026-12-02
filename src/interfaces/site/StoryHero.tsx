@@ -1,11 +1,12 @@
 import { ArrowRight } from 'lucide-react'
-import { Fragment, type CSSProperties } from 'react'
+import { Fragment, useRef, type CSSProperties } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
 import { useIntroDone } from '@/interfaces/motion/curtain-store'
 import { Link } from '@/interfaces/routing/Link'
 
 import { HeroCarousel } from './HeroCarousel'
+import { HeroCursor } from './HeroCursor'
 import { STORY_PHOTOS } from './hero-photos'
 import { CONTAINER } from './SiteLayout'
 
@@ -41,9 +42,11 @@ export function StoryHero() {
   // Bajo la presentación de entrada no se ve nada: la portada entra cuando el telón se retira.
   const enter = useIntroDone()
   const words = [...TITLE, ...TITLE_HIGHLIGHT, ...TITLE_END]
+  const section = useRef<HTMLElement>(null)
 
   return (
     <section
+      ref={section}
       aria-labelledby="portada-titulo"
       data-enter={enter || undefined}
       className="hero story-hero relative isolate flex overflow-hidden text-white"
@@ -90,6 +93,7 @@ export function StoryHero() {
         </div>
       </div>
       <span className="story-drip" aria-hidden="true" />
+      <HeroCursor area={section} />
     </section>
   )
 }

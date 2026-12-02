@@ -18,8 +18,8 @@ import { Photo } from './Photo'
 import { CONTAINER } from './SiteLayout'
 import { topicLook } from './topic-look'
 
-/** Segundos que tarda cada tarjeta en pasar: el carril avanza unos 45 px por segundo. */
-const SECONDS_PER_CARD = 7
+/** Segundos que tarda cada tarjeta en pasar: el carril avanza unos 35 px por segundo. */
+const SECONDS_PER_CARD = 9
 
 function TopicTile({ topic }: { topic: TopicSummary }) {
   const look = topicLook(topic.name)

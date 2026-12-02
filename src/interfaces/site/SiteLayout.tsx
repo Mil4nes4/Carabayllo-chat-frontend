@@ -6,6 +6,7 @@ import { ThemeToggle } from '@/interfaces/components/ThemeToggle'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Isotype } from '@/interfaces/components/ui/Isotype'
 import { useOnlineStatus } from '@/interfaces/hooks/useOnlineStatus'
+import { useOverHero } from '@/interfaces/hooks/useOverHero'
 import { Link } from '@/interfaces/routing/Link'
 import type { Route } from '@/interfaces/routing/routes'
 
@@ -131,9 +132,20 @@ function MobileMenu({ current }: { current: SiteSection | undefined }) {
  * los enlaces y ya no hay menú. Si ni así cabe, «Preguntar» queda solo con su icono (el texto
  * sigue para los lectores de pantalla). Los botones miden al menos 44 px para el dedo.
  */
-function SiteHeader({ current }: { current: SiteSection | undefined }) {
+function SiteHeader({
+  current,
+  overHero = false,
+}: {
+  current: SiteSection | undefined
+  overHero?: boolean
+}) {
+  const over = useOverHero(overHero)
   return (
-    <header className="site-header border-line bg-paper sticky top-0 z-30 border-b">
+    <header
+      data-home={overHero || undefined}
+      data-over={over || undefined}
+      className="site-header border-line bg-paper sticky top-0 z-30 border-b"
+    >
       <div className={cx(CONTAINER, '@container flex h-16 items-center gap-1 sm:gap-2')}>
         <Link
           to={{ name: 'home' }}
@@ -304,6 +316,9 @@ function SiteFooter() {
 
 /** Estructura de las páginas públicas: cabecera con menú, aviso sin conexión, contenido y pie. */
 export function SiteLayout({ current, children }: { current?: SiteSection; children: ReactNode }) {
+  // En la portada la cabecera va transparente sobre las fotos (sin conexión, el aviso va debajo
+  // de la cabecera y la portada no puede subir bajo ella: se queda con su fondo normal).
+  const online = useOnlineStatus()
   return (
     <div data-screen className="bg-paper flex min-h-dvh flex-col">
       <a
@@ -312,7 +327,7 @@ export function SiteLayout({ current, children }: { current?: SiteSection; child
       >
         Ir al contenido
       </a>
-      <SiteHeader current={current} />
+      <SiteHeader current={current} overHero={current === 'home' && online} />
       <OfflineBanner />
       <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
         {children}
