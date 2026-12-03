@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { Fragment, useRef, type CSSProperties } from 'react'
 
 import { cx } from '@/interfaces/components/ui/cx'
@@ -92,7 +92,13 @@ export function StoryHero() {
           </Link>
         </div>
       </div>
-      <span className="story-drip" aria-hidden="true" />
+      {/* Decorativo: avisa que la portada sigue hacia abajo (la página se recorre igual sin él). */}
+      <span className="story-scroll" aria-hidden="true">
+        <span className="story-scroll-icon">
+          <ChevronDown size={18} strokeWidth={1.5} />
+        </span>
+        <span className="story-scroll-text">Desliza para ver más</span>
+      </span>
       <HeroCursor area={section} />
     </section>
   )
