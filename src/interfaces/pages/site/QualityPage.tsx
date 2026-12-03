@@ -204,7 +204,7 @@ function KeyForm({
         }}
         aria-invalid={error !== undefined}
         aria-describedby={error ? 'quality-key-error' : undefined}
-        className="border-line bg-paper rounded-control focus:border-brand mt-1.5 h-10 w-full border px-3 outline-none"
+        className="border-line-strong bg-paper rounded-control focus:border-brand mt-1.5 h-10 w-full border px-3 transition-[border-color,box-shadow] outline-none focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)]"
       />
       {error && (
         <p id="quality-key-error" role="alert" className="text-danger mt-2 text-sm">
