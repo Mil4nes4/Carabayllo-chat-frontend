@@ -2218,6 +2218,11 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
   background: rgb(255 255 255 / 0.18);
   color: #fff;
 }
+/* Sobre la foto oscura el anillo verde de marca casi no se ve (sobre todo en el tema claro). */
+.site-header[data-over]:not(:has(#menu-sitio:not([hidden]))) > div :focus-visible,
+.story-hero :focus-visible {
+  outline-color: #fff;
+}
 .site-header[data-home] ~ main .story-hero {
   min-height: max(32rem, 100svh);
 }
