@@ -90,7 +90,7 @@
       transition:
         clip-path 0.9s var(--fx-ease-io),
         translate 0.9s var(--fx-ease-out),
-        border-color 0.2s;
+        transform 0.5s var(--fx-ease-out);
       transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), 0s;
     }
     .home-gallery:not([data-shown]) .reveal-photo {

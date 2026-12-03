@@ -58,9 +58,11 @@ export function HomeGallery() {
                 opened.current = true
                 setViewer({ index, open: true })
               }}
-              className="home-photo group fx-light fx-tilt rounded-panel"
+              // El recorte de entrada va en el botón (no en la figura): así la luz del borde,
+              // que pinta el botón, se mueve junto con la foto y no queda corrida.
+              className="home-photo reveal-photo group fx-light fx-tilt rounded-panel"
             >
-              <figure className="reveal-photo border-line bg-surface rounded-panel overflow-hidden border">
+              <figure className="border-line bg-surface rounded-panel overflow-hidden border">
                 <div className="home-photo-frame aspect-[4/3] overflow-hidden">
                   <Photo
                     src={photo.src}

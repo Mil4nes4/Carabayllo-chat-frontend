@@ -43,6 +43,7 @@ export function PhotoViewer({
   const direction = useRef<1 | -1>(1)
   const shownIndex = useRef(index)
   const titleId = useId()
+  const descriptionId = useId()
   const photo = photos[index]
 
   // Al abrir: página inerte y sin scroll, foco en el visor y crecimiento desde la foto.
@@ -145,6 +146,7 @@ export function PhotoViewer({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       tabIndex={-1}
       onKeyDown={handleKeyDown}
       className="photo-viewer"
@@ -166,6 +168,9 @@ export function PhotoViewer({
             <h2 id={titleId} className="font-semibold">
               {photo.title}
             </h2>
+            <p id={descriptionId} className="mt-0.5 leading-relaxed">
+              {photo.description}
+            </p>
             {credit && (
               <p className="text-ink-muted text-xs leading-relaxed">
                 {credit.author} ·{' '}
