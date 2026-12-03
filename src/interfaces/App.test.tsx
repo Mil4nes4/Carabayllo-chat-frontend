@@ -40,6 +40,11 @@ describe('App', () => {
     expect(first).toHaveTextContent(/Costo\s*Gratuito|Costo\s*S\//)
     expect(first).toHaveTextContent('Plazo')
     expect(first?.querySelector('svg')).not.toBeNull()
+    // Los nombres largos se cortan con «…» a la vista: el texto completo queda en el globo.
+    const link = within(ranking).getAllByRole('link')[0]
+    const name = link?.querySelector('.popular-name')?.textContent
+    expect(name).toBeTruthy()
+    expect(link).toHaveAttribute('title', name)
   })
 
   it('shows the municipality header and the history sidebar on /chat', async () => {

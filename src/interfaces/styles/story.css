@@ -1639,6 +1639,7 @@ a.source-box-main:hover .font-semibold {
   position: relative;
   isolation: isolate;
   display: grid;
+  height: 100%;
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.9rem;
@@ -1704,11 +1705,20 @@ a.source-box-main:hover .font-semibold {
   border-radius: 50%;
   background: var(--c-ui);
 }
+/*
+ * Todas las filas miden lo mismo: el nombre ocupa siempre dos líneas (las reserva aunque sea
+ * corto) y, si no cabe, se corta con «…». El costo y el plazo van en una sola línea.
+ */
 .popular-name {
-  display: block;
+  display: -webkit-box;
+  min-height: calc(2 * 1.35em);
   margin-top: 0.15rem;
+  overflow: hidden;
   font-weight: 550;
   line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   transition: color 0.2s;
 }
 .popular-link:hover .popular-name {
@@ -1716,11 +1726,20 @@ a.source-box-main:hover .font-semibold {
 }
 .popular-meta {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.25rem 1rem;
+  min-width: 0;
+  white-space: nowrap;
   margin-top: 0.35rem;
   font-size: 0.85rem;
   color: var(--ink-muted);
+}
+.popular-meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.popular-meta > span:first-child {
+  flex-shrink: 0;
 }
 .popular-meta b {
   font-weight: 600;
@@ -1737,6 +1756,11 @@ a.source-box-main:hover .font-semibold {
 @media (width < 30rem) {
   .popular-link {
     grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  /* En el teléfono, el costo y el plazo van uno debajo del otro (siempre dos líneas). */
+  .popular-meta {
+    flex-direction: column;
+    gap: 0.1rem;
   }
   .popular-art {
     display: none;

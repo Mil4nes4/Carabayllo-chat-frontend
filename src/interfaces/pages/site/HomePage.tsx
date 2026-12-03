@@ -76,6 +76,9 @@ function Popular() {
           <Link
             to={{ name: 'procedure', code: procedure.code }}
             data-vt-expand="dossier"
+            // Si el nombre se corta con «…», el texto completo queda en el globo del navegador (el
+            // nombre accesible ya es el texto entero: el corte es solo visual).
+            title={procedure.name}
             className="popular-link group"
           >
             <span className="popular-num" aria-hidden="true">
