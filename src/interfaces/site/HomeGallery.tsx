@@ -12,7 +12,7 @@ import { PhotoViewer } from './PhotoViewer'
  * «Conoce Carabayllo»: seis fotos que se revelan con un recorte al entrar en pantalla (ligado al
  * scroll donde el navegador lo admite; si no, al verse) con un zoom de salida. Cada foto es un
  * botón que abre el visor a pantalla completa; con mouse, se inclina, refleja la luz y muestra la
- * etiqueta «Ver en grande» junto al cursor.
+ * etiqueta «Clic para ver en grande» junto al cursor.
  */
 export function HomeGallery() {
   const { ref, inView } = useInViewport<HTMLUListElement>({ once: true, amount: 0.15 })
@@ -50,7 +50,8 @@ export function HomeGallery() {
                 }
               }}
               type="button"
-              data-cursor="Ver en grande"
+              data-cursor="Clic para ver en grande"
+              data-cursor-icon="zoom"
               aria-label={`Ver en grande: ${photo.alt}`}
               aria-haspopup="dialog"
               onClick={() => {

@@ -219,7 +219,7 @@ function ScrollHousesBand() {
 
 /**
  * Enlace grande al final de la portada: el texto se aclara y su barra se llena al acercarse; con
- * el mouse encima se pone verde, la flecha se corre hacia el cursor y aparece «Ir al catálogo».
+ * el mouse encima se pone verde, la flecha se corre hacia el cursor y aparece «Clic para ir al catálogo».
  */
 function KeepExploring({ total }: { total: number | undefined }) {
   const pull = useArrowPull()
@@ -228,7 +228,8 @@ function KeepExploring({ total }: { total: number | undefined }) {
       ref={pull}
       to={{ name: 'catalog' }}
       data-vt-expand="expand"
-      data-cursor="Ir al catálogo"
+      data-cursor="Clic para ir al catálogo"
+      data-cursor-icon="list"
       className="next-link group"
     >
       <span className="eyebrow">Sigue explorando</span>

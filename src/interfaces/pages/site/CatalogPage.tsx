@@ -69,7 +69,8 @@ function ProcedureCard({ procedure, query }: { procedure: Procedure; query: stri
       to={{ name: 'procedure', code: procedure.code }}
       data-vt-expand="dossier"
       data-vt-item={procedure.code}
-      data-cursor="Abrir ficha"
+      data-cursor="Clic para abrir la ficha"
+      data-cursor-icon="sheet"
       className="r9-row fx-light border-line bg-surface rounded-panel hover:border-line-strong flex h-full flex-col gap-2.5 p-4"
     >
       <span className="flex flex-wrap gap-1.5">

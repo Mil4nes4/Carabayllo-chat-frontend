@@ -55,7 +55,8 @@ describe('catalog states', () => {
     // Vienen de una carga real: las filas entran escalonadas.
     const rows = screen.getAllByRole('link', { name: /Costo/ })
     expect(rows[0]?.closest('ul')).toHaveClass('r9-rows-enter')
-    expect(rows[0]).toHaveAttribute('data-cursor', 'Abrir ficha')
+    expect(rows[0]).toHaveAttribute('data-cursor', 'Clic para abrir la ficha')
+    expect(rows[0]).toHaveAttribute('data-cursor-icon', 'sheet')
     expect(rows[0]).toHaveClass('fx-light')
   })
 
