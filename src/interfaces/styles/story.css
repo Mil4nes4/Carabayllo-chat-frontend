@@ -2883,9 +2883,9 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
 .daybar-marks span:not(:first-child) {
   translate: -50% 0;
 }
-/* Sobre la foto de la sede: colores claros. */
+/* Sobre la foto de la sede: colores claros (verde azulado apagado, no un verde menta). */
 .office-card .daybar {
-  --band: #7fd69b;
+  --band: #8fcfc4;
 }
 .office-card .daybar-track {
   background: rgb(255 255 255 / 0.22);

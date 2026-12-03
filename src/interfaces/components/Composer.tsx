@@ -86,7 +86,7 @@ export function Composer({ isStreaming, disabled = false, onSend, onStop }: Comp
             onClick={onStop}
             aria-label="Detener respuesta"
             title="Detener respuesta"
-            className="bg-ink text-paper inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 hover:opacity-80"
+            className="bg-action text-on-action hover:bg-action-hover inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150"
           >
             <Square size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" />
           </button>

@@ -259,14 +259,14 @@ function Catalog({
             onClick={() => {
               chooseTopic(name)
             }}
-            className="r9-pill border-line bg-surface hover:border-line-strong aria-pressed:text-paper relative inline-flex shrink-0 items-center rounded-full border px-4 py-2 text-[0.93rem] transition-colors aria-pressed:border-transparent aria-pressed:bg-transparent pointer-coarse:min-h-11"
+            className="r9-pill border-line bg-surface hover:border-line-strong aria-pressed:text-on-selected relative inline-flex shrink-0 items-center rounded-full border px-4 py-2 text-[0.93rem] transition-colors aria-pressed:border-transparent aria-pressed:bg-transparent pointer-coarse:min-h-11"
           >
             {topic === name && (
               // Indicador que se desliza de la píldora anterior a la elegida.
               <m.span
                 layoutId="catalog-topic-indicator"
                 aria-hidden="true"
-                className="r9-pill-indicator bg-ink absolute -inset-px"
+                className="r9-pill-indicator bg-selected absolute -inset-px"
                 // El radio en estilo deja que Motion lo corrija mientras la píldora se estira.
                 style={{ borderRadius: 999 }}
                 transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
@@ -281,7 +281,7 @@ function Catalog({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3" role="search">
-        <label className="r9-search border-line bg-surface focus-within:border-brand flex min-w-60 flex-[1_1_18rem] items-center gap-2.5 rounded-full border px-4 py-2.5 transition-[border-color,box-shadow] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)] pointer-coarse:min-h-11">
+        <label className="r9-search border-line-strong bg-surface focus-within:border-brand flex min-w-60 flex-[1_1_18rem] items-center gap-2.5 rounded-full border px-4 py-2.5 transition-[border-color,box-shadow] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)] pointer-coarse:min-h-11">
           <Search size={18} strokeWidth={1.75} aria-hidden="true" className="text-ink-muted" />
           <span className="sr-only">Buscar trámite</span>
           <input
@@ -307,7 +307,7 @@ function Catalog({
               setOrder(next)
             })
           }}
-          className="border-line bg-surface rounded-full border px-4 py-2.5 text-sm pointer-coarse:min-h-11"
+          className="border-line-strong bg-surface rounded-full border px-4 py-2.5 text-sm pointer-coarse:min-h-11"
         >
           {ORDERS.map(([value, label]) => (
             <option key={value} value={value}>
