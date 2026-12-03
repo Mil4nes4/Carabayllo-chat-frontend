@@ -25,10 +25,10 @@ describe('ChatPage', () => {
       screen.getByRole('heading', { name: 'Hola, ¿en qué trámite puedo ayudarte?' }),
     ).toBeInTheDocument()
     for (const question of [
-      '¿Qué es la licencia provisional de funcionamiento para bodegas?',
-      '¿Qué servicios cubren los arbitrios municipales?',
-      '¿Qué requisitos hay para el comercio ambulatorio?',
-      '¿Cómo funciona la mesa de partes virtual de la Municipalidad?',
+      '¿Qué requisitos necesito para sacar la licencia de funcionamiento de una bodega?',
+      '¿Qué necesito para casarme por civil en Carabayllo?',
+      '¿Cuál es la multa por arrojar desmonte o basura en la vía pública?',
+      '¿Cómo obtengo el certificado de inspección técnica de seguridad en edificaciones para mi local?',
     ]) {
       expect(screen.getByRole('button', { name: question })).toBeInTheDocument()
     }
@@ -53,13 +53,13 @@ describe('ChatPage', () => {
 
     await userEvent.click(
       screen.getByRole('button', {
-        name: '¿Cómo funciona la mesa de partes virtual de la Municipalidad?',
+        name: '¿Cómo obtengo el certificado de inspección técnica de seguridad en edificaciones para mi local?',
       }),
     )
 
     await waitFor(() => {
       expect(gateway.requests[0]?.question).toBe(
-        '¿Cómo funciona la mesa de partes virtual de la Municipalidad?',
+        '¿Cómo obtengo el certificado de inspección técnica de seguridad en edificaciones para mi local?',
       )
     })
   })
