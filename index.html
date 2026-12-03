@@ -7,7 +7,7 @@
       name="description"
       content="Asistente de trámites y servicios de la Municipalidad Distrital de Carabayllo"
     />
-    <meta name="theme-color" content="#1d4ed8" />
+    <meta name="theme-color" content="#f8faf9" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Carabayllo Chat" />
@@ -38,6 +38,10 @@
         var stored = localStorage.getItem('carabayllo-chat:theme')
         var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        // Barra del navegador en el móvil con el mismo fondo que la página.
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', dark ? '#0f1514' : '#f8faf9')
         // Y el tamaño de letra elegido con «AA», para que la página no salte al cargar.
         var scale = [1, 1.125, 1.25][Number(localStorage.getItem('carabayllo-chat:font-scale'))]
         if (scale && scale !== 1) document.documentElement.style.setProperty('--font-scale', scale)
