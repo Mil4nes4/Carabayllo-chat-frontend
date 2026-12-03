@@ -27,12 +27,13 @@
   background:
     linear-gradient(
       180deg,
-      rgb(8 20 24 / 0.55) 0%,
-      rgb(8 20 24 / 0.1) 30%,
-      rgb(8 20 24 / 0.3) 55%,
-      rgb(8 20 24 / 0.94) 100%
+      rgb(8 20 24 / 0.4) 0%,
+      transparent 22%,
+      transparent 42%,
+      rgb(8 20 24 / 0.45) 62%,
+      rgb(8 20 24 / 0.82) 100%
     ),
-    linear-gradient(90deg, rgb(8 20 24 / 0.55), transparent 62%);
+    linear-gradient(90deg, rgb(8 20 24 / 0.5), transparent 58%);
 }
 .story-hero-inner {
   display: flex;
@@ -61,7 +62,8 @@
   max-width: 46ch;
   font-size: 1.125rem;
   line-height: 1.55;
-  color: rgb(255 255 255 / 0.84);
+  color: rgb(255 255 255 / 0.92);
+  text-shadow: 0 1px 12px rgb(8 20 24 / 0.6);
   text-wrap: pretty;
 }
 .story-arrow {

@@ -38,6 +38,11 @@
     );
 }
 /* El carrusel cambia de foto con una cuña diagonal sobre la anterior, en lugar de un fundido. */
+/* Las diapositivas usan z-index entre ellas; sin su propio contexto quedarían encima del velo
+   (::after de .hero-photo) y el texto de la portada perdería contraste. */
+.hero-slides {
+  isolation: isolate;
+}
 .hero-slide {
   opacity: 0;
 }
