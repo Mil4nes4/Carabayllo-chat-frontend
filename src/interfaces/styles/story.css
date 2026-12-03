@@ -2392,80 +2392,55 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
   }
 }
 
-/* ---------- «Antes de ir»: ruta de la casa a la Municipalidad ---------- */
-.route {
-  position: relative;
-}
-.route-stops {
+/* ---------- «Antes de ir a la Municipalidad» ---------- */
+/*
+ * «Antes de ir a la Municipalidad»: tres tarjetas como las del resto de la portada (borde fino,
+ * superficie lisa, radio del panel) con el verde azulado de la marca como único color.
+ */
+.guide-grid {
   display: grid;
-  gap: 1.75rem;
-  padding-left: 3.25rem;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-/* La línea: punteada de fondo y, encima, el trazo del color de marca que se dibuja al bajar. */
-.route-track {
-  position: absolute;
-  left: 1.25rem;
-  top: 1.25rem;
-  bottom: 1.25rem;
-  width: 2px;
-  background: repeating-linear-gradient(180deg, var(--line-strong) 0 6px, transparent 6px 12px);
-  opacity: 0.7;
+@media (width >= 48rem) {
+  .guide-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-.route-track i {
-  position: absolute;
-  inset: 0;
-  background: var(--brand);
-  transform-origin: top center;
-}
-.route-stop {
-  position: relative;
-  min-width: 0;
-}
-.route-pin {
-  position: absolute;
-  left: -3.25rem;
-  top: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 2px solid var(--tone);
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--tone);
-}
-.route-where {
-  display: block;
-  min-height: 2.5rem;
-  padding-top: 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tone);
-}
-.route-card {
+.guide-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: calc(100% - 3rem);
-  margin-top: 0.5rem;
+  min-width: 0;
   padding: 1.25rem;
   border: 1px solid var(--line);
-  border-top: 3px solid var(--tone);
-  border-radius: 1rem;
+  border-radius: var(--radius-panel, 1rem);
   background: var(--surface);
   transition: border-color 0.2s;
 }
-.route-card:has(.route-link:hover) {
+.guide-card:has(.guide-link:hover) {
   border-color: var(--line-strong);
-  border-top-color: var(--tone);
 }
-.route-title {
+.guide-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5625rem;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.guide-where {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+.guide-title {
+  margin-top: 0.9rem;
   font-weight: 600;
 }
-.route-link {
+.guide-link {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -2473,73 +2448,34 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
   color: var(--ink);
   text-decoration: none;
 }
-/* Toda la tarjeta es el enlace; los sellos quedan encima y responden por su cuenta. */
-.route-link::after {
+/* Toda la tarjeta es el enlace; los estados de la vigencia quedan encima y responden aparte. */
+.guide-link::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
-.route-link:focus-visible {
+.guide-link:focus-visible {
   outline: none;
 }
-.route-link:focus-visible::after {
+.guide-link:focus-visible::after {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
-.route-arrow {
-  color: var(--tone);
+.guide-arrow {
+  color: var(--brand);
   transition: transform 0.2s var(--ease-out-story);
 }
-.route-link:hover .route-arrow {
+.guide-link:hover .guide-arrow {
   transform: translateX(3px);
 }
-.route-extra {
+.guide-extra {
   margin-top: auto;
   padding-top: 1rem;
 }
-.route-town {
-  color: var(--ink-muted);
-}
-.route-town svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-@media (width >= 48rem) {
-  .route-stops {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-    padding-left: 0;
-  }
-  .route-track {
-    left: 1.25rem;
-    right: 1.25rem;
-    top: 1.2rem;
-    bottom: auto;
-    width: auto;
-    height: 2px;
-    background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px);
-  }
-  .route-track i {
-    transform-origin: left center;
-  }
-  .route-pin {
-    position: relative;
-    left: auto;
-    display: inline-grid;
-    vertical-align: top;
-  }
-  .route-where {
-    display: inline-block;
-    min-height: 0;
-    margin-left: 0.6rem;
-    padding: 0.2rem 0.5rem;
-    margin-top: 0.45rem;
-    border-radius: 0.4rem;
-    background: var(--paper);
-    position: relative;
-    z-index: 1;
+@media (prefers-reduced-motion: reduce) {
+  .guide-arrow {
+    transition: none;
   }
 }
 /* Sellos de vigencia que se voltean. */
@@ -2570,17 +2506,19 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
   align-items: center;
   gap: 0.45rem;
   padding: 0.35rem 0.7rem;
-  border: 2px solid var(--stamp);
-  border-radius: 0.6rem;
-  background: var(--stamp-soft);
-  color: var(--stamp);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
   backface-visibility: hidden;
 }
 .stamp-front {
-  font-size: 0.8125rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.stamp-icon {
+  display: inline-flex;
+  color: var(--brand);
 }
 .stamp-back {
   font-size: 0.8125rem;
@@ -2589,17 +2527,9 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
   color: var(--ink);
   transform: rotateX(180deg);
 }
-.stamp[data-state='vigente'] {
-  --stamp: var(--ok);
-  --stamp-soft: var(--ok-soft);
-}
-.stamp[data-state='desplazada'] {
-  --stamp: var(--sky);
-  --stamp-soft: var(--sky-soft);
-}
-.stamp[data-state='derogada'] {
-  --stamp: var(--danger);
-  --stamp-soft: var(--danger-soft);
+/* Al voltearse, el significado lleva el borde de la marca. */
+.stamp-back {
+  border-color: var(--brand);
 }
 .stamp:focus-visible {
   outline: 3px solid var(--brand);
@@ -2706,65 +2636,10 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
       transform: scaleX(0);
     }
   }
-  /*
-   * El pueblo se descubre de izquierda a derecha, se queda un momento y se vuelve a cubrir, en
-   * bucle. Lo hace una cortina del color de la tarjeta que se desliza con `transform` (se anima en
-   * el compositor, sin repintar el dibujo en cada cuadro).
-   */
-  .route-town {
-    position: relative;
-    overflow: hidden;
-  }
-  .route-town::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--surface);
-    animation: town-loop 7s var(--ease-story) infinite;
-  }
-  @keyframes town-loop {
-    0% {
-      transform: translateX(0);
-    }
-    45%,
-    80% {
-      transform: translateX(101%);
-    }
-    80.01% {
-      transform: translateX(-101%);
-    }
-    100% {
-      transform: translateX(0);
-    }
-  }
-  @supports (animation-timeline: view()) {
-    .route-track i {
-      animation: route-draw-y linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 60%;
-    }
-    @media (width >= 48rem) {
-      .route-track i {
-        animation-name: route-draw-x;
-        animation-range: entry 60% cover 50%;
-      }
-    }
-    @keyframes route-draw-y {
-      from {
-        transform: scaleY(0);
-      }
-    }
-    @keyframes route-draw-x {
-      from {
-        transform: scaleX(0);
-      }
-    }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .stamp-inner,
-  .daybar-now,
-  .route-arrow {
+  .daybar-now {
     transition: none;
   }
 }

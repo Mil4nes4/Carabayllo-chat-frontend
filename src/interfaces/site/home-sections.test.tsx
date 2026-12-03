@@ -26,24 +26,31 @@ describe('home without the highlights strip', () => {
   })
 })
 
-describe('before you go route', () => {
-  it('links the three stops and flips the validity stamps on demand', async () => {
+describe('before you go', () => {
+  it('keeps its three links as plain cards and flips the validity states on demand', async () => {
     renderAt('/')
     const section = screen.getByRole('region', { name: 'Antes de ir a la Municipalidad' })
-    const stops = within(section)
-      .getAllByRole('listitem')
-      .filter((item) => {
-        return item.classList.contains('route-stop')
-      })
-    expect(stops.map((stop) => stop.querySelector('.route-where')?.textContent)).toEqual([
-      'Parada 1: En tu casa',
-      'Parada 2: Con el asistente',
-      'Parada 3: En la Municipalidad',
+    const cards = section.querySelectorAll('.guide-card')
+    expect(cards).toHaveLength(3)
+    expect([...cards].map((card) => card.querySelector('.guide-where')?.textContent)).toEqual([
+      'En tu casa',
+      'Con el asistente',
+      'En la Municipalidad',
     ])
+    expect(within(section).getByRole('link', { name: 'Cómo usar el asistente' })).toHaveAttribute(
+      'href',
+      '/como-usar',
+    )
+    expect(within(section).getByRole('link', { name: 'Vigencia de las normas' })).toHaveAttribute(
+      'href',
+      '/vigencia',
+    )
     expect(within(section).getByRole('link', { name: 'Sedes y horarios' })).toHaveAttribute(
       'href',
       '/sedes',
     )
+    // Sin la línea de tiempo ni las casitas de antes.
+    expect(section.querySelector('.route-track, .route-town, .route-pin')).toBeNull()
 
     const repealed = within(section).getByRole('button', { name: 'Derogada' })
     expect(repealed).toHaveAccessibleDescription('Ya no está en vigor: el asistente no la usa.')

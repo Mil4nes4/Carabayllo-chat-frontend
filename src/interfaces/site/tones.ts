@@ -29,11 +29,3 @@ export const TONE_SOFT: Readonly<Record<Tone, string>> = {
   sky: 'bg-sky-soft text-sky',
   bloom: 'bg-bloom-soft text-bloom',
 }
-
-/** Clase que fija `--tone` y `--tone-soft` (las leen las tarjetas de tema y sus ilustraciones). */
-export const TONE_SCOPE: Readonly<Record<Tone, string>> = {
-  brand: 'tone-brand',
-  clay: 'tone-clay',
-  sky: 'tone-sky',
-  bloom: 'tone-bloom',
-}

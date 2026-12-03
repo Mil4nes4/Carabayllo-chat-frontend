@@ -459,24 +459,6 @@
   background: var(--clay);
 }
 
-/* ---------- Tonos de apoyo (ladrillo, cielo, buganvilla) ---------- */
-/* Cada bloque elige un tono; sus piezas leen --tone y --tone-soft. */
-.tone-brand {
-  --tone: var(--brand);
-  --tone-soft: var(--brand-soft);
-}
-.tone-clay {
-  --tone: var(--clay);
-  --tone-soft: var(--clay-soft);
-}
-.tone-sky {
-  --tone: var(--sky);
-  --tone-soft: var(--sky-soft);
-}
-.tone-bloom {
-  --tone: var(--bloom);
-  --tone-soft: var(--bloom-soft);
-}
 /*
  * Tarjetas de tema: la ilustración toma el tono de su tema (los toques verdes y ámbar se quedan)
  * y una pestañita del mismo tono asoma arriba; al pasar el cursor, el borde se tiñe un poco.
