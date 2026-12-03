@@ -341,40 +341,6 @@
     transform: rotate(3deg);
   }
 }
-.la-bubble {
-  animation: la-appear 4s ease-in-out infinite;
-}
-@keyframes la-appear {
-  0%,
-  10% {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  25%,
-  85% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-.la-check {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: la-tick 4s ease-in-out infinite;
-}
-@keyframes la-tick {
-  0%,
-  30% {
-    stroke-dashoffset: 1;
-  }
-  55%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* Temas: solo se mueven en bucle al pasar el cursor por la tarjeta */
 .topic-card .line-art g {
   transform-box: view-box;
@@ -517,8 +483,7 @@
 @media (prefers-reduced-motion: reduce) {
   .line-art.draw .t,
   .line-art.draw .d,
-  .line-art.draw .a,
-  .la-check {
+  .line-art.draw .a {
     stroke-dashoffset: 0;
   }
   .la-mototaxi {
