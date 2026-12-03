@@ -27,7 +27,7 @@ function Screen({ route }: { route: Route }) {
     case 'chat':
       return <ChatPage initialQuestion={route.question} start={route.start} />
     case 'catalog':
-      return <CatalogPage topic={route.topic} />
+      return <CatalogPage route={route} />
     case 'procedure':
       return <ProcedurePage key={route.code} code={route.code} />
     case 'offices':

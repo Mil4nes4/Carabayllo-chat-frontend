@@ -1,7 +1,13 @@
 import { MessageSquareText, RotateCw, Search } from 'lucide-react'
 import { m } from 'motion/react'
-import { useDeferredValue, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
+import {
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 
 import {
   catalogFigures,
@@ -21,12 +27,12 @@ import {
   SearchingDocumentsArt,
 } from '@/interfaces/illustrations/StateArt'
 import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
-import { changeList } from '@/interfaces/motion/change-screen'
 import { AMENDMENT_LABEL, formatFee, formatSoles, formatTerm } from '@/interfaces/procedures/format'
 import { highlightParts } from '@/interfaces/procedures/highlight'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
-import { navigate } from '@/interfaces/routing/routes'
+import { rememberCatalog } from '@/interfaces/routing/catalog-memory'
+import { navigate, routeHref, type Route } from '@/interfaces/routing/routes'
 import { BannerFigures, PageBanner } from '@/interfaces/site/PageBanner'
 import { CONTAINER, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { TONE_SOFT, topicTone } from '@/interfaces/site/tones'
@@ -173,19 +179,27 @@ function NoResults({
   )
 }
 
+type CatalogRoute = Extract<Route, { name: 'catalog' }>
+/** Cambio en la vista: `undefined` quita el tema o vuelve al orden por nombre. */
+type CatalogChange = {
+  readonly [Key in Exclude<keyof CatalogRoute, 'name'>]?: CatalogRoute[Key] | undefined
+}
+
 function Catalog({
   procedures,
-  topic,
+  route,
   enter,
 }: {
   procedures: readonly Procedure[]
-  topic: string | undefined
+  /** Tema, búsqueda, orden y filtro vienen de la URL (se conservan al volver de una ficha). */
+  route: CatalogRoute
   /** Las filas entran escalonadas al aparecer (cuando vienen de la carga, no de la caché). */
   enter: boolean
 }) {
-  const [text, setText] = useState('')
-  const [order, setOrder] = useState<ProcedureOrder>('name')
-  const [hideRemoved, setHideRemoved] = useState(false)
+  const { topic, hideRemoved = false } = route
+  const order: ProcedureOrder = route.order ?? 'name'
+  // El campo responde al instante; la URL se corrige a la par (sin dejar entradas en el historial).
+  const [text, setText] = useState(route.query ?? '')
   const [visible, setVisible] = useState(PAGE_SIZE)
   // Solo la búsqueda escalona las filas que entran: el tema, el orden y «Ocultar eliminados» ya
   // tienen su transición (cada fila viaja a su nuevo lugar) y no se mezclan las dos.
@@ -199,33 +213,40 @@ function Catalog({
   const results = searchProcedures(procedures, { text: query, topic, hideRemoved, order })
   const trimmed = query.trim()
 
+  /** Vista del catálogo con un cambio, tal como va en la URL. */
+  function withChange(change: CatalogChange): CatalogRoute {
+    const next = { ...route, query: text, ...change }
+    const typed = next.query ?? ''
+    return {
+      name: 'catalog',
+      ...(next.topic ? { topic: next.topic } : {}),
+      ...(typed.trim() ? { query: typed } : {}),
+      ...(next.order ? { order: next.order } : {}),
+      ...(next.hideRemoved ? { hideRemoved: true } : {}),
+    }
+  }
+
   // Al cambiar el tema, el orden o «Ocultar eliminados», cada fila viaja a su nuevo lugar.
+  function rearrange(change: CatalogChange) {
+    setStaggerRows(false)
+    navigate(withChange(change), { replace: true, list: true })
+  }
+
   function chooseTopic(next: string | undefined) {
     setVisible(PAGE_SIZE)
-    setStaggerRows(false)
-    navigate(next ? { name: 'catalog', topic: next } : { name: 'catalog' }, {
-      replace: true,
-      list: true,
-    })
+    rearrange({ topic: next })
   }
 
-  function rearrange(update: () => void) {
-    setStaggerRows(false)
-    changeList(() => {
-      flushSync(update)
-    })
-  }
-
-  function search(value: string) {
+  function search(value: string, change: CatalogChange = {}) {
     setText(value)
     setVisible(PAGE_SIZE)
     setStaggerRows(true)
+    navigate(withChange({ ...change, query: value }), { replace: true })
   }
 
   // Una sugerencia busca en todos los temas y devuelve el foco al buscador.
   function suggest(word: string) {
-    search(word)
-    if (topic !== undefined) navigate({ name: 'catalog' }, { replace: true })
+    search(word, { topic: undefined })
     searchRef.current?.focus()
   }
 
@@ -304,9 +325,7 @@ function Catalog({
           value={order}
           onChange={(event) => {
             const next = event.target.value as ProcedureOrder
-            rearrange(() => {
-              setOrder(next)
-            })
+            rearrange({ order: next === 'name' ? undefined : next })
           }}
           className="border-line-strong bg-surface rounded-full border px-4 py-2.5 text-sm pointer-coarse:min-h-11"
         >
@@ -321,10 +340,7 @@ function Catalog({
             type="checkbox"
             checked={hideRemoved}
             onChange={(event) => {
-              const next = event.target.checked
-              rearrange(() => {
-                setHideRemoved(next)
-              })
+              rearrange({ hideRemoved: event.target.checked })
             }}
             className="accent-brand size-[18px]"
           />
@@ -522,8 +538,16 @@ function CatalogError({
   )
 }
 
-export function CatalogPage({ topic }: { topic?: string | undefined }) {
+export function CatalogPage({ route = { name: 'catalog' } }: { route?: CatalogRoute }) {
+  const { topic } = route
   const { state, retry } = useProcedures()
+  // La ficha vuelve a esta misma vista con su enlace «Trámites».
+  const href = routeHref(route)
+  useEffect(() => {
+    rememberCatalog(route)
+    // `href` resume la vista: basta con guardarla cuando cambia.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [href])
   // Recuerda si hubo una carga de verdad (y si la pidió «Reintentar»): así las filas entran
   // escalonadas al llegar, y el error sigue a la vista con «Reintentando…» mientras se carga.
   const [sawLoading, setSawLoading] = useState(false)
@@ -555,7 +579,7 @@ export function CatalogPage({ topic }: { topic?: string | undefined }) {
           {announcement}
         </p>
         {state.status === 'ready' && (
-          <Catalog procedures={state.procedures} topic={topic} enter={sawLoading} />
+          <Catalog procedures={state.procedures} route={route} enter={sawLoading} />
         )}
         {state.status === 'loading' && !retrying && <CatalogLoading />}
         {(state.status === 'error' || retrying) && (
