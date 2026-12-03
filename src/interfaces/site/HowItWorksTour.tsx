@@ -26,7 +26,8 @@ const STEPS = [
  *
  * Para que el scroll no obligue a repintar cientos de trazos en cada cuadro, el paisaje va en
  * capas apiladas dentro de la «cámara» (`.tour-cam`), que solo se mueve con `transform`: el
- * fondo de laderas y el detalle fino (que se atenúan con `opacity` al alejarse), el paisaje, lo que
+ * fondo con postes y cables (que se atenúa con `opacity` al alejarse), el paisaje, el detalle de
+ * las casas, lo que
  * se mueve solo (sol, aves, humo, río) y, encima, el mototaxi con la ruta y su marcador. Los trazos
  * se dibujan solos al entrar en pantalla, de izquierda a derecha.
  */
@@ -95,7 +96,8 @@ export function HowItWorksTour() {
             <div className="tour-river">
               <Townscape draw={false} layer="river" className="tour-art" />
             </div>
-            <Townscape sweep={SWEEP} detailed layer="detail" className="tour-art tour-detail" />
+            {/* El detalle de las casas es primer plano: va sólido, como el mototaxi. */}
+            <Townscape sweep={SWEEP} detailed layer="detail" className="tour-art" />
             <Townscape sweep={SWEEP} detailed layer="live" className="tour-art tour-live" />
             <Townscape sweep={SWEEP} detailed layer="front" className="tour-art tour-front">
               <path className="tour-route" pathLength={1} d="M40 166 V176 H370 V166" />

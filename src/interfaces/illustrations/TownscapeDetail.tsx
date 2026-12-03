@@ -31,89 +31,6 @@ const TOWN_HOUSES: readonly (readonly [number, number, number, HouseKind])[] = [
 
 const r = (n: number) => Number(n.toFixed(2))
 
-/* ---------- Fondo: cerros ---------- */
-
-// Cresta del primer cerro: se muestrean sus curvas para saber su altura en cada x.
-const RIDGE: readonly (readonly [number, number])[] = (() => {
-  const spans = [
-    [
-      [0, 112],
-      [50, 84],
-      [96, 76],
-      [150, 96],
-    ],
-    [
-      [150, 96],
-      [204, 116],
-      [250, 60],
-      [320, 86],
-    ],
-    [
-      [320, 86],
-      [390, 112],
-      [430, 46],
-      [510, 80],
-    ],
-    [
-      [510, 80],
-      [590, 114],
-      [640, 62],
-      [720, 90],
-    ],
-  ] as const
-  const points: [number, number][] = []
-  for (const [a, b, c, e] of spans) {
-    for (let i = 0; i <= 30; i++) {
-      const u = i / 30
-      const v = 1 - u
-      const bez = (k: 0 | 1) =>
-        v * v * v * a[k] + 3 * v * v * u * b[k] + 3 * v * u * u * c[k] + u * u * u * e[k]
-      points.push([bez(0), bez(1)])
-    }
-  }
-  return points
-})()
-
-function ridgeAt(x: number): number {
-  let best = RIDGE[0] ?? [0, 0]
-  for (const point of RIDGE) if (Math.abs(point[0] - x) < Math.abs(best[0] - x)) best = point
-  return best[1]
-}
-
-function slopes(): string {
-  let d = ''
-  for (const [x0, x1] of [
-    [20, 130],
-    [180, 270],
-    [470, 556],
-    [604, 700],
-  ] as const) {
-    for (let x = x0; x <= x1; x += 9) d += svg`M${x} ${r(ridgeAt(x) + 3)} l-2.5 ${3 + (x % 4)} `
-  }
-  return d
-}
-
-// Casitas de asentamiento en las faldas y una escalera pintada que sube el cerro.
-function settlements(): string {
-  let d = ''
-  for (const [x0, x1] of [
-    [34, 128],
-    [196, 262],
-    [560, 676],
-  ] as const) {
-    for (let x = x0; x <= x1; x += 13) {
-      for (let f = 0; f < 2; f++) {
-        const y = ridgeAt(x) + 9 + f * 7 + (x % 3)
-        if (y > 113 || (f && x % 2)) continue
-        d += svg`M${x + f * 4} ${r(y)} v-3.5 h5 v3.5 z `
-      }
-    }
-  }
-  d += ' M584 114'
-  for (let i = 0; i < 6; i++) d += svg` l${i % 2 ? -4 : 4} -3`
-  return d
-}
-
 /* ---------- Calle: postes de luz con cables ---------- */
 
 function poles(): string {
@@ -149,14 +66,10 @@ function houseDetail(index: number): { lines: string; green: string } {
     }
   }
   if (kind === 'gable') {
-    // Calaminas del techo y macetas a los lados de la puerta.
+    // Calaminas del techo (sin macetas en la puerta: las casas van con poco detalle).
     const half = w / 2 + 3
     for (const xi of [x + 5, x + 11, x + w - 5]) {
       d += svg`M${xi} ${top} V${r(top - 14 * (1 - Math.abs(xi - (x + w / 2)) / half) + 1.4)} `
-    }
-    for (const mx of [dx - 7, dx + 12.4]) {
-      d += svg`M${mx} ${GROUND} l.6 -3 h3.4 l.6 3 `
-      green += svg`M${mx + 2.3} ${GROUND - 3} q-1.6 -2.6 -3 -3.2 M${mx + 2.3} ${GROUND - 3} q.4 -3.4 1.8 -4.4 M${mx + 2.3} ${GROUND - 3} q1.6 -1.6 3.2 -1.8 `
     }
   }
   if (index === 0) {
@@ -242,28 +155,6 @@ function plaza(): string {
   return d
 }
 
-/** Árboles de la plaza: copa ondulada en lugar del círculo simple, con hojas y ramas. */
-const PLAZA_TREES = [294, 446] as const
-
-function foliage(): { crown: string; leaves: string } {
-  let crown = ''
-  let leaves = ''
-  for (const x of PLAZA_TREES) {
-    const cy = 152
-    const n = 7
-    for (let i = 0; i <= n; i++) {
-      const a = -Math.PI / 2 + (i * 2 * Math.PI) / n
-      const b = a - Math.PI / n
-      crown +=
-        i === 0
-          ? svg`M${r(x + 5.6 * Math.cos(a))} ${r(cy + 5.6 * Math.sin(a))} `
-          : svg`Q${r(x + 8.6 * Math.cos(b))} ${r(cy + 8.6 * Math.sin(b))} ${r(x + 5.6 * Math.cos(a))} ${r(cy + 5.6 * Math.sin(a))} `
-    }
-    leaves += svg`M${x - 3} ${cy} q1 -2.4 3.4 -2.8 M${x + 0.4} ${cy + 3} q1.8 -1.4 3.6 -.6 M${x - 2.6} ${cy + 3.6} q.6 -1.4 2 -1.8 M${x} ${GROUND - 7} l-2.4 -3 M${x} ${GROUND - 5.5} l2.6 -2.8 `
-  }
-  return { crown, leaves }
-}
-
 /* ---------- Calle y río ---------- */
 
 function curb(): string {
@@ -292,10 +183,7 @@ function reedsAndRipples(): string {
 /* ---------- Capa de detalle ---------- */
 
 const HOUSE_DETAILS = TOWN_HOUSES.map((_, index) => houseDetail(index))
-const FOLIAGE = foliage()
 const LAYER = {
-  slopes: slopes(),
-  settlements: settlements(),
   poles: poles(),
   townHall: townHall(),
   plaza: plaza(),
@@ -320,14 +208,12 @@ function Label({ x, y, size, children }: { x: number; y: number; size: number; c
 }
 
 /**
- * Detalle del fondo (laderas, casitas de los cerros, postes y cables). Va detrás de las siluetas
- * de las casas para que sus líneas no se vean a través de las fachadas.
+ * Detalle del fondo (postes y cables). Va detrás de las siluetas de las casas para que sus líneas
+ * no se vean a través de las fachadas. Los cerros quedan lisos, sin rayas ni casitas.
  */
 export function TownscapeBackdrop() {
   return (
     <g className="la-detail">
-      <path className="t tenue" d={LAYER.slopes} />
-      <path className="t tenue" d={LAYER.settlements} />
       <path className="t fino" d={LAYER.poles} />
       <path className="t tenue" d={CABLES} />
     </g>
@@ -355,8 +241,6 @@ export function TownscapeDetail() {
         MUNICIPALIDAD
       </Label>
       <path className="t fino" d={LAYER.plaza} />
-      <path className="t" d={FOLIAGE.crown} />
-      <path className="d fino" d={FOLIAGE.leaves} />
       <path className="t tenue" d={LAYER.curb} />
       <path className="t fino" d={LAYER.stones} />
       <path className="d fino" d={LAYER.water} />

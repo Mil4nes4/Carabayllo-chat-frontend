@@ -288,7 +288,24 @@
   stroke-dasharray: 7 9;
   animation: la-flow 3.2s linear infinite;
 }
-/* Capas de detalle (fondo de laderas y detalle fino): se atenúan cuando la cámara se aleja. */
+/*
+ * Opacidad del recorrido: el primer plano (casas, Palacio, calle, mototaxi) va con trazo sólido en
+ * los dos temas; los cerros (`.suave`) y el fondo con postes y cables quedan más transparentes.
+ * Así las siluetas de las casas, rellenas con el color de la página, tapan de verdad lo de atrás.
+ */
+:root .tour-art.line-art:not(.tour-detail) {
+  opacity: 1;
+}
+.tour-art.line-art:not(.tour-detail) :is(.t, .t.fino) {
+  stroke-opacity: 1;
+}
+.tour-art.line-art:not(.tour-detail) .t.suave {
+  stroke-opacity: 0.35;
+}
+.tour-art.line-art:not(.tour-detail) .t.tenue {
+  stroke-opacity: 0.45;
+}
+/* Capa del fondo (postes y cables): se atenúa cuando la cámara se aleja. */
 .tour-detail {
   --detail-near: 1;
   --detail-far: 0.6;
