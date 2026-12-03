@@ -195,9 +195,13 @@
 }
 
 /* ---------- Capítulos con vista fija ---------- */
+/*
+ * Alto de la sección: lo que se baja para pasar del paso 1 al 3 es este alto menos una pantalla
+ * (antes 240vh; ahora 100vh, unos 33vh por paso).
+ */
 .story {
   position: relative;
-  height: 340vh;
+  height: 200vh;
   background: var(--night);
   color: var(--story-ink);
 }
@@ -215,6 +219,8 @@
   inset: 0;
 }
 .story-photo {
+  /* Cada foto aísla su crédito: el de la primera no se pinta encima de las que suben. */
+  isolation: isolate;
   background: var(--night);
   transform: translateY(100%);
   transition: transform 0.9s var(--ease-story);
@@ -643,7 +649,7 @@
 /* ---------- Pantallas angostas ---------- */
 @media (max-width: 47.99rem) {
   .story {
-    height: 300vh;
+    height: 180vh;
   }
   .story-photo::after {
     background: linear-gradient(
