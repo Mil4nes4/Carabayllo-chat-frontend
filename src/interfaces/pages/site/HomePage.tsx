@@ -1,16 +1,13 @@
-import { ArrowRight, ChevronRight, FileText, List, ShieldCheck } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import { ArrowRight, ChevronRight } from 'lucide-react'
+import type { CSSProperties } from 'react'
 
 import { pickProcedures, summarizeTopics } from '@/application/browse-procedures'
 import { cx } from '@/interfaces/components/ui/cx'
 import { Skeleton } from '@/interfaces/components/ui/Skeleton'
-import { useDemoRun } from '@/interfaces/hooks/useDemoRun'
-import { HousesBand } from '@/interfaces/illustrations/HousesBand'
 import { TopicIllustration } from '@/interfaces/illustrations/TopicIllustration'
 import { formatFee, formatTerm } from '@/interfaces/procedures/format'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
 import { Link } from '@/interfaces/routing/Link'
-import { ChangeDemo, SearchDemo, SourceDemo } from '@/interfaces/site/HighlightDemos'
 import { BeforeYouGo } from '@/interfaces/site/BeforeYouGo'
 import { HomeGallery } from '@/interfaces/site/HomeGallery'
 import { useArrowPull } from '@/interfaces/site/keep-exploring'
@@ -18,7 +15,6 @@ import { LitParagraph } from '@/interfaces/site/LitParagraph'
 import { CONTAINER, SectionHeading, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { StoryChapters } from '@/interfaces/site/StoryChapters'
 import { StoryHero } from '@/interfaces/site/StoryHero'
-import { TONE_SCOPE, TONE_SOFT, type Tone } from '@/interfaces/site/tones'
 import { topicLook } from '@/interfaces/site/topic-look'
 import { TopicMarquee } from '@/interfaces/site/TopicMarquee'
 
@@ -31,104 +27,6 @@ const POPULAR_SEARCHES = [
   'constancia de no adeudo',
   'visacion de planos',
 ]
-
-function Highlight({
-  icon,
-  tone,
-  title,
-  demo,
-  children,
-}: {
-  icon: ReactNode
-  tone: Tone
-  title: ReactNode
-  demo: (run: number) => ReactNode
-  children: ReactNode
-}) {
-  // La demostración se reproduce al entrar en pantalla y otra vez al pasar el mouse o enfocar.
-  const { ref, run, replay } = useDemoRun<HTMLDivElement>()
-  return (
-    <div
-      ref={ref}
-      className={cx('highlight', TONE_SCOPE[tone])}
-      onPointerEnter={replay}
-      onFocus={replay}
-    >
-      <div className="flex items-start gap-3.5">
-        <span
-          className={cx(
-            TONE_SOFT[tone],
-            'grid size-9 shrink-0 place-items-center rounded-[0.5625rem]',
-          )}
-        >
-          {icon}
-        </span>
-        <div>
-          <h2 className="font-semibold">{title}</h2>
-          <div className="text-ink-muted mt-0.5 text-sm leading-relaxed">{children}</div>
-        </div>
-      </div>
-      <div key={run} className="highlight-demo" data-run={run} aria-hidden="true">
-        {demo(run)}
-      </div>
-    </div>
-  )
-}
-
-function Highlights({ total }: { total: number | undefined }) {
-  return (
-    <section aria-label="Qué ofrece el asistente" className="bg-surface border-line border-b">
-      <div
-        className={cx(
-          CONTAINER,
-          'md:divide-line grid gap-7 py-7 md:grid-cols-3 md:gap-0 md:divide-x md:*:px-7 md:*:first:pl-0 md:*:last:pr-0',
-        )}
-      >
-        <Highlight
-          icon={<FileText size={18} strokeWidth={1.8} aria-hidden="true" />}
-          tone="sky"
-          title="Respuestas con fuente"
-          demo={() => <SourceDemo />}
-        >
-          Cada dato indica la norma y la página de donde sale.
-          <Link
-            to={{ name: 'sources' }}
-            className="text-brand hover:text-brand-hover mt-1 flex items-center gap-1.5 font-medium pointer-coarse:min-h-11"
-          >
-            Ver las fuentes oficiales <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-        </Highlight>
-        <Highlight
-          icon={<ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />}
-          tone="clay"
-          title="Avisa los cambios"
-          demo={() => <ChangeDemo />}
-        >
-          Te indica si una norma fue modificada o ya no está vigente.
-        </Highlight>
-        <Highlight
-          icon={<List size={18} strokeWidth={1.8} aria-hidden="true" />}
-          tone="bloom"
-          // El número animado va en la demostración (oculta a los lectores): aquí se lee una vez.
-          title={
-            total === undefined
-              ? 'Trámites del TUPA 2024'
-              : `${String(total)} trámites del TUPA 2024`
-          }
-          demo={(run) => (total === undefined ? null : <SearchDemo total={total} run={run > 0} />)}
-        >
-          ¿Prefieres buscar tú? Revisa costos, plazos y requisitos.
-          <Link
-            to={{ name: 'catalog' }}
-            className="text-brand hover:text-brand-hover mt-1 flex items-center gap-1.5 font-medium pointer-coarse:min-h-11"
-          >
-            Explorar el catálogo <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-        </Highlight>
-      </div>
-    </section>
-  )
-}
 
 function Topics() {
   const { state, retry } = useProcedures()
@@ -206,17 +104,6 @@ function Popular() {
   )
 }
 
-// La banda de casitas se dibuja trazo a trazo, de izquierda a derecha, cuando entra en pantalla.
-function ScrollHousesBand() {
-  return (
-    <div className="houses-scroll">
-      <div className="houses-frame mx-auto mt-12 max-w-3xl">
-        <HousesBand sweep={1.6} className="text-ink-muted block h-auto w-full" />
-      </div>
-    </div>
-  )
-}
-
 /**
  * Enlace grande al final de la portada: el texto se aclara y su barra se llena al acercarse; con
  * el mouse encima se pone verde, la flecha se corre hacia el cursor y aparece «Clic para ir al catálogo».
@@ -271,10 +158,6 @@ export function HomePage() {
             Ver qué normas se usan
           </Link>
         </LitParagraph>
-      </div>
-      <Highlights total={total} />
-      <div className={CONTAINER}>
-        <ScrollHousesBand />
       </div>
 
       <section aria-labelledby="temas">

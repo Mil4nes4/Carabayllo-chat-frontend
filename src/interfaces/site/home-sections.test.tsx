@@ -17,18 +17,12 @@ const [palace, stadium] = OFFICES
 if (!palace || !stadium) throw new Error('faltan sedes')
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
 
-describe('home demos', () => {
-  it('reads the number of procedures only once in the strip', async () => {
+describe('home without the highlights strip', () => {
+  it('goes from the lit paragraph to the topics without the strip or the houses band', () => {
     renderAt('/')
-    const strip = screen.getByRole('region', { name: 'Qué ofrece el asistente' })
-    const heading = await within(strip).findByRole('heading', { name: /trámites del TUPA 2024/ })
-    expect(heading.textContent).toMatch(/^\d+ trámites del TUPA 2024$/)
-    // Las demostraciones son decorativas.
-    for (const demo of strip.querySelectorAll('.highlight-demo')) {
-      expect(demo).toHaveAttribute('aria-hidden', 'true')
-    }
-    expect(within(strip).getByRole('link', { name: /Ver las fuentes oficiales/ })).toBeVisible()
-    expect(within(strip).getByRole('link', { name: /Explorar el catálogo/ })).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'Qué ofrece el asistente' })).toBeNull()
+    expect(document.querySelector('.highlight-demo, .houses-scroll')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'O explora los trámites por tema' })).toBeVisible()
   })
 })
 

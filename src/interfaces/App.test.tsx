@@ -24,7 +24,7 @@ describe('App', () => {
       'href',
       '/tramites?tema=Construcci%C3%B3n',
     )
-    expect(screen.getByRole('link', { name: 'Ver las fuentes oficiales' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ver qué normas se usan' })).toHaveAttribute(
       'href',
       '/fuentes',
     )

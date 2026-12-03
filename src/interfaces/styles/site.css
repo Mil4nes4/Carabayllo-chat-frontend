@@ -288,12 +288,6 @@
   stroke-dasharray: 7 9;
   animation: la-flow 3.2s linear infinite;
 }
-.houses-scroll {
-  overflow-x: clip;
-}
-.houses-frame {
-  position: relative;
-}
 /* Capas de detalle (fondo de laderas y detalle fino): se atenúan cuando la cámara se aleja. */
 .tour-detail {
   --detail-near: 1;
