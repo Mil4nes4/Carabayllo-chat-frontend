@@ -341,8 +341,9 @@
   align-self: center;
   padding: 1.125rem 1.125rem 1rem;
   border-radius: 1.125rem;
-  background: rgb(250 252 251 / 0.96);
-  color: #10232a;
+  /* Sigue al tema: en oscuro, un bloque casi blanco sobre la foto deslumbraba. */
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  color: var(--ink);
   box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.7);
   opacity: 0;
   transform: translateY(24px) scale(0.96);
@@ -357,17 +358,17 @@
 .story-card small {
   display: block;
   margin-bottom: 0.5rem;
-  color: #5b706e;
+  color: var(--ink-muted);
 }
 .story-bubble {
   margin-left: 1.875rem;
   padding: 0.75rem 0.875rem;
   border-radius: 1rem 1rem 0.25rem 1rem;
-  background: #0f766e;
-  color: #fff;
+  background: var(--action);
+  color: var(--on-action);
 }
 .story-card mark {
-  background: linear-gradient(transparent 55%, #f6dd9e 55%);
+  background: linear-gradient(transparent 55%, var(--accent-soft) 55%);
   color: inherit;
 }
 .story-chip {
@@ -375,8 +376,8 @@
   margin-top: 0.625rem;
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
-  background: #e9f3f1;
-  color: #0f766e;
+  background: var(--brand-soft);
+  color: var(--brand);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -385,7 +386,7 @@
   gap: 0.625rem;
   align-items: flex-start;
   padding: 0.45rem 0;
-  border-top: 1px solid #e3ebe9;
+  border-top: 1px solid var(--line);
   font-size: 0.95rem;
 }
 .story-check:first-of-type {
@@ -398,18 +399,18 @@
   width: 20px;
   height: 20px;
   margin-top: 2px;
-  border: 2px solid #0f766e;
+  border: 2px solid var(--action);
   border-radius: 6px;
 }
 .story-check[data-done] i {
-  background: #0f766e;
+  background: var(--action);
 }
 .story-check[data-done] i::after {
   content: '';
   width: 9px;
   height: 5px;
-  border-left: 2px solid #fff;
-  border-bottom: 2px solid #fff;
+  border-left: 2px solid var(--on-action);
+  border-bottom: 2px solid var(--on-action);
   transform: rotate(-45deg) translate(1px, -1px);
 }
 .story-credit {
