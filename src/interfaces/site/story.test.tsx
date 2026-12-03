@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 
 import { LitParagraph } from './LitParagraph'
 import { StoryChapters } from './StoryChapters'
@@ -29,6 +30,59 @@ describe('TopicMarquee', () => {
   it('stays still without motion (no pause button needed)', () => {
     render(<TopicMarquee topics={topics} />)
     expect(screen.queryByRole('button', { name: 'Pausar temas' })).not.toBeInTheDocument()
+  })
+
+  it('moves one topic with the thin arrows, which have an accessible name', async () => {
+    const scrollTo = vi.fn()
+    HTMLElement.prototype.scrollTo = scrollTo
+    // jsdom no calcula posiciones: cada tarjeta mide 300 px y cada copia del carril, 600.
+    const offsetLeft = vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get')
+    offsetLeft.mockImplementation(function (this: HTMLElement) {
+      const copy = this.closest('ul')?.previousElementSibling ? 600 : 0
+      if (this.tagName === 'UL') return copy
+      if (this.tagName !== 'LI' || !this.parentElement) return 0
+      return copy + [...this.parentElement.children].indexOf(this) * 300
+    })
+    const user = userEvent.setup()
+    render(<TopicMarquee topics={topics} />)
+
+    const next = screen.getByRole('button', { name: 'Tema siguiente' })
+    const previous = screen.getByRole('button', { name: 'Tema anterior' })
+    await user.click(next)
+    await waitFor(() => {
+      expect(scrollTo).toHaveBeenCalled()
+    })
+    await user.click(previous)
+    await waitFor(() => {
+      expect(scrollTo).toHaveBeenCalledTimes(2)
+    })
+    expect(scrollTo).toHaveBeenNthCalledWith(1, { left: 300, behavior: 'auto' })
+    offsetLeft.mockRestore()
+  })
+
+  it('lets the topics be dragged with the mouse without opening the card it ends on', () => {
+    HTMLElement.prototype.setPointerCapture = vi.fn()
+    HTMLElement.prototype.hasPointerCapture = vi.fn(() => true)
+    HTMLElement.prototype.releasePointerCapture = vi.fn()
+    const { container } = render(<TopicMarquee topics={topics} />)
+    const viewport = container.querySelector<HTMLElement>('.marquee-viewport')
+    if (!viewport) throw new Error('falta el carril')
+    viewport.scrollLeft = 200
+
+    const pointer = { pointerId: 1, pointerType: 'mouse', button: 0 }
+    fireEvent.pointerDown(viewport, { ...pointer, clientX: 300 })
+    fireEvent.pointerMove(viewport, { ...pointer, clientX: 260 })
+    expect(container.querySelector('.marquee')).toHaveAttribute('data-dragging')
+    fireEvent.pointerUp(viewport, { ...pointer, clientX: 260 })
+
+    const link = within(screen.getByRole('list', { name: 'Temas del TUPA' })).getAllByRole(
+      'link',
+    )[0]
+    if (!link) throw new Error('falta la tarjeta')
+    const opened = fireEvent.click(link)
+    // El clic que cierra el arrastre se cancela: no se abre la tarjeta.
+    expect(opened).toBe(false)
+    expect(window.location.pathname).toBe('/')
   })
 })
 

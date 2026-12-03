@@ -508,9 +508,21 @@
 .marquee-viewport {
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
   scrollbar-width: none;
   padding-block: 0.5rem 1rem;
+}
+/* Con mouse se arrastra: mano abierta y, mientras se arrastra, cerrada y sin seleccionar texto. */
+@media (hover: hover) and (pointer: fine) {
+  .marquee-viewport {
+    cursor: grab;
+  }
+}
+.marquee[data-dragging] .marquee-viewport {
+  cursor: grabbing;
+  user-select: none;
+}
+.marquee[data-dragging] .topic-tile {
+  pointer-events: none;
 }
 .marquee-viewport::-webkit-scrollbar {
   display: none;
@@ -518,7 +530,6 @@
 /* Mientras se mueve no hay scroll: el carril solo se traslada (transform). */
 .marquee[data-moving] .marquee-viewport {
   overflow-x: clip;
-  scroll-snap-type: none;
 }
 .marquee-rail {
   display: flex;
@@ -549,12 +560,40 @@
 .marquee-set + .marquee-set {
   padding-left: 1rem;
 }
+/* Bajo el carril: pausa a la izquierda y las flechas «‹ ›» a la derecha. */
+.marquee-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.marquee-arrows {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.marquee-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.marquee-arrow:hover {
+  border-color: var(--brand);
+  background: var(--sunken);
+}
 .marquee-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  margin-top: 0.5rem;
   padding: 0 1rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
