@@ -35,8 +35,8 @@ export function PeaksEdge({ className }: { className?: string }) {
 /**
  * Portada «Del cerro al río»: las fotos del distrito pasan a pantalla completa (en cuña, como el
  * carrusel de siempre) y, al entrar, una cortina oscura con borde de cerros se levanta y deja ver
- * la foto; luego sube el título palabra por palabra. No hay campo para escribir: la flecha lleva a
- * la pantalla inicial del asistente.
+ * la foto; luego sube el título palabra por palabra. No hay campo para escribir: la flecha lleva al
+ * asistente.
  */
 export function StoryHero() {
   // Bajo la presentación de entrada no se ve nada: la portada entra cuando el telón se retira.
@@ -83,7 +83,7 @@ export function StoryHero() {
             sale cada dato. ¿Tienes una duda? La flecha te lleva al asistente.
           </p>
           <Link
-            to={{ name: 'chat', start: true }}
+            to={{ name: 'chat' }}
             className="story-arrow"
             aria-label="Ir al asistente para hacer tu pregunta"
             title="Ir al asistente"

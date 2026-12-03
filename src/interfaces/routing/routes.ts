@@ -6,12 +6,7 @@ import { changeScreen } from '@/interfaces/motion/change-screen'
 /** Pantallas de la aplicación. La URL es la única fuente de verdad de la pantalla activa. */
 export type Route =
   | { readonly name: 'home' }
-  | {
-      readonly name: 'chat'
-      readonly question?: string
-      /** Pantalla inicial con el collage de fotos (`/preguntar`), antes de la primera pregunta. */
-      readonly start?: boolean
-    }
+  | { readonly name: 'chat'; readonly question?: string }
   | {
       readonly name: 'catalog'
       readonly topic?: string
@@ -82,11 +77,15 @@ function catalogHref(route: CatalogRoute): string {
   return search ? `/tramites?${search}` : '/tramites'
 }
 
+/** `/preguntar` tenía su propia pantalla; los enlaces viejos siguen funcionando y van al chat. */
+const LEGACY_CHAT_PATH = '/preguntar'
+
 export function parseRoute(pathname: string, search = ''): Route {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
   const params = new URLSearchParams(search)
 
-  if (path === '/preguntar') return { name: 'chat', start: true }
+  // Dirección antigua de la pantalla inicial con fotos: ahora es el chat de siempre.
+  if (path === LEGACY_CHAT_PATH) return { name: 'chat' }
 
   const procedure = /^\/tramites\/([A-Za-z0-9-]+)$/.exec(path)
   if (procedure?.[1]) return { name: 'procedure', code: procedure[1] }
@@ -113,7 +112,6 @@ export function routeHref(route: Route): string {
     case 'home':
       return '/'
     case 'chat':
-      if (route.start) return '/preguntar'
       return route.question ? `/chat?${new URLSearchParams({ pregunta: route.question })}` : '/chat'
     case 'catalog':
       return catalogHref(route)
@@ -183,8 +181,16 @@ function handlePopState(event: PopStateEvent) {
 
 let subscribers = 0
 
+/** Corrige en la barra de direcciones `/preguntar` por `/chat` (sin dejar otra entrada). */
+function redirectLegacyPath() {
+  const { pathname, search, hash } = window.location
+  if (pathname.replace(/\/+$/, '') !== LEGACY_CHAT_PATH) return
+  window.history.replaceState(window.history.state, '', `/chat${search}${hash}`)
+}
+
 function subscribe(callback: () => void) {
   if (subscribers++ === 0) {
+    redirectLegacyPath()
     shownLocation = currentLocation()
     // La posición de lectura la recupera el propio sitio, dentro de la transición.
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'

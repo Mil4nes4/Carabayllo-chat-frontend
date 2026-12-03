@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ConversationSummary } from '@/domain'
 import { useChat } from '@/interfaces/chat/useChat'
 import { CitationThread } from '@/interfaces/components/CitationThread'
-import { CollageStart } from '@/interfaces/components/CollageStart'
 import { useConversations } from '@/interfaces/chat/useConversations'
 import { Composer } from '@/interfaces/components/Composer'
 import { ErrorNotice } from '@/interfaces/components/ErrorNotice'
@@ -20,32 +19,16 @@ import { usePanelCurtain } from '@/interfaces/motion/usePanelCurtain'
 import { navigate } from '@/interfaces/routing/routes'
 import { OfflineBanner } from '@/interfaces/site/SiteLayout'
 
-/** Lo que tardan las fotos del collage en dispersarse antes de dejar solo la conversación. */
-const COLLAGE_LEAVE_MS = 760
-
-type CollageState = 'on' | 'leaving' | 'off'
-
 export interface ChatPageProps {
   readonly initialQuestion?: string | undefined
-  /** Se llegó por la pantalla inicial (`/preguntar`): se muestra el collage antes de preguntar. */
-  readonly start?: boolean | undefined
 }
 
-export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {}) {
+export function ChatPage({ initialQuestion }: ChatPageProps = {}) {
   const [isSidebarOpen, setSidebarOpen] = useState(false)
-  const [collage, setCollage] = useState<CollageState>(start && !initialQuestion ? 'on' : 'off')
-  const [fromCollage, setFromCollage] = useState(false)
   const [isSidebarCollapsed, setSidebarCollapsed] = useState(false)
   // Con 96rem o más hay sitio para una columna con las fuentes de la respuesta en pantalla.
   const isWide = useMediaQuery('(min-width: 96rem)')
   const { curtainRef, contentRef, play: switchPanel } = usePanelCurtain()
-  const leaveTimer = useRef<number | undefined>(undefined)
-  useEffect(
-    () => () => {
-      window.clearTimeout(leaveTimer.current)
-    },
-    [],
-  )
   const { conversations, refresh, remove } = useConversations()
   const chat = useChat({ onConversationSaved: refresh })
 
@@ -59,22 +42,6 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
     navigate({ name: 'chat' }, { replace: true })
     void send(initialQuestion)
   }, [initialQuestion, send])
-
-  // Primera pregunta desde el collage: se envía de inmediato y, mientras llega la respuesta, las
-  // fotos se dispersan y el titular se encoge sobre la conversación.
-  function askFromCollage(question: string) {
-    navigate({ name: 'chat' }, { replace: true })
-    void send(question)
-    setFromCollage(true)
-    if (!motionAllowed()) {
-      setCollage('off')
-      return
-    }
-    setCollage('leaving')
-    leaveTimer.current = window.setTimeout(() => {
-      setCollage('off')
-    }, COLLAGE_LEAVE_MS)
-  }
 
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
@@ -103,8 +70,6 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
 
   function handleSelect(conversation: ConversationSummary) {
     closeSidebar()
-    // Al abrir una conversación guardada, el collage deja paso a ella sin animación.
-    setCollage('off')
     // El telón sube si la conversación está más abajo en la lista que la actual, y baja si está
     // más arriba.
     const current = conversations.findIndex(({ id }) => id === chat.conversation?.id)
@@ -160,17 +125,7 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <div ref={contentRef} className="flex min-h-0 min-w-0 flex-1">
             <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-              {collage !== 'off' && (
-                <div
-                  key="collage"
-                  className={
-                    collage === 'leaving' ? 'absolute inset-0 z-10 flex flex-col' : 'contents'
-                  }
-                >
-                  <CollageStart leaving={collage === 'leaving'} onAsk={askFromCollage} />
-                </div>
-              )}
-              {collage === 'on' ? null : chat.isLoadingHistory ? (
+              {chat.isLoadingHistory ? (
                 <div role="status" aria-label="Cargando conversación" className="flex-1 px-4 py-6">
                   <div className="mx-auto max-w-3xl space-y-4">
                     <Skeleton className="ml-auto h-10 w-1/2" />
@@ -214,20 +169,18 @@ export function ChatPage({ initialQuestion, start = false }: ChatPageProps = {})
                 {chat.announcement}
               </p>
 
-              {collage === 'off' && (
-                <div className="composer-arrive shrink-0" data-arrive={fromCollage || undefined}>
-                  <Composer
-                    isStreaming={chat.isStreaming}
-                    disabled={chat.isLoadingHistory}
-                    onSend={(question) => {
-                      void chat.send(question)
-                    }}
-                    onStop={chat.stop}
-                  />
-                </div>
-              )}
+              <div className="shrink-0">
+                <Composer
+                  isStreaming={chat.isStreaming}
+                  disabled={chat.isLoadingHistory}
+                  onSend={(question) => {
+                    void chat.send(question)
+                  }}
+                  onStop={chat.stop}
+                />
+              </div>
             </main>
-            {isWide && collage === 'off' && <SourcesColumn messages={chat.messages} />}
+            {isWide && <SourcesColumn messages={chat.messages} />}
             <CitationThread />
           </div>
           {/* Telón de cerros al cambiar de conversación: solo cubre este panel. */}

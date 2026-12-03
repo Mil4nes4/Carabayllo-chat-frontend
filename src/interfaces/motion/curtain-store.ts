@@ -39,17 +39,7 @@ export function playCurtain(options: CurtainOptions, update: () => void) {
     update()
     return
   }
-  setCovering(true)
-  controller.play(
-    {
-      ...options,
-      onRetire: () => {
-        setCovering(false)
-        options.onRetire?.()
-      },
-    },
-    update,
-  )
+  controller.play(options, update)
 }
 
 export function finishCurtain() {
@@ -90,36 +80,4 @@ function subscribe(listener: () => void) {
 /** Verdadero cuando la presentación ya se retiró (o nunca se mostró). */
 export function useIntroDone(): boolean {
   return useSyncExternalStore(subscribe, () => !introWillPlay())
-}
-
-/* ---------- Telón en curso ---------- */
-
-let covering = false
-const coveringListeners = new Set<() => void>()
-
-function setCovering(next: boolean) {
-  if (covering === next) return
-  covering = next
-  coveringListeners.forEach((listener) => {
-    listener()
-  })
-}
-
-function subscribeCovering(listener: () => void) {
-  coveringListeners.add(listener)
-  return () => {
-    coveringListeners.delete(listener)
-  }
-}
-
-/**
- * Verdadero mientras un telón de cambio de pantalla tapa la página. Sirve para que una entrada
- * animada (por ejemplo, el collage del asistente) empiece cuando el telón ya se está retirando.
- */
-export function useCurtainCovering(): boolean {
-  return useSyncExternalStore(
-    subscribeCovering,
-    () => covering,
-    () => false,
-  )
 }

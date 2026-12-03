@@ -301,31 +301,18 @@ describe('ChatPage', () => {
     expect(menu).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('opens on the photo collage when it comes from the home page arrow', async () => {
-    const environment = createTestEnvironment()
+  it('sends the old start screen address to the usual empty chat', async () => {
     window.history.replaceState(null, '', '/preguntar')
-    render(<App services={environment.services} />)
+    render(<App services={createTestEnvironment().services} />)
 
-    expect(
-      screen.getByRole('heading', { name: '¿Qué trámite necesitas hacer en la Municipalidad?' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('img', { name: 'Muros de adobe de la huaca Con Con' }),
-    ).toBeInTheDocument()
-    const examples = screen.getByRole('list', { name: 'Preguntas de ejemplo' })
-    expect(within(examples).getAllByRole('button')).toHaveLength(4)
-    // Antes de preguntar no hay barra de consulta abajo: el campo es el del collage.
-    expect(screen.getAllByLabelText('Escribe tu consulta')).toHaveLength(1)
-
-    await userEvent.type(screen.getByLabelText('Escribe tu consulta'), 'Licencia{Enter}')
-
-    expect(await screen.findByText('Respuesta completa')).toBeInTheDocument()
-    expect(environment.gateway.requests[0]?.question).toBe('Licencia')
+    // Sin fotos: el estado vacío de siempre, con sus preguntas sugeridas y la barra de consulta.
     expect(window.location.pathname).toBe('/chat')
     expect(
       screen.queryByRole('heading', { name: '¿Qué trámite necesitas hacer en la Municipalidad?' }),
     ).toBeNull()
-    expect(screen.getByLabelText('Escribe tu consulta')).toHaveValue('')
+    expect(screen.queryByRole('img', { name: /huaca Con Con/ })).toBeNull()
+    expect(await screen.findByText(/Tus consultas aparecerán aquí/)).toBeInTheDocument()
+    expect(screen.getAllByLabelText('Escribe tu consulta')).toHaveLength(1)
   })
 
   it('keeps the plain greeting when the chat is opened directly', () => {

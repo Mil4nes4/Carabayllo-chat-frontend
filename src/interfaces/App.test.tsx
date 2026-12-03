@@ -57,12 +57,12 @@ describe('App', () => {
     expect(await screen.findByText(/Tus consultas aparecerán aquí/)).toBeInTheDocument()
   })
 
-  it('points the home arrow to the start screen of the assistant', () => {
+  it('points the home arrow to the assistant', () => {
     renderAt('/')
 
     expect(
       screen.getByRole('link', { name: 'Ir al asistente para hacer tu pregunta' }),
-    ).toHaveAttribute('href', '/preguntar')
+    ).toHaveAttribute('href', '/chat')
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 

@@ -93,7 +93,7 @@ export function HeroCursor({ area }: { area: RefObject<HTMLElement | null> }) {
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
       if (event.defaultPrevented || event.button !== 0 || modified) return
       if (event.target instanceof Element && event.target.closest(CONTROLS)) return
-      navigate({ name: 'chat', start: true }, { origin: dot })
+      navigate({ name: 'chat' }, { origin: dot })
     }
     function checkScroll() {
       if (!shown || !section) return

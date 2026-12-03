@@ -59,7 +59,7 @@ describe('home cursor', () => {
         screen.getByRole('link', { name: 'Ir al asistente para hacer tu pregunta' }),
       ).toBeVisible()
       fireEvent.click(cover.querySelector('h1') ?? cover)
-      expect(window.location.pathname).toBe('/preguntar')
+      expect(window.location.pathname).toBe('/chat')
     } finally {
       if (fallback) media.mockImplementation(fallback)
     }
