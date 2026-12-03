@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** Espera a que termine la transición de la lista (mientras dura, la página no recibe clics). */
+async function listSettled(page: Page) {
+  await expect(page.locator('html')).not.toHaveAttribute('data-vt', /.+/)
+}
+
 /** Elige tema, orden, filtro y búsqueda en el catálogo. */
 async function setUpCatalog(page: Page) {
   await page.goto('/tramites')
@@ -7,8 +12,12 @@ async function setUpCatalog(page: Page) {
     .getByRole('group', { name: 'Filtrar por tema' })
     .getByRole('button', { name: /^Negocios y publicidad/ })
     .click()
+  await listSettled(page)
   await page.getByLabel('Ordenar').selectOption('cheapest')
-  await page.getByLabel('Ocultar eliminados por la Ord. 535').check()
+  await listSettled(page)
+  await page.getByLabel('Ocultar eliminados por la Ord. 535').click()
+  await listSettled(page)
+  await expect(page.getByLabel('Ocultar eliminados por la Ord. 535')).toBeChecked()
   await page.getByRole('searchbox', { name: 'Buscar trámite' }).fill('licencia')
   await expect(page).toHaveURL(
     /\/tramites\?tema=Negocios\+y\+publicidad&buscar=licencia&orden=menor-costo&ocultar=eliminados$/,
