@@ -980,7 +980,7 @@
   transition-duration: 6s;
   transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
-/* Sin foto (Estadio Ricardo Palma): degradado del mismo tono con un patrón de gradas y el dibujo. */
+/* Sede sin foto: degradado del mismo tono con un patrón de gradas y el dibujo. */
 .office-card-pattern {
   position: absolute;
   inset: 0;
@@ -2230,13 +2230,13 @@ a.office-action:is(:hover, :focus-visible) .office-action-icon {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .story-hero[data-cursor] {
+  .story-hero[data-hero-cursor] {
     cursor: none;
   }
-  .story-hero[data-cursor] :is(a, button):not(.story-arrow) {
+  .story-hero[data-hero-cursor] :is(a, button):not(.story-arrow) {
     cursor: pointer;
   }
-  .story-hero[data-cursor] .story-arrow {
+  .story-hero[data-hero-cursor] .story-arrow {
     cursor: none;
     transition:
       opacity 0.2s,

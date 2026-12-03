@@ -132,7 +132,7 @@ describe('reference pages', () => {
     const stadium = screen
       .getByRole('heading', { name: 'Estadio Ricardo Palma' })
       .closest('article')
-    expect(stadium?.querySelector('.office-card-art svg')).not.toBeNull()
+    expect(stadium?.querySelector('.office-card-photo img')).not.toBeNull()
     expect(screen.getByRole('navigation', { name: 'Ruta' })).toHaveTextContent('Inicio')
   })
 

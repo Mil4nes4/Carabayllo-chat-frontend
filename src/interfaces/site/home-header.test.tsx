@@ -41,7 +41,7 @@ describe('home cursor', () => {
     try {
       renderAt('/')
       const cover = screen.getByRole('region', { name: /Tus trámites/ })
-      expect(cover).toHaveAttribute('data-cursor')
+      expect(cover).toHaveAttribute('data-hero-cursor')
       const cursor = cover.querySelector('.hero-cursor')
       expect(cursor).toHaveAttribute('aria-hidden', 'true')
 

@@ -16,7 +16,9 @@ function renderAt(path: string) {
 describe('photo credits', () => {
   it('credits every optimized photo with its author, licence and file page', () => {
     const credited = PHOTO_CREDITS.map((credit) => credit.src.replace(/^\/fotos\/|\.jpg$/g, ''))
-    expect([...credited].sort()).toEqual(Object.keys(PHOTO_WIDTHS).sort())
+    // La foto del estadio es propia del equipo: no lleva crédito.
+    const external = Object.keys(PHOTO_WIDTHS).filter((name) => name !== 'estadio-ricardo-palma')
+    expect([...credited].sort()).toEqual(external.sort())
     for (const credit of PHOTO_CREDITS) {
       expect(credit.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
       expect(credit.author).not.toBe('')

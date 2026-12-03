@@ -28,12 +28,16 @@ import { ValidityTimeline } from '@/interfaces/site/ValidityTimeline'
 
 const CARD = 'border-line bg-surface rounded-panel border'
 
-// Foto de fondo de cada sede. No hay una foto libre del Estadio Ricardo Palma: su tarjeta usa un
-// degradado del mismo tono con su dibujo de línea.
+// Foto de fondo de cada sede. Una sede sin foto usa un degradado del mismo tono con su dibujo de
+// línea.
 const OFFICE_PHOTOS: Partial<Record<Office['id'], { src: string; alt: string }>> = {
   palacio: {
     src: '/fotos/palacio-municipal.jpg',
     alt: 'Edificio del Palacio Municipal de Carabayllo',
+  },
+  estadio: {
+    src: '/fotos/estadio-ricardo-palma.jpg',
+    alt: 'Fachada del Estadio Ricardo Palma con el letrero de la Municipalidad Distrital de Carabayllo',
   },
 }
 

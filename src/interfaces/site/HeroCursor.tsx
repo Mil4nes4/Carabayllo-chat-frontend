@@ -40,7 +40,7 @@ export function HeroCursor({ area }: { area: RefObject<HTMLElement | null> }) {
     let targetY = 0
     let frame = 0
     let shown = false
-    section.toggleAttribute('data-cursor', true)
+    section.toggleAttribute('data-hero-cursor', true)
 
     function place() {
       if (dot) dot.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
@@ -113,7 +113,7 @@ export function HeroCursor({ area }: { area: RefObject<HTMLElement | null> }) {
       section.removeEventListener('click', go)
       window.removeEventListener('blur', hide)
       window.removeEventListener('scroll', checkScroll)
-      section.removeAttribute('data-cursor')
+      section.removeAttribute('data-hero-cursor')
       section.removeAttribute('data-cursor-on')
     }
   }, [fine, area])
