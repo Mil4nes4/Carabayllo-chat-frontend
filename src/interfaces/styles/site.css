@@ -38,6 +38,11 @@
     );
 }
 /* El carrusel cambia de foto con una cuña diagonal sobre la anterior, en lugar de un fundido. */
+/* Las diapositivas usan z-index entre ellas; sin su propio contexto quedarían encima del velo
+   (::after de .hero-photo) y el texto de la portada perdería contraste. */
+.hero-slides {
+  isolation: isolate;
+}
 .hero-slide {
   opacity: 0;
 }
@@ -288,13 +293,24 @@
   stroke-dasharray: 7 9;
   animation: la-flow 3.2s linear infinite;
 }
-.houses-scroll {
-  overflow-x: clip;
+/*
+ * Opacidad del recorrido: el primer plano (casas, Palacio, calle, mototaxi) va con trazo sólido en
+ * los dos temas; los cerros (`.suave`) y el fondo con postes y cables quedan más transparentes.
+ * Así las siluetas de las casas, rellenas con el color de la página, tapan de verdad lo de atrás.
+ */
+:root .tour-art.line-art:not(.tour-detail) {
+  opacity: 1;
 }
-.houses-frame {
-  position: relative;
+.tour-art.line-art:not(.tour-detail) :is(.t, .t.fino) {
+  stroke-opacity: 1;
 }
-/* Capas de detalle (fondo de laderas y detalle fino): se atenúan cuando la cámara se aleja. */
+.tour-art.line-art:not(.tour-detail) .t.suave {
+  stroke-opacity: 0.35;
+}
+.tour-art.line-art:not(.tour-detail) .t.tenue {
+  stroke-opacity: 0.45;
+}
+/* Capa del fondo (postes y cables): se atenúa cuando la cámara se aleja. */
 .tour-detail {
   --detail-near: 1;
   --detail-far: 0.6;
@@ -465,24 +481,6 @@
   background: var(--clay);
 }
 
-/* ---------- Tonos de apoyo (ladrillo, cielo, buganvilla) ---------- */
-/* Cada bloque elige un tono; sus piezas leen --tone y --tone-soft. */
-.tone-brand {
-  --tone: var(--brand);
-  --tone-soft: var(--brand-soft);
-}
-.tone-clay {
-  --tone: var(--clay);
-  --tone-soft: var(--clay-soft);
-}
-.tone-sky {
-  --tone: var(--sky);
-  --tone-soft: var(--sky-soft);
-}
-.tone-bloom {
-  --tone: var(--bloom);
-  --tone-soft: var(--bloom-soft);
-}
 /*
  * Tarjetas de tema: la ilustración toma el tono de su tema (los toques verdes y ámbar se quedan)
  * y una pestañita del mismo tono asoma arriba; al pasar el cursor, el borde se tiñe un poco.

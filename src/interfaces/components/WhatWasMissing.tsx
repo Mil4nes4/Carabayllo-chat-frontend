@@ -135,7 +135,7 @@ export function WhatWasMissing({ sent, onSubmit }: WhatWasMissingProps) {
               setComment(event.target.value)
             }}
             placeholder="Cuéntanos más (opcional)"
-            className="border-line bg-paper rounded-control focus:border-brand w-full resize-y border px-3 py-2 outline-none"
+            className="border-line-strong bg-paper rounded-control focus:border-brand w-full resize-y border px-3 py-2 transition-[border-color,box-shadow] outline-none focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)]"
           />
         </label>
 

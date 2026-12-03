@@ -12,7 +12,7 @@ import { PhotoViewer } from './PhotoViewer'
  * «Conoce Carabayllo»: seis fotos que se revelan con un recorte al entrar en pantalla (ligado al
  * scroll donde el navegador lo admite; si no, al verse) con un zoom de salida. Cada foto es un
  * botón que abre el visor a pantalla completa; con mouse, se inclina, refleja la luz y muestra la
- * etiqueta «Ver en grande» junto al cursor.
+ * etiqueta «Clic para ver en grande» junto al cursor.
  */
 export function HomeGallery() {
   const { ref, inView } = useInViewport<HTMLUListElement>({ once: true, amount: 0.15 })
@@ -50,16 +50,19 @@ export function HomeGallery() {
                 }
               }}
               type="button"
-              data-cursor="Ver en grande"
+              data-cursor="Clic para ver en grande"
+              data-cursor-icon="zoom"
               aria-label={`Ver en grande: ${photo.alt}`}
               aria-haspopup="dialog"
               onClick={() => {
                 opened.current = true
                 setViewer({ index, open: true })
               }}
-              className="home-photo group fx-light fx-tilt rounded-panel"
+              // El recorte de entrada va en el botón (no en la figura): así la luz del borde,
+              // que pinta el botón, se mueve junto con la foto y no queda corrida.
+              className="home-photo reveal-photo group fx-light fx-tilt rounded-panel"
             >
-              <figure className="reveal-photo border-line bg-surface rounded-panel overflow-hidden border">
+              <figure className="border-line bg-surface rounded-panel overflow-hidden border">
                 <div className="home-photo-frame aspect-[4/3] overflow-hidden">
                   <Photo
                     src={photo.src}

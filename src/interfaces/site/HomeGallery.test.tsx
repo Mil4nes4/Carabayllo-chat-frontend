@@ -30,6 +30,24 @@ describe('HomeGallery', () => {
     expect(dialog).toHaveFocus()
   })
 
+  it('shows a short description under the photo, also read as the dialog description', () => {
+    const { dialog } = openPhoto(/Fachada de adobe de la capilla/)
+    expect(dialog).toHaveAccessibleDescription(
+      'Fachada de adobe de la capilla de la hacienda Caballero, con su campanario.',
+    )
+    fireEvent.keyDown(dialog, { key: 'ArrowRight' })
+    expect(dialog).toHaveAccessibleDescription(
+      'Torreón y muros de la casa hacienda del fundo El Fortín.',
+    )
+  })
+
+  it('reveals the whole card (light border included) instead of only the figure', () => {
+    render(<HomeGallery />)
+    const [first] = screen.getAllByRole('button', { name: /^Ver en grande: / })
+    expect(first).toHaveClass('reveal-photo', 'fx-light')
+    expect(first?.querySelector('figure')).not.toHaveClass('reveal-photo')
+  })
+
   it('moves with the arrow keys, wrapping around', () => {
     const { dialog } = openPhoto(/Paseo de la Plaza de Armas/)
     fireEvent.keyDown(dialog, { key: 'ArrowRight' })

@@ -55,7 +55,7 @@ export function Sidebar({
     <>
       {isOpen && (
         <div
-          className="bg-ink/40 fixed inset-0 z-30 md:hidden"
+          className="bg-scrim fixed inset-0 z-30 md:hidden"
           aria-hidden="true"
           onClick={onClose}
         />
@@ -87,7 +87,7 @@ export function Sidebar({
         <div className="p-3">
           <Button
             variant="ghost"
-            className="bg-sunken hover:bg-line w-full justify-start rounded-full px-4"
+            className="bg-sidebar-item hover:bg-brand-soft w-full justify-start rounded-full px-4"
             onClick={onNew}
           >
             <SquarePen size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -149,8 +149,8 @@ export function Sidebar({
                             className={cx(
                               'w-full truncate rounded-xl px-3 py-2 pr-10 text-left text-sm transition-colors duration-150',
                               conversation.id === activeId
-                                ? 'bg-sunken text-ink font-medium'
-                                : 'text-ink hover:bg-sunken/70',
+                                ? 'bg-sidebar-item text-ink font-medium'
+                                : 'text-ink hover:bg-sidebar-item/60',
                             )}
                           >
                             {conversation.title}

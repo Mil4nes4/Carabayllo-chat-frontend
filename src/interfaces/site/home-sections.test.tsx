@@ -17,39 +17,40 @@ const [palace, stadium] = OFFICES
 if (!palace || !stadium) throw new Error('faltan sedes')
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
 
-describe('home demos', () => {
-  it('reads the number of procedures only once in the strip', async () => {
+describe('home without the highlights strip', () => {
+  it('goes from the lit paragraph to the topics without the strip or the houses band', () => {
     renderAt('/')
-    const strip = screen.getByRole('region', { name: 'Qué ofrece el asistente' })
-    const heading = await within(strip).findByRole('heading', { name: /trámites del TUPA 2024/ })
-    expect(heading.textContent).toMatch(/^\d+ trámites del TUPA 2024$/)
-    // Las demostraciones son decorativas.
-    for (const demo of strip.querySelectorAll('.highlight-demo')) {
-      expect(demo).toHaveAttribute('aria-hidden', 'true')
-    }
-    expect(within(strip).getByRole('link', { name: /Ver las fuentes oficiales/ })).toBeVisible()
-    expect(within(strip).getByRole('link', { name: /Explorar el catálogo/ })).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'Qué ofrece el asistente' })).toBeNull()
+    expect(document.querySelector('.highlight-demo, .houses-scroll')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'O explora los trámites por tema' })).toBeVisible()
   })
 })
 
-describe('before you go route', () => {
-  it('links the three stops and flips the validity stamps on demand', async () => {
+describe('before you go', () => {
+  it('keeps its three links as plain cards and flips the validity states on demand', async () => {
     renderAt('/')
     const section = screen.getByRole('region', { name: 'Antes de ir a la Municipalidad' })
-    const stops = within(section)
-      .getAllByRole('listitem')
-      .filter((item) => {
-        return item.classList.contains('route-stop')
-      })
-    expect(stops.map((stop) => stop.querySelector('.route-where')?.textContent)).toEqual([
-      'Parada 1: En tu casa',
-      'Parada 2: Con el asistente',
-      'Parada 3: En la Municipalidad',
+    const cards = section.querySelectorAll('.guide-card')
+    expect(cards).toHaveLength(3)
+    expect([...cards].map((card) => card.querySelector('.guide-where')?.textContent)).toEqual([
+      'En tu casa',
+      'Con el asistente',
+      'En la Municipalidad',
     ])
+    expect(within(section).getByRole('link', { name: 'Cómo usar el asistente' })).toHaveAttribute(
+      'href',
+      '/como-usar',
+    )
+    expect(within(section).getByRole('link', { name: 'Vigencia de las normas' })).toHaveAttribute(
+      'href',
+      '/vigencia',
+    )
     expect(within(section).getByRole('link', { name: 'Sedes y horarios' })).toHaveAttribute(
       'href',
       '/sedes',
     )
+    // Sin la línea de tiempo ni las casitas de antes.
+    expect(section.querySelector('.route-track, .route-town, .route-pin')).toBeNull()
 
     const repealed = within(section).getByRole('button', { name: 'Derogada' })
     expect(repealed).toHaveAccessibleDescription('Ya no está en vigor: el asistente no la usa.')

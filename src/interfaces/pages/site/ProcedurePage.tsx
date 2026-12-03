@@ -11,6 +11,7 @@ import { summarize } from '@/interfaces/procedures/format'
 import { ProcedureChecklist } from '@/interfaces/procedures/ProcedureChecklist'
 import { ProcedureFacts } from '@/interfaces/procedures/ProcedureFacts'
 import { useProcedures } from '@/interfaces/procedures/useProcedures'
+import { lastCatalog } from '@/interfaces/routing/catalog-memory'
 import { Link } from '@/interfaces/routing/Link'
 import { OFFICES, officeStatus, VIRTUAL_DESK_URL, type Office } from '@/interfaces/site/offices'
 import { OpenStatus } from '@/interfaces/site/OpenStatus'
@@ -98,8 +99,9 @@ function ProcedureDetail({ procedure }: { procedure: Procedure }) {
           Inicio
         </Link>
         <span aria-hidden="true">›</span>
+        {/* Vuelve a la lista tal como se dejó: tema, búsqueda, orden y filtro. */}
         <Link
-          to={{ name: 'catalog' }}
+          to={lastCatalog()}
           className="text-brand inline-flex items-center justify-center hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >
           Trámites

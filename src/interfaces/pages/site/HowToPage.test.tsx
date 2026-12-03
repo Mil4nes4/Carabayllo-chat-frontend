@@ -5,14 +5,16 @@ import { App } from '@/interfaces/App'
 import { createTestEnvironment } from '@/interfaces/testing/render-app'
 
 describe('how-to page', () => {
-  it('keeps the town tour and adds numbered steps, limits and a final invitation', () => {
+  it('tells the three steps only once (in the town tour) and keeps the limits and the invitation', () => {
     window.history.replaceState(null, '', '/como-usar')
     render(<App services={createTestEnvironment().services} />)
 
-    expect(
-      screen.getByRole('heading', { level: 3, name: 'Paso 1: Pregunta con tus palabras' }),
-    ).toBeVisible()
-    expect(screen.getAllByRole('heading', { level: 3, name: /^Paso \d:/ })).toHaveLength(3)
+    // Los pasos están una sola vez: en el recorrido por el pueblo.
+    expect(screen.getAllByText('Pregunta con tus palabras')).toHaveLength(1)
+    expect(screen.getAllByText('Revisa las fuentes')).toHaveLength(1)
+    expect(screen.queryByRole('heading', { name: 'Los tres pasos, en detalle' })).toBeNull()
+    expect(screen.queryAllByRole('heading', { level: 3, name: /^Paso \d:/ })).toHaveLength(0)
+    expect(document.querySelector('.tour .tour-steps')?.children).toHaveLength(3)
 
     const limits = screen.getByRole('region', { name: 'Lo que el asistente no hace' })
     expect(within(limits).getAllByRole('listitem')).toHaveLength(3)

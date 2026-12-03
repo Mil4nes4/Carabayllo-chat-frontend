@@ -38,14 +38,16 @@
 :root {
   color-scheme: light;
 
-  --paper: #f6f7f9;
-  --sidebar: #eff1f4;
+  --paper: #f8faf9;
+  --sidebar: #eef2f1;
   --surface: #ffffff;
-  --sunken: #eceff3;
+  --sunken: #e9eeec;
   --ink: #1b1f26;
-  --ink-muted: #58606b;
-  --line: #e2e5ea;
-  --line-strong: #8a919c;
+  --ink-muted: #56605e;
+  --line: #dfe5e3;
+  --line-strong: #7b8582;
+  /* Botón y conversación activa de la barra lateral: se distinguen del fondo de la barra. */
+  --sidebar-item: #d8e1de;
 
   --brand: #0f766e;
   --brand-hover: #115e59;
@@ -57,6 +59,13 @@
   --action: #0f766e;
   --action-hover: #115e59;
   --on-action: #ffffff;
+
+  /* Opción elegida en grupos de píldoras (filtros, pasos): petróleo con texto blanco. */
+  --selected: #0b2a2a;
+  --on-selected: #ffffff;
+
+  /* Velo detrás de paneles y diálogos. */
+  --scrim: rgb(11 42 42 / 0.45);
 
   --accent: #d97706;
   --accent-soft: #fef3e2;
@@ -70,7 +79,7 @@
 
   --danger: #b42318;
   --danger-soft: #fdecea;
-  --ok: #157f3b;
+  --ok: #12753a;
   --ok-soft: #e7f6ec;
   --warn: #8a5c00;
   --warn-soft: #fff4d6;
@@ -93,7 +102,8 @@
   --ink: #e4e9e7;
   --ink-muted: #9aa7a4;
   --line: #24302e;
-  --line-strong: #5b6967;
+  --line-strong: #667573;
+  --sidebar-item: #1b2423;
 
   --brand: #6cbcb0;
   --brand-hover: #8ccdc3;
@@ -102,8 +112,15 @@
   --brand-glow: #8fcfc4;
 
   --action: #2b8077;
-  --action-hover: #33918a;
+  /* Al pasar el cursor el relleno se oscurece: un tono más claro bajaría el contraste del texto. */
+  --action-hover: #246c65;
   --on-action: #ffffff;
+
+  /* En oscuro la opción elegida no puede ser un bloque casi blanco: usa el relleno de acción. */
+  --selected: #2b8077;
+  --on-selected: #ffffff;
+
+  --scrim: rgb(0 0 0 / 0.6);
 
   --accent: #e0a845;
   --accent-soft: #30260f;
@@ -142,6 +159,10 @@
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-on-action: var(--on-action);
+  --color-selected: var(--selected);
+  --color-on-selected: var(--on-selected);
+  --color-sidebar-item: var(--sidebar-item);
+  --color-scrim: var(--scrim);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-clay: var(--clay);
@@ -180,6 +201,9 @@
     font-family: var(--font-sans);
     font-size: calc(clamp(1rem, 0.6rem + 0.4464vw, 1.375rem) * var(--font-scale));
     line-height: 1.6;
+    /* Casillas, radios, rangos y el cursor de texto nativos con el color de marca, no el azul. */
+    accent-color: var(--brand);
+    caret-color: var(--brand);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

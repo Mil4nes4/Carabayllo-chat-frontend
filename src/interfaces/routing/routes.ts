@@ -1,17 +1,22 @@
 import { useSyncExternalStore } from 'react'
 
+import type { ProcedureOrder } from '@/application/browse-procedures'
 import { changeScreen } from '@/interfaces/motion/change-screen'
 
 /** Pantallas de la aplicación. La URL es la única fuente de verdad de la pantalla activa. */
 export type Route =
   | { readonly name: 'home' }
+  | { readonly name: 'chat'; readonly question?: string }
   | {
-      readonly name: 'chat'
-      readonly question?: string
-      /** Pantalla inicial con el collage de fotos (`/preguntar`), antes de la primera pregunta. */
-      readonly start?: boolean
+      readonly name: 'catalog'
+      readonly topic?: string
+      /** Texto del buscador (`?buscar=`). */
+      readonly query?: string
+      /** Orden de la lista; el de por nombre no va en la URL. */
+      readonly order?: Exclude<ProcedureOrder, 'name'>
+      /** «Ocultar eliminados por la Ord. 535» (`?ocultar=eliminados`). */
+      readonly hideRemoved?: boolean
     }
-  | { readonly name: 'catalog'; readonly topic?: string }
   | { readonly name: 'procedure'; readonly code: string }
   | { readonly name: 'offices' }
   | { readonly name: 'how-to' }
@@ -31,11 +36,56 @@ const STATIC_PATHS = {
   '/calidad': 'quality',
 } as const
 
+/* ---------- Estado del catálogo en la URL ---------- */
+
+// Orden de la lista como se escribe en la URL (en castellano, legible al compartir el enlace).
+const ORDER_PARAMS = {
+  cheapest: 'menor-costo',
+  priciest: 'mayor-costo',
+  fastest: 'menor-plazo',
+} as const satisfies Record<Exclude<ProcedureOrder, 'name'>, string>
+
+type CatalogRoute = Extract<Route, { name: 'catalog' }>
+
+/**
+ * Tema, búsqueda, orden y «Ocultar eliminados» viven en la URL: así se conservan al volver de una
+ * ficha (con el botón Atrás o con el enlace «Trámites») y se pueden compartir.
+ */
+function parseCatalog(params: URLSearchParams): CatalogRoute {
+  const topic = params.get('tema')?.trim()
+  const query = params.get('buscar')
+  const orderParam = params.get('orden')
+  const order = (Object.keys(ORDER_PARAMS) as (keyof typeof ORDER_PARAMS)[]).find(
+    (key) => ORDER_PARAMS[key] === orderParam,
+  )
+  return {
+    name: 'catalog',
+    ...(topic ? { topic } : {}),
+    ...(query?.trim() ? { query } : {}),
+    ...(order ? { order } : {}),
+    ...(params.get('ocultar') === 'eliminados' ? { hideRemoved: true } : {}),
+  }
+}
+
+function catalogHref(route: CatalogRoute): string {
+  const params = new URLSearchParams()
+  if (route.topic) params.set('tema', route.topic)
+  if (route.query?.trim()) params.set('buscar', route.query)
+  if (route.order) params.set('orden', ORDER_PARAMS[route.order])
+  if (route.hideRemoved) params.set('ocultar', 'eliminados')
+  const search = params.toString()
+  return search ? `/tramites?${search}` : '/tramites'
+}
+
+/** `/preguntar` tenía su propia pantalla; los enlaces viejos siguen funcionando y van al chat. */
+const LEGACY_CHAT_PATH = '/preguntar'
+
 export function parseRoute(pathname: string, search = ''): Route {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
   const params = new URLSearchParams(search)
 
-  if (path === '/preguntar') return { name: 'chat', start: true }
+  // Dirección antigua de la pantalla inicial con fotos: ahora es el chat de siempre.
+  if (path === LEGACY_CHAT_PATH) return { name: 'chat' }
 
   const procedure = /^\/tramites\/([A-Za-z0-9-]+)$/.exec(path)
   if (procedure?.[1]) return { name: 'procedure', code: procedure[1] }
@@ -50,10 +100,8 @@ export function parseRoute(pathname: string, search = ''): Route {
       const question = params.get('pregunta')?.trim()
       return question ? { name, question } : { name }
     }
-    case 'catalog': {
-      const topic = params.get('tema')?.trim()
-      return topic ? { name, topic } : { name }
-    }
+    case 'catalog':
+      return parseCatalog(params)
     default:
       return { name }
   }
@@ -64,10 +112,9 @@ export function routeHref(route: Route): string {
     case 'home':
       return '/'
     case 'chat':
-      if (route.start) return '/preguntar'
       return route.question ? `/chat?${new URLSearchParams({ pregunta: route.question })}` : '/chat'
     case 'catalog':
-      return route.topic ? `/tramites?${new URLSearchParams({ tema: route.topic })}` : '/tramites'
+      return catalogHref(route)
     case 'procedure':
       return `/tramites/${encodeURIComponent(route.code)}`
     case 'offices':
@@ -134,8 +181,16 @@ function handlePopState(event: PopStateEvent) {
 
 let subscribers = 0
 
+/** Corrige en la barra de direcciones `/preguntar` por `/chat` (sin dejar otra entrada). */
+function redirectLegacyPath() {
+  const { pathname, search, hash } = window.location
+  if (pathname.replace(/\/+$/, '') !== LEGACY_CHAT_PATH) return
+  window.history.replaceState(window.history.state, '', `/chat${search}${hash}`)
+}
+
 function subscribe(callback: () => void) {
   if (subscribers++ === 0) {
+    redirectLegacyPath()
     shownLocation = currentLocation()
     // La posición de lectura la recupera el propio sitio, dentro de la transición.
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'

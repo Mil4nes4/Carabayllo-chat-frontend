@@ -1,10 +1,11 @@
-import { Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { useEffect, useState, type SubmitEvent } from 'react'
 
 import type { DocumentPage } from '@/domain'
 import { formatProvenanceDate } from '@/interfaces/chat/provenance-format'
 import { SourcePortals } from '@/interfaces/components/SourcePortals'
 import { PageBanner } from '@/interfaces/site/PageBanner'
+import { pageItems } from '@/interfaces/site/pagination'
 import { CONTAINER, SiteLayout } from '@/interfaces/site/SiteLayout'
 import { useServices } from '@/interfaces/services'
 
@@ -23,6 +24,94 @@ const labels = {
   derogada: 'Derogada',
 }
 
+const PAGE_BUTTON =
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-sm font-medium transition-colors'
+
+/**
+ * Paginación de las fuentes: Anterior, los números de página (con «…» cuando hay muchas) y
+ * Siguiente. La página actual va marcada con `aria-current="page"`. Mientras no se sabe cuántas
+ * páginas hay, solo se muestran Anterior y Siguiente.
+ */
+function SourcesPagination({
+  offset,
+  nextOffset,
+  offsets,
+  onGo,
+}: {
+  offset: number
+  nextOffset: number | null
+  offsets: readonly number[] | undefined
+  onGo: (offset: number) => void
+}) {
+  const index = offsets?.indexOf(offset) ?? -1
+  const total = offsets?.length ?? 0
+  const known = index >= 0
+  const previous = known ? offsets?.[index - 1] : Math.max(0, offset - 25)
+  return (
+    <nav
+      aria-label="Paginación de fuentes"
+      // En el teléfono: Anterior y Siguiente arriba, y los números debajo en su propia fila.
+      className="border-line mt-4 flex flex-wrap items-center justify-between gap-1 border-t pt-4 sm:justify-start"
+    >
+      <button
+        type="button"
+        disabled={offset === 0}
+        className={`${PAGE_BUTTON} text-brand hover:bg-sunken disabled:text-ink-muted disabled:hover:bg-transparent`}
+        onClick={() => {
+          if (previous !== undefined) onGo(previous)
+        }}
+      >
+        <ChevronLeft size={16} aria-hidden="true" />
+        Anterior
+      </button>
+      {known && (
+        <ol
+          className="order-last flex w-full flex-wrap items-center gap-1 sm:order-none sm:w-auto"
+          aria-label={`${String(total)} páginas`}
+        >
+          {pageItems(index + 1, total).map((item, position) =>
+            item === 'gap' ? (
+              <li
+                key={`gap-${String(position)}`}
+                aria-hidden="true"
+                className="text-ink-muted px-1"
+              >
+                …
+              </li>
+            ) : (
+              <li key={item}>
+                <button
+                  type="button"
+                  aria-label={`Página ${String(item)}`}
+                  aria-current={item === index + 1 ? 'page' : undefined}
+                  className={`${PAGE_BUTTON} hover:bg-sunken aria-[current=page]:bg-selected aria-[current=page]:text-on-selected tabular-nums`}
+                  onClick={() => {
+                    const target = offsets?.[item - 1]
+                    if (target !== undefined && item !== index + 1) onGo(target)
+                  }}
+                >
+                  {item}
+                </button>
+              </li>
+            ),
+          )}
+        </ol>
+      )}
+      <button
+        type="button"
+        disabled={nextOffset === null}
+        className={`${PAGE_BUTTON} text-brand hover:bg-sunken disabled:text-ink-muted disabled:hover:bg-transparent`}
+        onClick={() => {
+          if (nextOffset !== null) onGo(nextOffset)
+        }}
+      >
+        Siguiente
+        <ChevronRight size={16} aria-hidden="true" />
+      </button>
+    </nav>
+  )
+}
+
 export function SourcesPage() {
   const { listDocuments } = useServices()
   const [text, setText] = useState('')
@@ -33,6 +122,9 @@ export function SourcesPage() {
   }>()
   const pending = result?.request !== request
   const page = pending ? undefined : result.page
+  // Inicio de cada página de la búsqueda actual: con eso se numeran (1 2 3 … 8).
+  const [pages, setPages] = useState<{ search: string; offsets: readonly number[] }>()
+  const offsets = pages?.search === request.search ? pages.offsets : undefined
 
   useEffect(() => {
     const controller = new AbortController()
@@ -48,6 +140,25 @@ export function SourcesPage() {
       controller.abort()
     }
   }, [request, listDocuments])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void listDocuments.pageOffsets(request.search, controller.signal).then(
+      (next) => {
+        if (!controller.signal.aborted) setPages({ search: request.search, offsets: next })
+      },
+      () => {
+        // Sin el recorrido completo queda la paginación con Anterior y Siguiente.
+      },
+    )
+    return () => {
+      controller.abort()
+    }
+  }, [request.search, listDocuments])
+
+  function goTo(offset: number) {
+    setRequest({ ...request, offset })
+  }
 
   function search(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -185,29 +296,12 @@ export function SourcesPage() {
             </ol>
           )}
           {page && (request.offset > 0 || page.nextOffset !== null) && (
-            <nav
-              aria-label="Paginación de fuentes"
-              className="border-line mt-4 flex gap-4 border-t pt-4"
-            >
-              <button
-                disabled={request.offset === 0}
-                className="text-brand disabled:text-ink-muted underline"
-                onClick={() => {
-                  setRequest({ ...request, offset: Math.max(0, request.offset - 25) })
-                }}
-              >
-                Anterior
-              </button>
-              <button
-                disabled={page.nextOffset === null}
-                className="text-brand disabled:text-ink-muted underline"
-                onClick={() => {
-                  if (page.nextOffset !== null) setRequest({ ...request, offset: page.nextOffset })
-                }}
-              >
-                Siguiente
-              </button>
-            </nav>
+            <SourcesPagination
+              offset={request.offset}
+              nextOffset={page.nextOffset}
+              offsets={offsets}
+              onGo={goTo}
+            />
           )}
         </div>
       </div>

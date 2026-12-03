@@ -24,7 +24,7 @@ describe('App', () => {
       'href',
       '/tramites?tema=Construcci%C3%B3n',
     )
-    expect(screen.getByRole('link', { name: 'Ver las fuentes oficiales' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ver qué normas se usan' })).toHaveAttribute(
       'href',
       '/fuentes',
     )
@@ -40,6 +40,11 @@ describe('App', () => {
     expect(first).toHaveTextContent(/Costo\s*Gratuito|Costo\s*S\//)
     expect(first).toHaveTextContent('Plazo')
     expect(first?.querySelector('svg')).not.toBeNull()
+    // Los nombres largos se cortan con «…» a la vista: el texto completo queda en el globo.
+    const link = within(ranking).getAllByRole('link')[0]
+    const name = link?.querySelector('.popular-name')?.textContent
+    expect(name).toBeTruthy()
+    expect(link).toHaveAttribute('title', name)
   })
 
   it('shows the municipality header and the history sidebar on /chat', async () => {
@@ -52,12 +57,12 @@ describe('App', () => {
     expect(await screen.findByText(/Tus consultas aparecerán aquí/)).toBeInTheDocument()
   })
 
-  it('points the home arrow to the start screen of the assistant', () => {
+  it('points the home arrow to the assistant', () => {
     renderAt('/')
 
     expect(
       screen.getByRole('link', { name: 'Ir al asistente para hacer tu pregunta' }),
-    ).toHaveAttribute('href', '/preguntar')
+    ).toHaveAttribute('href', '/chat')
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 

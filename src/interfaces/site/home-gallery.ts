@@ -5,6 +5,8 @@ export interface GalleryPhoto {
   readonly src: string
   readonly title: string
   readonly alt: string
+  /** Frase corta que se muestra bajo la foto en el visor (solo lo que se ve en ella). */
+  readonly description: string
   readonly credit: PhotoCredit | undefined
 }
 
@@ -13,31 +15,37 @@ const PHOTOS = [
     src: '/fotos/municipalidad.jpg',
     title: 'Municipalidad',
     alt: 'Edificio de la Municipalidad de Carabayllo frente a la plaza',
+    description: 'Edificio de la Municipalidad de Carabayllo, frente a la plaza.',
   },
   {
     src: '/fotos/paseo-de-la-plaza.jpg',
     title: 'Paseo de la Plaza',
     alt: 'Paseo de la Plaza de Armas de Carabayllo',
+    description: 'Paseo peatonal de la Plaza de Armas de Carabayllo, con sus barandas y faroles.',
   },
   {
     src: '/fotos/casa-hacienda-punchauca.jpg',
     title: 'Casa hacienda Punchauca',
     alt: 'Casa hacienda Punchauca',
+    description: 'Casa hacienda Punchauca, en el distrito de Carabayllo.',
   },
   {
     src: '/fotos/muralla-tungasuca.jpg',
     title: 'Muralla de Tungasuca',
     alt: 'Muralla de Tungasuca',
+    description: 'Restos de la muralla arqueológica de Tungasuca, en Carabayllo.',
   },
   {
     src: '/fotos/capilla-hacienda-caballero.jpg',
     title: 'Capilla de la hacienda Caballero',
     alt: 'Fachada de adobe de la capilla de la hacienda Caballero, con su campanario',
+    description: 'Fachada de adobe de la capilla de la hacienda Caballero, con su campanario.',
   },
   {
     src: '/fotos/fundo-el-fortin.jpg',
     title: 'Fundo El Fortín',
     alt: 'Torreón y muros de la casa hacienda del fundo El Fortín',
+    description: 'Torreón y muros de la casa hacienda del fundo El Fortín.',
   },
 ] as const
 

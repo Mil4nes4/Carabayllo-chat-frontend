@@ -54,4 +54,19 @@ describe('ThemeToggle', () => {
 
     expect(document.documentElement.dataset.theme).toBe('light')
   })
+
+  it('paints the mobile browser bar with the page background of each theme', async () => {
+    mockSystemTheme(false)
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.append(meta)
+
+    render(<ThemeToggle />)
+    expect(meta.content).toBe('#f8faf9')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar a tema oscuro' }))
+    expect(meta.content).toBe('#0f1514')
+
+    meta.remove()
+  })
 })

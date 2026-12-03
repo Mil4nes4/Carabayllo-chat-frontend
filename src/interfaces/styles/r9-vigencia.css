@@ -158,9 +158,9 @@
   background: var(--sunken);
 }
 .vt-step[aria-pressed='true'] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--selected);
+  border-color: var(--selected);
+  color: var(--on-selected);
 }
 .vt-legend {
   margin-top: 0.75rem;

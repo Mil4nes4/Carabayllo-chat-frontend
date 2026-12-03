@@ -18,7 +18,7 @@ import {
 import { CopyButton } from '@/interfaces/site/CopyButton'
 import { DayBar } from '@/interfaces/site/DayBar'
 import { HowItWorksTour } from '@/interfaces/site/HowItWorksTour'
-import { HowToSteps } from '@/interfaces/site/HowToSteps'
+import { HowToLimits } from '@/interfaces/site/HowToLimits'
 import { OfficeLive } from '@/interfaces/site/OfficeClock'
 import { PageBanner } from '@/interfaces/site/PageBanner'
 import { Photo } from '@/interfaces/site/Photo'
@@ -231,13 +231,10 @@ export function HowToPage() {
         crumbs={[{ label: 'Cómo usar' }]}
         photo="/fotos/lomas-de-zapallal.jpg"
       />
-      {/* El recorrido de la portada vive aquí: la cámara viaja por el pueblo mientras se baja. */}
+      {/* Los tres pasos se cuentan una sola vez: en el recorrido por el pueblo, mientras se baja. */}
       <HowItWorksTour />
-      <div className={cx(CONTAINER, '[--site-max:56rem]')}>
-        <h2 className="mt-14 mb-4 text-2xl font-semibold tracking-tight">
-          Los tres pasos, en detalle
-        </h2>
-        <HowToSteps />
+      <div className={cx(CONTAINER, 'mt-14 [--site-max:56rem]')}>
+        <HowToLimits />
       </div>
     </SiteLayout>
   )

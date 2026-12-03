@@ -62,6 +62,33 @@ it('opens the sources route, shows provenance and searches the catalog', async (
   ).toContain('https://api.example.org/documents?q=licencia&offset=0')
 })
 
+it('numbers the pages, marks the current one and jumps to any page', async () => {
+  const doc = (title: string) => ({ title, provenance: null })
+  const fetch = routed({
+    '@0': { items: [doc('Primera')], next_offset: 25 },
+    '@25': { items: [doc('Segunda')], next_offset: 50 },
+    '@50': { items: [doc('Tercera')], next_offset: null },
+  })
+  const user = userEvent.setup()
+  renderCatalog(fetch)
+
+  const nav = await screen.findByRole('navigation', { name: 'Paginación de fuentes' })
+  const first = await within(nav).findByRole('button', { name: 'Página 1' })
+  expect(within(nav).getByRole('list', { name: '3 páginas' })).toBeVisible()
+  expect(first).toHaveAttribute('aria-current', 'page')
+  expect(within(nav).getByRole('button', { name: 'Página 3' })).not.toHaveAttribute('aria-current')
+  expect(within(nav).getByRole('button', { name: 'Anterior' })).toBeDisabled()
+
+  await user.click(within(nav).getByRole('button', { name: 'Página 3' }))
+  expect(await screen.findByRole('heading', { name: 'Tercera' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Página 3' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled()
+
+  await user.click(screen.getByRole('button', { name: 'Anterior' }))
+  expect(await screen.findByRole('heading', { name: 'Segunda' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Página 2' })).toHaveAttribute('aria-current', 'page')
+})
+
 it('allows retry after an invalid catalog response', async () => {
   let broken = true
   const fetch = vi.fn<typeof globalThis.fetch>(() =>

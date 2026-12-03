@@ -190,6 +190,16 @@
   opacity: 1;
   scale: 1;
 }
+.cursor-label-icon {
+  display: none;
+  flex-shrink: 0;
+}
+.cursor-label[data-icon='zoom'] .cursor-label-icon[data-for='zoom'],
+.cursor-label[data-icon='sheet'] .cursor-label-icon[data-for='sheet'],
+.cursor-label[data-icon='list'] .cursor-label-icon[data-for='list'],
+.cursor-label[data-icon='click'] .cursor-label-icon[data-for='click'] {
+  display: block;
+}
 @media (forced-colors: active) {
   .cursor-label {
     display: none;

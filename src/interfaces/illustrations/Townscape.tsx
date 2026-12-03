@@ -111,7 +111,7 @@ function townHallMotion(): ReactNode {
   )
 }
 
-function townHall(detailed: boolean, motion: Motion): ReactNode {
+function townHall(motion: Motion): ReactNode {
   const px = 300
   const pw = 140
   const g = GROUND
@@ -140,13 +140,9 @@ function townHall(detailed: boolean, motion: Motion): ReactNode {
       <path className="d" d={svg`M${px + 58} ${g} V${g - 18} a12 12 0 0 1 24 0 V${g}`} />
       <path className="t" d={svg`M${px + 70} ${g - 102} V${g - 116}`} />
       {moving && <path className="a la-flag" d={svg`M${px + 70} ${g - 116} h14 v8 h-14`} />}
-      {[294, 446].map((x) => (
-        <g key={x}>
-          {/* Con detalle, la copa redonda se cambia por follaje en trazos. */}
-          {!detailed && <circle className="t" cx={x} cy={g - 14} r={5} />}
-          <path className="t" d={svg`M${x} ${g - 9} V${g}`} />
-        </g>
-      ))}
+      {/* Un solo árbol en la plaza, de copa redonda y tronco recto. */}
+      <circle className="t" cx={446} cy={g - 14} r={5} />
+      <path className="t" d={svg`M446 ${g - 9} V${g}`} />
     </g>
   )
 }
@@ -334,7 +330,7 @@ function TownscapeBase({
         </>
       )}
       {chimneys(motion)}
-      {townHall(detailed, motion)}
+      {townHall(motion)}
 
       {still && (
         <>
